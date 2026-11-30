@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #240. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: STP: Self-play LLM Theorem Provers with Iterative Conjecturing and Proving
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2502.00212
+
+# First released, YYYY-MM
+date: 2025-02
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Mathematics
+
+# Task: what the system does in the experiments
+task: Formal theorem proving: one LLM acts as both conjecturer and prover, iteratively generating conjectures and proving statements/conjectures in Lean and Isabelle, self-training to improve its proving ability
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights: one LLM holding both conjecturer and prover roles, fine-tuned each iteration on verifier-checked self-generated proofs and on self-generated conjectures selected by the prover's pass rate
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2 Step 5: 'We use weighted cross entropy loss computed on the conjectures or proofs'; Section 3.3: 're-train the final model checkpoint from the base model ... on a combination of the SFT dataset and all the correct proofs generated during the self-play training' — the model's weights are iteratively updated (R3). The reward function, pass-rate selection (0,1/4], elegancy filter, Wasserstein re-weighting and training algorithm are all fixed and human-designed, so it is not R4; the learned conjecturer that generates the training curriculum is a borderline R4 case flagged in the check points.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: formal verification
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 48 iterations (Lean); 58 iterations (Isabelle)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: STP proves 28.5% of LeanWorkbook statements (vs 13.2% prior-best expert iteration) and reaches SoTA among whole-proof methods: miniF2F-test 65.0%, ProofNet-test 23.9% (pass@3200) and PutnamBench 8/644
+
+# Failures and limitations: as reported in the paper
+limits: Many LeanWorkbook statements are unprovable (only 7/20 sampled are provable; estimated best-possible pass rate 38.7-68.5%), so the dataset caps performance; Isabelle runs disable advanced tactics (sledgehammer, smt, metis, ...) to save compute, sacrificing verification strength and performance; some generated conjectures are 'somewhat unusual' and not tight (Example 2); training is unstable under the shifting data distribution, requiring final re-training from base and periodic refreshing to avoid forgetting; the method consumes large compute (Lean: 3.6M conjectures, 241M proofs, 51.3B tokens; Isabelle: 300M proofs)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: Lean/Isabelle formal verifier is the sole correctness signal; conjecturer reward derives from verifier-based pass rate (0,1/4] plus an elegancy filter and Wasserstein re-weighting (Section 3.2). Loop: fully automatic; humans only supply seed SFT libraries (Mathlib/AFP) and hyperparameters (Section 3.1, 4.1). Accumulation: single model lineage, replay buffer of last three iterations, periodic re-training from base (Section 3.2-3.3, 'Periodic refreshing'). Rounds: 48 (Lean, Section 4.2), 58 (Isabelle, Section 4.3). Cost: based on reported per-proof timeouts (200s Lean, 360s Isabelle), not inferred. Evidence: cross-task rests on the LeanWorkbook-only generalization experiment and PutnamBench (Section 4.2); if the main Lean run is used instead, miniF2F/ProofNet-test are in-task because their valid splits are in training. R3-vs-R4 is the key open question (learned conjecturer as curriculum generator). Appendices not read in detail. Code/model/dataset released at https://github.com/kfdong/STP.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R3 (model weights only) or R4 (the improvement process itself), given that STP adds a learned conjecturer that generates its own training curriculum and is itself trained across rounds?** (affects: self-reference depth; see Sections 3.2 (Steps 1 & 4, reward assignment) and 3.3 (final re-training))
+     - Option A: R3. Evidence: Section 3.2 Step 5 and Section 3.3 show the model's weights are updated by a fixed training procedure; the reward function, pass-rate thresholds (0,1/4], elegancy filter, Wasserstein re-weighting and training algorithm are all human-designed and fixed. This is retraining on self-generated data, like STaR (P001) and ImProver 2 (P023).
+     - Option B: R4 (limited to the training-pipeline/curriculum level). Evidence: The conjecturer is part of the model and generates the prover's training data; it is itself trained each round to produce increasingly challenging conjectures ('the conjecturer is trained iteratively on previously generated conjectures that are barely provable'), i.e. the model changes how its own next round of training data is produced and that improved conjecturer persists.
+     - **Recommendation: A.** Recommend R3: although the conjecturer is a learned data-generator, the machinery that decides which conjectures are kept and how the model is updated (reward, filters, selection, cross-entropy training) is fixed and human-designed — the annotation rules say 'only retraining on new data is R3', and ImProver 2 was kept at R3 for the same reason. Choose R4 (limited to the training-pipeline level) if the confirmer judges that an improving, persistent, model-internal curriculum generator qualifies as changing the improvement process itself.
+     - Annotator's choice: A (R3).
+
+  2. **Is the evidence strength in-task or cross-task?** (affects: evidence strength; see Section 4.2 (Lean results, including the 'w/o miniF2F-valid, ProofNet-valid' variant and PutnamBench))
+     - Option A: cross-task. Evidence: An STP model trained only on LeanWorkbook (excluding miniF2F-valid and ProofNet-valid) still reaches 61.1% miniF2F-test and 23.1% ProofNet-test, 'demonstrating that the model trained with STP also generalizes to out-of-domain theorems'; PutnamBench is never used for training.
+     - Option B: in-task. Evidence: The main Lean run combines LeanWorkbook, miniF2F-valid and ProofNet-valid as the training set, so miniF2F-test and ProofNet-test are held-out splits of the same benchmarks (in-task), and the headline LeanWorkbook pass rate is measured on the training set itself.
+     - **Recommendation: A.** Recommend cross-task because the LeanWorkbook-only generalization experiment and PutnamBench are genuinely outside the tuning distribution. Choose in-task to stay strictly consistent with peers P001 and P023 if the confirmer counts miniF2F/ProofNet as in-benchmark given their valid splits were used in the main run. Not 'independently verified' either way, since all evaluations are by the authors.
+     - Annotator's choice: A (cross-task).
+
+  3. **Should the paper be tagged 0;2 (Data and weight self-adaptation + Mathematics) or only 2 (Mathematics)?** (affects: domain tags; see Abstract and Section 3 (what is improved); domain-tag rules)
+     - Option A: 0;2. Evidence: What changes is the model's own weights via self-generated data; the peers P001 STaR and P023 ImProver 2 — also single-domain weight self-adaptation — are tagged 0;2 with subfield 'Data and weight self-adaptation'.
+     - Option B: 2. Evidence: The domain-tag rule says 'work that only trains a policy for one application domain ... is not tagged 0', and STP trains a model solely for formal theorem proving.
+     - Option C: 0. Evidence: If the maintainers consider it purely a self-adaptation method where the application domain is incidental.
+     - **Recommendation: A.** Recommend 0;2 to follow the established precedent of STaR and ImProver 2, which are the same weight-self-adaptation family applied to one domain. Choose 2 only if the 'one application domain' caveat is read strictly enough to exclude LLM weight self-adaptation (which would then also demand re-tagging P001 and P023).
+     - Annotator's choice: A (0;2).
+
+  4. **Is the in-loop feedback source formal verification only, or formal verification plus automated evaluation?** (affects: feedback source; see Section 3.2 (Steps 3-4, reward assignment) and Section 4.1 (verifier setup))
+     - Option A: formal verification. Evidence: The Lean/Isabelle kernel is the only correctness signal; the conjecturer's pass-rate and elegancy filters are heuristics computed from verifier outputs, not a separate benchmark/test metric.
+     - Option B: formal verification; automated evaluation. Evidence: The conjecturer selection uses a computed empirical pass rate (0,1/4] and a proof-length/conjecture-length elegancy filter, which are automated numeric criteria layered on top of verification (cf. ImProver 2 P023, tagged with both).
+     - **Recommendation: A.** Recommend formal verification alone because every signal ultimately derives from the formal verifier's accept/reject decision; the pass-rate and elegancy filters are post-hoc heuristics on those decisions rather than an independent evaluation. Choose the two-value option if the confirmer treats the computed pass-rate/elegancy scoring as a distinct automated-evaluation signal, matching how ImProver 2 was annotated.
+     - Annotator's choice: A (formal verification).
+
+  5. **Does the paper belong in the list?** (affects: inclusion; see Whole paper)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (generate → verify → retrain), self-reference (the model's own weights are improved), and accumulation (improvements persist across 48/58 iterations via replay buffer and re-training); R3, same family as P001 and P023.
+     - Option B: exclude. Evidence: No strong case; it is a textbook weight-self-adaptation loop.
+     - **Recommendation: A.** Recommend include: STP is a clear R3 self-improvement system meeting all inclusion criteria and directly comparable to papers already in the list.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar: P001 STaR (R3, automated evaluation, in-task, 0;2, Data and weight self-adaptation; Mathematics) and P023 ImProver 2 (R3, formal verification; automated evaluation, in-task, 0;2, Data and weight self-adaptation; Mathematics). STP is the same weight-self-adaptation family: an LLM retrains its own weights each round on verifier-filtered self-generated data. My R3, tags 0;2, subclass, loop (fully automatic), accumulation (multi-generation single lineage), claim (self-improvement) and reversibility (fully reversible) all match these two. Two deliberate differences, both flagged as check points: (1) STP adds a learned conjecturer that generates its own training curriculum, which pushes toward R4 (I still recommend R3, as ImProver 2 reasoned "the algorithm is fixed, so it is not R4"); (2) I recommend evidence = cross-task (vs in-task for both peers) because the LeanWorkbook-only STP generalizes to miniF2F-test/ProofNet-test and PutnamBench, benchmarks not used for its tuning. P020 (Self-Modifying Lean Proof Agents, R2) is also theorem proving but modifies scaffold/code rather than weights.
+
+  **Signals useful for the survey:** Claim–evidence: authors claim the method can "self-improve indefinitely without more data," but report training instability from the shifting data distribution (needs final re-training from base and periodic refreshing), the LeanWorkbook ceiling is only ~38.7–68.5% because many translated statements are unprovable, and absolute PutnamBench performance is low (8/644) — a useful counterpoint to "indefinite" self-improvement claims. The learned-conjecturer-as-curriculum-generator is a good example for the R3-vs-R4 training-pipeline boundary discussion.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
