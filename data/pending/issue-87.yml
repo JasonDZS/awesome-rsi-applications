@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #87. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: EmbodiRSI: Recursive Self-Improvement for Data-Efficient Robot Adaptation
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.38905
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Adapt a 14-DoF dual-arm ALOHA manipulation policy to new tabletop tasks via real-to-sim-to-real across 3 scenes (Office/Kitchen/Household) and 14 subtasks
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The robot manipulation policy's weights (a pi0.5-based VLA retrained each round on accumulated agent-assisted and adaptively collected simulation experience), plus the demonstration-collection distribution p_k(c) that evolves toward diagnosed weaknesses
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.3.4, Eqs. (5)-(7): "the policy update minimizes L_pi(theta)=..." and "The updated policy pi_{k+1} then generates the next round's rollouts"; Section 4: "Each subsequent RSI round continues training from the preceding round's policy using the accumulated dataset." The orchestrating agents/supervisor are a fixed typed skill library (Appendix A.3, Eq. A.1) and are not modified
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; automated evaluation; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 2 RSI updates (rounds R0, R1, R2)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Scene-balanced autonomous simulation success rises 50.4%->70.7%->83.5% (R0->R1->R2); real-world success reaches 83.1% with 400 adaptive sim + 10 real HIL trajectories/subtask vs 75.0% for 200 real demos/subtask; adaptive vs static at 400 sim trajectories: 79.9% vs 59.3% (+20.6 pp)
+
+# Failures and limitations: as reported in the paper
+limits: Only scene-specific adaptation on the selected workspaces, no held-out-workspace evaluation and no longer runs (Section 5); no component-wise ablations — recovery, recollection and agent reasoning are evaluated jointly (Section 5); round count and retained-data quotas are fixed in advance, not discovered by the system (Section 3.3.4); reported failures include missed grasps at peripheral object positions, placement misses at narrow target openings, and red-pen/red-cap-marker instruction confusion at the 50-demonstration initialization (Section 4.1)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Date: arXiv id 2609.38905 -> 2026-09; PDF marks v4 as 29 Oct 2026. R3: Section 3.3.4 Eqs. (5)-(7) + Section 4 (weights retrained each round on accumulated self-generated experience); scaffold/supervisor fixed (Appendix A.3, Eq. A.1). Feedback: Section 3.3.1 monitor (GPT-5.5 VLM, != the policy, learned judge) + geometric/programmatic checks (automated evaluation), all via Isaac Sim rollouts (simulation); a task-conditioned value model (Eq. 6, RECAP-style) only labels advantage for training and is not counted as an in-loop keep/discard signal. Loop: simulation RSI loop coordinated autonomously by an OpenClaw/MCP supervisor (Appendix A.3), but Algorithm 1 step 10 adds a fixed human-in-the-loop refinement (operators provide 10 corrective trajectories/subtask) -> semi-automatic; if 'the loop' is scoped only to the simulation RSI rounds, fully automatic is defensible. Accumulation: Eq. (5), single accumulating policy lineage. Rounds: Section 4.1, R0/R1/R2 = 2 updates. Evidence: same 3 scenes/14 subtasks for train and test; Section 5 says held-out workspaces are future work. Cost: no evaluation time reported. Self-reference is the main open question: the policy improves from its own rollouts (STaR-like, P001) vs the view that a fixed agent pipeline optimizes the policy as an external artifact (ADAS-like, P002). Not a duplicate of P001-P006.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R3 (the policy improves itself from its own rollout feedback, STaR-like) or R0 (a fixed agent pipeline optimizes the policy as an external artifact, ADAS-like)?** (affects: self-reference depth; see Section 3.3.4 and Eqs. (5)-(7); Section 4 training setup; Appendix A.3 (fixed supervisor skill library))
+     - Option A: R3. Evidence: Section 3.3.4: the current policy generates the rollouts that diagnose its own weaknesses, and those rollouts' experience retrains the policy's weights each round (Eqs. 5-7); each round continues from the previous policy (Section 4). The thing improved (weights) is also the generator of its training signal, like P001 STaR (R3).
+     - Option B: R0. Evidence: The scene/trajectory/monitor agents and the OpenClaw supervisor (Appendix A.3) are a fixed optimizer that produces an improved policy; under the 'optimizer that does not change itself -> R0' rule, one could treat the policy as an external artifact (like P002 ADAS, R0).
+     - **Recommendation: A.** The improved object is the policy's own weights, and the policy's own behavior (rollouts) generates the experience that updates it — the self-referential structure the repo annotates as R3 for P001 STaR, and the taxonomy explicitly anticipates robot-policy self-improvement. Choose R0 only if the confirmer judges the policy to be a mere external product of a fixed pipeline with no self-referential training signal.
+     - Annotator's choice: A (R3).
+
+  2. **Should the paper be included, and does it meet self-reference and accumulation (not just a closed loop)?** (affects: inclusion; see Section 3.3 (loop), Eq. (5) (accumulation), Title/Abstract (RSI claim))
+     - Option A: include. Evidence: Closed loop (rollout feedback drives the next update), self-reference (policy improves from its own rollouts, R3), and accumulation (Eq. 5, dataset and policy lineage grow across R0->R1->R2).
+     - Option B: include as R0 borderline case. Evidence: If the confirmer reads the policy as an external artifact optimized by a fixed pipeline, only the closed-loop criterion is clearly met, making it an R0 borderline case.
+     - **Recommendation: A.** All three criteria are satisfied under the R3 reading; the borderline option only applies if R0 is chosen in the R question.
+     - Annotator's choice: A (include).
+
+  3. **Is the loop semi-automatic (the pipeline includes a fixed human-in-the-loop refinement step) or fully automatic (only the simulation RSI loop counts)?** (affects: loop automation; see Algorithm 1 steps 3-11; Section 3.3 'Coordination and real-world adaptation'; Appendix A.3)
+     - Option A: semi-automatic. Evidence: Algorithm 1 step 10: "Refine the selected policy with a small real-world human-in-the-loop (HIL) dataset"; "Operators correct residual execution errors" — a fixed human step that the headline 83.1% real-world result depends on.
+     - Option B: fully automatic. Evidence: The recursive loop itself (R0->R1->R2) is coordinated autonomously by the OpenClaw/MCP supervisor (Appendix A.3) with no human intervention; the HIL step is a downstream deployment refinement, not part of the recursion.
+     - **Recommendation: A.** The method's complete pipeline integrates human corrective trajectories at a fixed point and the reported real-world gains rely on them, which matches the repo's 'semi-automatic = people step in at fixed points / take over after failure'. Choose fully automatic if 'the loop' is scoped strictly to the in-simulation RSI rounds.
+     - Annotator's choice: A (semi-automatic).
+
+  4. **Which feedback sources decide what experience is kept inside the loop — and should the final HIL step's human corrections be counted?** (affects: feedback source; see Section 3.3.1 (monitor + geometric checks); Section 4 (GPT-5.5, Isaac Sim); Algorithm 1 step 10 (HIL))
+     - Option A: simulation; automated evaluation; learned judge. Evidence: Rollouts run in Isaac Sim (simulation); completion needs geometric success (automated evaluation) and a visual decision by the GPT-5.5 monitor, a different model from the VLA policy (learned judge).
+     - Option B: simulation; automated evaluation. Evidence: If the monitor's VLM decision is viewed as part of the simulator's success check rather than an independent judge, only simulation and automated evaluation remain.
+     - Option C: simulation; automated evaluation; learned judge; human review. Evidence: The final refinement uses operator corrections (Algorithm 1 step 10), so human review could be added if the HIL step is counted as part of the improvement loop.
+     - **Recommendation: A.** The in-loop keep/discard signal is simulation rollouts judged by geometric checks plus the GPT-5.5 monitor (a distinct model). Add human review only if the confirmer treats the final HIL refinement as part of the loop; drop learned judge only if the monitor is seen as a plain success check.
+     - Annotator's choice: A (simulation; automated evaluation; learned judge).
+
+  5. **Is the evidence in-task or cross-task, given the real-to-sim-to-real transfer?** (affects: evidence strength; see Section 4 (same 3 scenes/14 subtasks for train and test); Section 5 Limitations)
+     - Option A: in-task. Evidence: Training and evaluation use the same scenes and subtasks; Section 5: held-out workspaces are future work. Held-out test configs of the same tasks count as in-task.
+     - Option B: cross-task. Evidence: The sim-trained policy is evaluated on real-world execution of the same tasks (a sim->real domain shift), which one could argue is transfer to an untrained domain.
+     - **Recommendation: A.** The real-world tasks are the same deployment scenario the simulation was built from (same objects/subtasks), so this is in-task under the repo's rule that held-out test conditions of the same task count as in-task; there is no held-out workspace or independent evaluation.
+     - Annotator's choice: A (in-task).
+
+  **Comparison with the existing list:** Most similar listed paper: P001 STaR (R3, automated evaluation, multi-generation single lineage) — both retrain a model's weights each round on experience the model itself generated, filtered by a success signal; EmbodiRSI differs in domain (robotics, tag 3, not AI R&D/math), in using simulation rollouts judged by geometric checks and a separate VLM monitor (learned judge) rather than ground-truth answer matching, and in adding a final human-in-the-loop refinement (STaR is fully automatic). Also related: P004 Gödel Agent and P006 Darwin Gödel Machine are self-referential agents (R2/R4) that edit their own code — EmbodiRSI does not change its agent scaffold, only the policy weights and data distribution, so it sits at R3 like STaR rather than with the code-editing agents. The R3 / multi-generation-single-lineage / self-reference framing is consistent with P001.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the title/abstract claim RSI, but evaluation is in-task on the same 3 scenes/14 subtasks with only 2 updates, no held-out workspaces, and no component-wise ablations, so sustained or generalizing recursive improvement is not demonstrated (Section 5). The real-world headline (83.1%) depends on a human-in-the-loop corrective step outside the automatic recursion. The round count and data quotas are fixed in advance rather than discovered by the system (Section 3.3.4). Useful self-reference boundary case for the survey: a fixed agent scaffold improving a robot policy from the policy's own rollouts — tests where to draw the R0 (external optimizer) vs R3 (self-training) line.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
