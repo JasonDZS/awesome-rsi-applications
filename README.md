@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 68 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 69 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 68 / 68.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 69 / 69.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 68 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 69 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | 0. AI R&D itself | 6 | 10 | 11 | 10 | 4 | 0 | 41 |
 | 1. Engineering | 2 | 3 | 7 | 1 | 2 | 0 | 15 |
 | 2. Natural sciences | 8 | 11 | 3 | 5 | 3 | 0 | 30 |
-| 3. Physical and embodied systems | 3 | 6 | 3 | 7 | 0 | 0 | 19 |
+| 3. Physical and embodied systems | 3 | 6 | 3 | 8 | 0 | 0 | 20 |
 | 4. Social sciences | 0 | 7 | 0 | 1 | 0 | 0 | 8 |
 
 Observations from the annotations so far (tentative, given the sample size):
@@ -175,7 +175,7 @@ Mathematics, chemistry and materials, biology and medicine, physics and earth sc
 | P026 | [MolRSI: A Recursive Self-Improving AI agent for Molecular Discovery](https://arxiv.org/abs/2610.39714) (also 0) | 2026-10 | Agent self-improvement; Chemistry and materials; Biology and medicine | The agent's effective search policy via persistent cross-task memory (solution, refinement, execution) and a growing validated skill library; plus the molecular-discovery workflows (model architectures, training/generation strategies) it develops | R1 | automated evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 | P027 | [SciMARS: Multi-Agent Recursive Self-Improvement for Closed-Loop Scientific Discovery](https://arxiv.org/abs/2611.12552) (also 0, 1) | 2026-11 | Agent self-improvement; Cross-subfield | Role procedures (prompts), coordination contracts (handoffs/routing), and memory policy (recording/retrieval/subscriptions) of the multi-agent execution harness; the meta-level optimizer stays fixed | R1 | automated evaluation; simulation | fully automatic | in-task | RSI (states the meta-level optimizer does not rewrite itself) | full text | ✅ @JasonDZS |
 
-### 3. Physical and embodied systems (19)
+### 3. Physical and embodied systems (20)
 
 Robot skill acquisition, automated reward and curriculum design, open-ended embodied learning. The loop runs through the physical world or a simulation of it.
 
@@ -190,6 +190,7 @@ Robot skill acquisition, automated reward and curriculum design, open-ended embo
 | P059 | [ConRFT: A Reinforced Fine-tuning Method for VLA Models via Consistency Policy](https://arxiv.org/abs/2502.05450) | 2025-02 | Robot skill acquisition | Model weights: the consistency-policy action head and the critic of the VLA model (visual encoder and transformer backbone kept frozen) | R3 | real-world experiment; human review | human-in-the-loop | in-task | not claimed | full text | ✅ @JasonDZS |
 | P064 | [Operating advanced scientific instruments with AI agents that learn on the job](https://arxiv.org/abs/2509.00098) (also 2) | 2025-08 | Chemistry and materials; Robot skill acquisition | The agent's memory: human corrections/demonstrations extracted and generalized into input-output pairs in a ChromaDB vector store, appended to the system message and retrieved for later tasks (plus expert-designed prompt templates for the X-ray vision agent) | R1 | human review; real-world experiment | human-in-the-loop | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P029 | [Self-Improving Embodied Foundation Models](https://arxiv.org/abs/2509.15155) | 2025-09 | Robot skill acquisition; Automated reward and curriculum design | The EFM policy's weights, fine-tuned by online RL (REINFORCE); the reward function and success detector are derived from the model's own steps-to-go predictions (a separate frozen Stage 1 checkpoint). | R3 | self-evaluation | semi-automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
+| P069 | [π0.6*: a VLA That Learns From Experience](https://arxiv.org/abs/2511.14759) | 2025-11 | Robot skill acquisition | The VLA policy weights and the distributional value-function weights, fine-tuned by iterated offline RL with advantage conditioning | R3 | real-world experiment; human review | human-in-the-loop | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P030 | [SIMA 2: A Generalist Embodied Agent for Virtual Worlds](https://arxiv.org/abs/2512.04797) | 2025-12 | Open-ended embodied learning | The agent's own policy weights (a finetuned Gemini Flash-Lite model), retrained on Gemini-scored self-generated experience | R3 | learned judge | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P031 | [RISE: Self-Improving Robot Policy with Compositional World Model](https://arxiv.org/abs/2602.11075) | 2026-02 | Robot skill acquisition | The VLA policy weights (initialized from pi-0.5), trained with advantage-conditioned RL in imagination | R3 | simulation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P011 | [The Red Queen Gödel Machine: Co-Evolving Agents and Their Evaluators](https://arxiv.org/abs/2606.26294) (also 0, 1, 2) | 2026-06 | Agent self-improvement; Software engineering; Mathematics; Automated reward and curriculum design; Automated ML research | The agents' and evaluators' own code (coder, code reviewer, paper writer/reviewer, prover/grader, reward designer) plus the utility itself — the learned evaluator is co-evolved and replaced across epochs; the meta-agent code is also editable, while the scoring/orchestration harness is fixed | R2 | automated evaluation; learned judge; simulation | fully automatic | in-task | RSI | partial text | ✅ @JasonDZS |
