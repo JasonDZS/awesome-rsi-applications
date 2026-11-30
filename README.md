@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 103 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 104 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 103 / 103.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 104 / 104.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 103 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 104 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -24,10 +24,10 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 
 | Domain | R0 | R1 | R2 | R3 | R4 | Unclear | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0. AI R&D itself | 6 | 17 | 16 | 14 | 5 | 0 | 58 |
+| 0. AI R&D itself | 6 | 17 | 16 | 15 | 5 | 0 | 59 |
 | 1. Engineering | 2 | 5 | 11 | 2 | 3 | 0 | 23 |
 | 2. Natural sciences | 8 | 24 | 3 | 8 | 4 | 0 | 47 |
-| 3. Physical and embodied systems | 3 | 10 | 3 | 11 | 1 | 0 | 28 |
+| 3. Physical and embodied systems | 3 | 10 | 3 | 12 | 1 | 0 | 29 |
 | 4. Social sciences | 1 | 9 | 0 | 2 | 1 | 0 | 13 |
 
 Observations from the annotations so far (tentative, given the sample size):
@@ -68,7 +68,7 @@ R0 marks a borderline case. R0–R4 is not the same scale as the L0–L5 levels 
 
 ## Papers
 
-### 0. AI R&D itself (58)
+### 0. AI R&D itself (59)
 
 General-purpose AI that improves itself, not tied to one application domain. May be tagged together with domains 1–4.
 
@@ -127,6 +127,7 @@ General-purpose AI that improves itself, not tied to one application domain. May
 | P040 | [RoboFoundry: System-as-Policy Evolution for Self-Learning Embodied Agents](https://arxiv.org/abs/2609.32862) (also 3) | 2026-09 | Agent self-improvement; Open-ended embodied learning | The agent's supporting system H(M): planner/context/memory/execution Python code, system prompts, in-context demonstrations, and a hierarchical skill library (atomic skills, compositions, recovery); the foundation model M and execution backend are frozen | R2 | simulation; real-world experiment; self-evaluation | fully automatic | cross-task | self-improvement (does not use 'recursive') | full text | ✅ @JasonDZS |
 | P099 | [ScienceBuddy: Recursive-in-Recursive Self-Improvement for Interactive Scientific Agents](https://arxiv.org/abs/2609.17523) (also 2) | 2026-09 | Agent self-improvement; Data and weight self-adaptation; Biology and medicine | Agent harness (instructions and scoped skills) and task-model weights | R3 | automated evaluation; learned judge | fully automatic | in-task | RSI (states the reflector/improvement mechanism remains fixed, so improved task performance does not imply the improvement mechanism itself became stronger) | full text | ✅ @JasonDZS |
 | P102 | [Self Improvement via Fast Tree-search](https://arxiv.org/abs/2609.19526) (also 1) | 2026-09 | Agent self-improvement; Software engineering | The coding agent's own harness code (built on the DGM initial agent): the instruction/prompt and workflow in coding_agent.py and its tools (e.g. test_runner, git_patch wrappers); the selected agent produces its own child, so edited code carries out later self-modifications. The SIFT search policy (LLM judge, Bradley-Terry aggregation, rank-based parent sampling, disaggregated pipeline) is fixed | R2 | automated evaluation; learned judge | fully automatic | in-task | RSI | full text | ✅ @JasonDZS |
+| P104 | [ReSAIL: Mitigating Collapse in Iterative Agent Self-Distillation](https://arxiv.org/abs/2609.39306) (also 3) | 2026-09 | Data and weight self-adaptation; Open-ended embodied learning | The agent policy's own weights, updated by self-distillation from a privileged-information (PI) teacher; the updated student becomes the next cycle's PI-conditioned teacher | R3 | self-evaluation | fully automatic | in-task | self-improvement (frames iterative self-distillation as a path toward recursive self-improvement) | full text | ✅ @JasonDZS |
 | P017 | [Organon: From Evolutionary Search to Recursive Self-Improving Agents for Scientific Discovery](https://arxiv.org/abs/2610.33046) (also 1, 2) | 2026-10 | Agent self-improvement; Algorithm discovery; Chip design and systems optimization; Mathematics | The agent's own composition Cr: evolutionary search loop, parent selection, variation/recombination operators, survival policy, diagnostic tools, memory, worker coordination, execution loop, and the diagnostic/assessment procedures guiding its future revisions | R4 (limited to the diagnostic and assessment instruments and revision cadence that guide revisions; the core revision-reasoning model and the official evaluator are fixed) | automated evaluation | fully automatic | in-task | RSI | full text | ✅ @JasonDZS |
 | P024 | [SwarmRSI: Recursive Self-Improvement through Evolving Scientific Agent Swarm](https://arxiv.org/abs/2610.20431) (also 2) | 2026-10 | Agent self-improvement; Biology and medicine | The inheritable research states in a shared graph: hypotheses (research directions), programs (task solutions and reusable components), experimental evidence and unresolved implementation needs that later agents assemble into their context | R1 | automated evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 | P026 | [MolRSI: A Recursive Self-Improving AI agent for Molecular Discovery](https://arxiv.org/abs/2610.39714) (also 2) | 2026-10 | Agent self-improvement; Chemistry and materials; Biology and medicine | The agent's effective search policy via persistent cross-task memory (solution, refinement, execution) and a growing validated skill library; plus the molecular-discovery workflows (model architectures, training/generation strategies) it develops | R1 | automated evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
@@ -217,7 +218,7 @@ Mathematics, chemistry and materials, biology and medicine, physics and earth sc
 | P026 | [MolRSI: A Recursive Self-Improving AI agent for Molecular Discovery](https://arxiv.org/abs/2610.39714) (also 0) | 2026-10 | Agent self-improvement; Chemistry and materials; Biology and medicine | The agent's effective search policy via persistent cross-task memory (solution, refinement, execution) and a growing validated skill library; plus the molecular-discovery workflows (model architectures, training/generation strategies) it develops | R1 | automated evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 | P027 | [SciMARS: Multi-Agent Recursive Self-Improvement for Closed-Loop Scientific Discovery](https://arxiv.org/abs/2611.12552) (also 0, 1) | 2026-11 | Agent self-improvement; Cross-subfield | Role procedures (prompts), coordination contracts (handoffs/routing), and memory policy (recording/retrieval/subscriptions) of the multi-agent execution harness; the meta-level optimizer stays fixed | R1 | automated evaluation; simulation | fully automatic | in-task | RSI (states the meta-level optimizer does not rewrite itself) | full text | ✅ @JasonDZS |
 
-### 3. Physical and embodied systems (28)
+### 3. Physical and embodied systems (29)
 
 Robot skill acquisition, automated reward and curriculum design, open-ended embodied learning. The loop runs through the physical world or a simulation of it.
 
@@ -250,6 +251,7 @@ Robot skill acquisition, automated reward and curriculum design, open-ended embo
 | P042 | [Self-Evolving Embodied Agents via Skill-Harness Evolution](https://arxiv.org/abs/2608.11350) (also 0) | 2026-08 | Agent self-improvement; Robot skill acquisition | A reusable textual skill (planner prompt / procedural guidance) and a context-code harness (the build_context Python function that selects and formats trajectory context); planner and executor weights stay frozen | R2 | simulation; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P039 | [EmbodiRSI: Recursive Self-Improvement for Data-Efficient Robot Adaptation](https://arxiv.org/abs/2609.38905) | 2026-09 | Robot skill acquisition | The robot manipulation policy's weights (a pi0.5-based VLA retrained each round on accumulated agent-assisted and adaptively collected simulation experience), plus the demonstration-collection distribution p_k(c) that evolves toward diagnosed weaknesses | R3 | simulation; automated evaluation; learned judge | semi-automatic | in-task | RSI | full text | ✅ @JasonDZS |
 | P040 | [RoboFoundry: System-as-Policy Evolution for Self-Learning Embodied Agents](https://arxiv.org/abs/2609.32862) (also 0) | 2026-09 | Agent self-improvement; Open-ended embodied learning | The agent's supporting system H(M): planner/context/memory/execution Python code, system prompts, in-context demonstrations, and a hierarchical skill library (atomic skills, compositions, recovery); the foundation model M and execution backend are frozen | R2 | simulation; real-world experiment; self-evaluation | fully automatic | cross-task | self-improvement (does not use 'recursive') | full text | ✅ @JasonDZS |
+| P104 | [ReSAIL: Mitigating Collapse in Iterative Agent Self-Distillation](https://arxiv.org/abs/2609.39306) (also 0) | 2026-09 | Data and weight self-adaptation; Open-ended embodied learning | The agent policy's own weights, updated by self-distillation from a privileged-information (PI) teacher; the updated student becomes the next cycle's PI-conditioned teacher | R3 | self-evaluation | fully automatic | in-task | self-improvement (frames iterative self-distillation as a path toward recursive self-improvement) | full text | ✅ @JasonDZS |
 | P025 | [Semantic Representation for Agentic Self-Play in Automated Laboratories](https://arxiv.org/abs/2610.32755) (also 2) | 2026-10 | Chemistry and materials; Robot skill acquisition | The agent's experiential knowledge base of distilled natural-language operating bounds and observation/physics models that initialize later cycles and generations (plus the experimental strategy refined within a run) | R1 | real-world experiment; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 
 ### 4. Social sciences (13)
