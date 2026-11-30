@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #242. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Learning Formal Mathematics From Intrinsic Motivation
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2407.00695
+
+# First released, YYYY-MM
+date: 2024-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: NeurIPS 2024
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Mathematics
+
+# Task: what the system does in the experiments
+task: An LM jointly learns to pose (conjecture) challenging-but-provable statements and to prove them by MCTS proof search in a formal domain, starting only from the axioms
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: weights (one LM used as proof-search policy, value function and difficulty-conditioned conjecturer)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 3/3.4: "proof search generates training data both for the conjecturer and the prover components — training on that data thus yields a self-improvement loop" and "(d) training the underlying LM using the standard cross-entropy objective" — what changes across rounds is the model's weights
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: formal verification; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 5
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Over 5 iterations, average proof length on self-generated Groups conjectures grew from 2.67 to 5 steps (hard: 3.67->6.10; longest 4->9), with similar trends in logic and arithmetic; agents also steadily improved success on held-out human theorems (Kleene textbook, Natural Number Game), several solved only after the final iteration
+
+# Failures and limitations: as reported in the paper
+limits: The agent's library stays fixed to the starting axioms (no lemmas accumulated), so it cannot discover deep theories and finds harder conjectures mainly by making statements longer/more complicated; large libraries make Peano's action enumeration prohibitively slow (no premise selection); the human-theorem evaluation is admittedly small scale
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: high
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: tags/subclass: Sec 4 (three formal math domains). task/object/accumulation/rounds: Sec 3-4. R=R3: Sec 3.4 trains the underlying LM each round; the conjecturer generating its own curriculum is an AlphaZero-style self-play loop with a fixed training procedure, so weights change, not the improvement procedure (see question on R3 vs R4). feedback: formal verification (Peano proof checking, valid-by-construction conjectures, Sec 3.1-3.2) plus self-evaluation for the difficulty metric (log-likelihood of the proof under the policy, Sec 3.4). loop: Sec 3.4 (no human step). evidence=cross-task: Sec 4.2 RQ4 held-out human theorems, authors' own eval. cost: not reported (MCTS expansion counts given, no timing). Code at https://github.com/gpoesia/minimo
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R3 (weights only) or R4 (the conjecturer that generates the training curriculum is itself improved and drives the next round of training)?** (affects: self-reference depth; see Sec 3 and Sec 3.4 (training loop); Sec 4.1 (RQ1, conjectures get harder as the model trains))
+     - Option A: R3. Evidence: Sec 3.4 ends each iteration by "training the underlying LM". The data-generation procedure (sample from the conjecturer conditioned on difficulty, run MCTS, hindsight-relabel, cross-entropy train) is fixed; only the LM weights change. The emergent self-curriculum is AlphaZero-style self-play, where weights change but the loop's code does not — which the list treats as R3 (cf. P001 STaR, P023 ImProver 2).
+     - Option B: R4 (limited to the self-generated curriculum: the conjecturer that produces training problems is itself trained each round). Evidence: Sec 3.4 and Fig 2 show the conjecturer (the component that produces the training problems = the next round's training data) is itself a persistent part of the model that is trained each iteration, and the improved conjecturer then generates the data used to train the same model (RQ1: conjectures get harder across rounds). The annotation rules list "data generation" as an improvement-process component for R4.
+     - **Recommendation: A.** Recommend R3: the conjecturer getting better is a weight change inside a fixed self-play-style loop (like AlphaZero generating its own games), not a change to the data-generation or training *procedure* itself; the training algorithm, relabeling and search are fixed throughout. Choose R4 only if a confirmer reads the conjecturer-as-curriculum-generator as the improvement procedure being modified and reused, in which case use the limited form.
+     - Annotator's choice: A (R3).
+
+  2. **What feedback source(s) drive the loop — formal verification only, or also self-evaluation for difficulty targeting?** (affects: feedback source; see Sec 3.1-3.2 (proof search, valid-by-construction conjectures) and Sec 3.4 (difficulty = log-likelihood of the proof under the current policy))
+     - Option A: formal verification. Evidence: Whether a statement becomes training data is decided by whether a correct proof is found in Peano (dependent type theory); conjectures are valid by construction and proofs are formally checked (Sec 3.1-3.2).
+     - Option B: formal verification; self-evaluation. Evidence: In addition to proof checking, the conjecturer is conditioned/trained on a difficulty label that is "the log-likelihood of the proof under the current policy" (Sec 3.4) — a signal produced by the model being improved, i.e. self-evaluation.
+     - **Recommendation: B.** Recommend both: formal verification is the keep/discard signal for proofs, and the difficulty metric that shapes the conjecturer is self-evaluation (the policy scoring its own proofs). Drop self-evaluation if the confirmer judges the difficulty metric to be only a conditioning label rather than an in-loop feedback signal, leaving formal verification.
+     - Annotator's choice: B (formal verification; self-evaluation).
+
+  3. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Sec 4.1 (intrinsic, RQ1-RQ3) vs Sec 4.2 (RQ4, human-written theorems))
+     - Option A: in-task. Evidence: Most results (RQ1-RQ3) measure the agent on its own self-generated conjectures within the same training domains.
+     - Option B: cross-task. Evidence: RQ4 (Sec 4.2, Fig 4) evaluates on externally given human theorems — Kleene's 35 propositional-logic theorems and 10 Natural Number Game levels — that are "not given during training".
+     - **Recommendation: B.** Recommend cross-task: the paper explicitly shows improvement on human-selected theorems never used in training. It is not "independently verified" because the evaluation is run by the authors. Choose in-task only if the confirmer considers the held-out human theorems too close to the training domains to count as a different task.
+     - Annotator's choice: B (cross-task).
+
+  4. **Should verification cost be 'not reported' or inferred as 'seconds to minutes' from the formal proof checking?** (affects: verification cost; see Sec 3.2 and Sec 4 (MCTS with 1000 training / 2000 evaluation expansions); no timing given)
+     - Option A: not reported. Evidence: The paper gives MCTS expansion budgets but no wall-clock time for a proof search or verification.
+     - Option B: seconds to minutes. Evidence: Verification is automated formal proof checking in Peano with a bounded MCTS budget, which is typically fast — but the paper does not state a time.
+     - **Recommendation: A.** Recommend 'not reported' per the rule not to infer cost from the kind of evaluator. Switch to 'seconds to minutes' only if a confirmer finds an explicit timing figure in the appendix or code.
+     - Annotator's choice: A (not reported).
+
+  5. **Should the paper be included, and does it meet all three inclusion criteria?** (affects: inclusion; see Sec 3.4 (self-improving loop), Sec 4.1 (multi-iteration weight training))
+     - Option A: include. Evidence: Closed loop (conjecture -> prove -> train -> repeat, Sec 3.4), self-reference (the agent's own weights are what improves), and accumulation (weights carried across 5 iterations, Fig 2) are all present.
+     - Option B: include as R0 borderline case. Evidence: Only if one argues the model merely trains on synthetic task data without genuinely improving itself — not supported here, since the same model's weights are updated and reused.
+     - **Recommendation: A.** Recommend include: all three criteria are met and it is a clear R3 self-improvement-of-weights case in formal mathematics.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar: P001 STaR (R3, automated evaluation, multi-generation single lineage, in-task) and P023 ImProver 2 (R3, formal verification; automated evaluation, multi-generation single lineage) — both train an LM's weights in a loop on self-selected traces, consistent with MINIMO's R3 / multi-generation single lineage. MINIMO differs by also generating its own problems (conjecturing) rather than using a fixed problem set, and by using formal verification (Peano/dependent type theory) rather than numeric-answer checking; its feedback and R are consistent with these two rows. Also related: P020 Self-Modifying Lean Proof Agents (R2, formal verification) — lower R because it edits scaffold/proofs rather than weights; and P011/P017 which reach R2/R4 via agent self-modification, unlike MINIMO's weight training. Evidence is cross-task (held-out human theorems), stronger than the in-task label on most of these rows.
+
+  **Signals useful for the survey:** Useful for the survey: (1) a clean weights-level (R3) self-improvement loop grounded in formal verification, so the feedback signal is maximally reliable (no evaluator gaming possible for proof validity). (2) An honest negative/limitation result: without hindsight relabeling the loop collapses — the conjecturer stops proposing hard problems (RQ3), a concrete failure mode of self-generated curricula. (3) A stated ceiling on recursion: the library stays fixed to the axioms, so the agent cannot accumulate lemmas and makes conjectures harder mainly by lengthening statements — a counterpoint to open-ended RSI claims and a candidate example of self-improvement that plateaus without cumulative abstraction.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
