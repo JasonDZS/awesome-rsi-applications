@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #95. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: HARBOR: A Harness Framework for Agentic Robot Reinforcement Learning
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2606.08610
+
+# First released, YYYY-MM
+date: 2026-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Automated end-to-end robot RL in simulation (dependency setup, task construction, reward design, domain randomization, algorithm integration, hyperparameter tuning) with sim-to-real transfer, evaluated across 6 simulators and 16 manipulation/locomotion/bimanual-dexterous tasks
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: A reusable knowledge base: accumulated experience memory (reward-design, domain-randomization and tuning traces distilled into bullet points), plus templates and scripts, retrieved and reused by later stage agents
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 3 'Parallel Tuning with Experience Learning': 'after each tuning round, the main agent distills recurring patterns across trials into short bullet points ... these points are appended back to HARBOR's experience memory, allowing later agents to reuse successful patterns and avoid known failure modes across runs'; Fig 1(3) labels this loop 'Self-improvement: Update Scripts, Update Templates, Update Experiences'. The harness itself (agents, commands, gates) is designed by humans and not modified by the system during the loop
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed (the body frames a 'self-improvement loop'; the title and abstract say 'experience learning across runs', without 'self-improvement' or 'recursive')
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Automates robot RL end-to-end across 6 simulators and 16 tasks (88.5-100% success on IsaacLab, near-0 on MJLab dexterous), tunes PPO/SAC/TD3 to match or beat defaults in 11 of 12 settings, beats Eureka and REvolve on reward design, reaches 48/50 pipeline reliability vs 29/50 for a vanilla agent at lower token/time cost, and reusing accumulated experience cuts stack-cube reward design from 4 h to 30 min (8x)
+
+# Failures and limitations: as reported in the paper
+limits: Bounded by the tools exposed to agents; novel tasks without prior knowledge may need many scaffold-and-repair iterations or fail outright (e.g. MJLab dexterous control, 0% success); sim-to-real still requires manual engineering and human feedback around robot interfaces; only relatively simple policy architectures are supported (no vision-language-action or world-model policies); the w/o-gate ablation let a silent render-path defect pass while reporting success; HARBOR 'does not guarantee semantic correctness of the final policy'
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Date/venue from p1 stamp 'arXiv:2606.08610v1 [cs.RO] 7 Jun 2026'; no conference venue printed. Feedback: gates are executable checks and tuning is selected by simulated training success rate/return (Sec 2-3, Appx C); the reward/tuning agents also self-monitor by analyzing rollout videos and reward stats (Fig 2), which could add 'self-evaluation'. Loop semi-automatic: user supplies task specs and human heuristics, main agent asks the user for intervention after retry budget, sim-to-real DR uses human feedback (Sec 3, 4.1); the pure simulation pipeline can otherwise run end-to-end. Accumulation: experience memory is an ever-growing tag-retrieved archive appended across runs; N=4 parallel trials per round (Tab 3). Rounds not reported (open-ended tuning loop, Appx C.7; cross-run reuse shown over one redesign run). Cost: wall-clock per stage in Tab 3, reward redesign 4 h -> 30 min (Sec 4.1). Reversibility: loop in simulation with gate-committed artifacts and resume-from-last-gate (Sec 3); final real-robot validation (Appx D.1) would be retryable at a cost. Evidence: all author-run; experience-reuse benefit shown on the same stack-cube task (in-task). Ablation backbone Opus 4.7, N=4 (Tab 3 caption). Open questions in review_points: inclusion vs R0 borderline, R1 vs R2 for 'Update Scripts', whether to tag 0, claim wording, accumulation type, loop automation
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does HARBOR belong in the list, and as a full entry or an R0 borderline case?** (affects: inclusion; see Section 3 'Parallel Tuning with Experience Learning'; Figure 1(3))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (generate reward/config -> evaluate via gates and simulated training -> next round), self-reference (the improved object is the system's own experience memory/knowledge, retrieved by later agents), and accumulation ('appended back to HARBOR's experience memory ... across runs', Sec 3).
+     - Option B: include as R0 borderline case. Evidence: If the experience memory is read as an external domain knowledge base built to solve robot tasks rather than part of the agent itself, only the closed loop clearly holds and self-reference is weak -> R0.
+     - Option C: exclude. Evidence: The core contribution is a harness/engineering framework; the self-improvement loop is a secondary component demonstrated mainly as an 8x speedup on one task.
+     - **Recommendation: A.** The experience memory is explicitly reused by later agents across runs (Sec 3), which the annotation rules treat as a growing experience library -> self-reference + accumulation, so a full include is warranted. Choose the R0 borderline option only if the confirmer judges the experience store to be an external artifact rather than part of the agent.
+     - Annotator's choice: A (include).
+
+  2. **What is the highest self-reference depth HARBOR actually achieves - R1 (reusable experience/knowledge library) or R2 (the agent rewrites its own scaffold/command code)?** (affects: self-reference depth; see Section 3; Figure 1(3) 'Update Scripts, Update Templates, Update Experiences'; Appendix C)
+     - Option A: R1. Evidence: The demonstrated self-improvement is distilling tuning traces into an experience memory that later agents retrieve (Sec 3); templates/references/scripts are described as reusable knowledge K the agents call, not the harness's own executing scaffold. The experiments show experience reuse (4 h -> 30 min), not code self-modification.
+     - Option B: R2. Evidence: Figure 1(3) lists 'Update Scripts' alongside templates/experiences; if these scripts are the harness's own executable command/scaffold code and are rewritten by the system, that would be scaffold-and-own-code self-modification -> R2.
+     - **Recommendation: A.** Only experience-memory accumulation is concretely demonstrated in the experiments, and the harness (agents, commands, gates) is described as human-authored structured-language definitions not modified during the loop; so R1 is the level actually achieved. Choose R2 only if the confirmer finds evidence that 'Update Scripts' rewrites the harness's own executing code rather than a reusable script library.
+     - Annotator's choice: A (R1).
+
+  3. **Should HARBOR be tagged domain 0 (AI R&D / agent self-improvement) in addition to domain 3, or only domain 3?** (affects: domain tags; see Taxonomy rules for domain 0; Section 3; Section 4)
+     - Option A: 0;3. Evidence: The self-improvement loop changes the agent's own reusable knowledge/experience (Fig 1(3), Sec 3), which the rules say qualifies for tag 0 ('what changes is the agent's own scaffold, code or improvement process'); experiments are robot RL in simulators -> 3.
+     - Option B: 3. Evidence: The rules say 'work that only trains a policy for one application domain (such as a robot policy) is not tagged 0'; HARBOR is tied to robot RL and the accumulated experience is robot-RL-specific, not general-purpose AI R&D.
+     - **Recommendation: A.** The RSI-relevant mechanism is the agent improving its own reusable knowledge across runs (agent self-improvement), paralleling how P005/P006 get tag 0 for the self-improving-agent aspect plus an application domain. Choose 3 only if the confirmer views the experience store as a domain knowledge base rather than the agent improving itself; if 3-only is chosen, the subfield should drop 'Agent self-improvement' (e.g. 'Robot skill acquisition; Automated reward and curriculum design').
+     - Annotator's choice: A (0;3).
+
+  4. **How should the authors' claim be recorded given the title/abstract versus the body?** (affects: authors' claim; see Title; Abstract; Figure 1(3); Section 3)
+     - Option A: not claimed (the body frames a 'self-improvement loop'; the title and abstract say 'experience learning across runs', without 'self-improvement' or 'recursive'). Evidence: Title is 'A Harness Framework for Agentic Robot Reinforcement Learning'; the abstract says 'scales iteration via decentralized parallel trials and experience learning across runs' and never uses 'self-improvement'.
+     - Option B: self-improvement. Evidence: Figure 1(3) and the body explicitly label the loop 'Self-improvement' and state 'a self-improvement loop updating reusable knowledge across runs' (Sec 3).
+     - **Recommendation: A.** The claim field is judged by the title and abstract, which use 'experience learning' rather than self-improvement, so 'not claimed' with the parenthetical is the rule-compliant reading. Choose 'self-improvement' if the confirmer prefers to weight the paper's own prominent 'Self-improvement' labelling over the strict title/abstract rule.
+     - Annotator's choice: A (not claimed (the body frames a 'self-improvement loop'; the title and abstract say 'experience learning across runs', without 'self-improvement' or 'recursive')).
+
+  5. **Is the improvement loop semi-automatic or fully automatic?** (affects: loop automation; see Section 3; Section 4.1; Figure 1(2))
+     - Option A: semi-automatic. Evidence: After the retry budget is exhausted 'the main agent asks the user for intervention' (Sec 3); user-provided heuristics / 'Human Steering Knowledge' are inputs (Fig 1(2)); sim-to-real DR is adjusted 'using human feedback' (Sec 4.1).
+     - Option B: fully automatic. Evidence: The abstract and Sec 4.1 say HARBOR 'automates the simulation RL workflow end-to-end'; the per-run simulation pipeline and the cross-run experience update can proceed without a person once started.
+     - **Recommendation: A.** People supply heuristics and real-world feedback and are asked to intervene on unresolved stages, which are fixed intervention points -> semi-automatic. Choose fully automatic if the confirmer scopes the annotation strictly to the self-contained simulation pipeline and treats heuristics as setup rather than in-loop steps.
+     - Annotator's choice: A (semi-automatic).
+
+  6. **Which accumulation type best fits the experience memory?** (affects: accumulation; see Section 3; Table 3; Figure 2)
+     - Option A: open-ended population or archive. Evidence: The experience memory is an ever-growing store appended after every run and retrieved by simulator/task/algorithm tags; within a round N=4 parallel trials form a population (Tab 3, Fig 2).
+     - Option B: multi-generation single lineage. Evidence: Across runs there is a single growing knowledge base refined over successive runs, with no competing population of candidate agents kept.
+     - Option C: single round. Evidence: The headline end-to-end and tuning results are produced within a single run without relying on cross-run accumulation.
+     - **Recommendation: A.** The knowledge is an unbounded, tag-indexed archive appended across runs and tuning uses parallel populations, matching 'open-ended population or archive'. Choose 'multi-generation single lineage' if the confirmer reads it as one continuously refined knowledge base rather than an archive, or 'single round' if the cross-run reuse (a single redesign demonstration) is judged too thin to count as accumulation.
+     - Annotator's choice: A (open-ended population or archive).
+
+  **Comparison with the existing list:** No robot-RL papers are in the list yet; closest by mechanism are P003 The AI Scientist (automated end-to-end pipeline with an idea archive, but its pipeline does not change → R0) and P005 SICA / P006 DGM (self-improving agents with archives, but they edit their own code → R2). HARBOR sits below those: its self-improvement is at the knowledge/experience level (growing experience memory retrieved and reused across runs → R1), not code, and the application is robot RL in simulation rather than coding. Its direct baselines Eureka and REvolve (LLM reward design) are cited but not in the list. Feedback (simulation; automated evaluation) and in-task, author-run evidence are consistent with how a robotics/reward-design paper would be annotated.
+
+  **Signals useful for the survey:** Gap between framing and wording: the title/abstract call it a "harness" with "experience learning across runs", while Figure 1 and the body prominently label a "Self-improvement" loop (Update Scripts / Templates / Experiences) — useful for the survey's claim-vs-mechanism analysis. The self-improvement benefit (8x speedup, 4 h to 30 min) is demonstrated on a single task (stack-cube) with author-run evaluation (in-task), essentially across two runs rather than a long multi-round self-improvement trajectory. Objective-hacking-adjacent failure: the w/o-gate ablation let a silent render-path defect pass while reporting success. MJLab dexterous control fails outright (0%), showing brittleness when prior knowledge is absent.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
