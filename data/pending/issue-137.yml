@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #137. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Mephisto: Self-Improving Large Language Model-Based Agents for Automated Interpretation of Multi-band Galaxy Observations
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2510.08354
+
+# First released, YYYY-MM
+date: 2025-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Physics and earth sciences
+
+# Task: what the system does in the experiments
+task: Interpret multi-band galaxy photometry by iteratively refining CIGALE SED models to infer physical properties (stellar mass, dust attenuation, SFR, AGN contribution)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: External knowledge base of validated SED-modeling insights and the per-session temporal memory (the refined CIGALE SED models are the task output)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.3: "an external knowledge base accumulates validated insights from previous analysis sessions... Only insights that demonstrably improve Mephisto's performance are retained and integrated into the knowledge base"; Figure 1 shows <External Knowledge Base> and <Temporal Memory> injected into the reasoning prompt. A growing knowledge/experience library the agent calls later = R1; no change to scaffold code or the improvement procedure.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: about 36 reasoning steps per galaxy; knowledge base of 72 insights distilled from 208 training galaxies and tested on 48 held-out; memory ablation over 3 inference depths
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Matches exhaustive grid search (χ² within ±20%) using ~1% of the compute; temporal memory yields 25% greater fit improvement by inference depth 3 (median relative χ² 0.52 vs 0.67); the 72-insight knowledge base cuts failure rate (χ²>1.2× baseline) from 0.68 to 0.57 (11%) on 48 unseen galaxies
+
+# Failures and limitations: as reported in the paper
+limits: Functions as a copilot, not an autonomous scientist; limited visual/plot understanding; action space confined to CIGALE's predefined models (cannot test hypotheses beyond it); struggles with advanced hypotheses (e.g. SMBH in dense gas); LLM open-world reasoning is limited; ~$2/galaxy is prohibitive for billions of sources; low-cost LLMs drop >25% in success rate
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback source: Section 2 (band-wise fit within 1σ, χ² secondary) and Section 3.3 knowledge-validation experiments = automated evaluation; CIGALE is a physical SED forward model, so some could read the fit signal as simulation (see points to check). Loop: fully automatic per the reported runs; humans read reports and plan follow-up outside the loop (Figure 2); ablations required manual toggling of memory (Section 3.3). Accumulation: knowledge base is a growing archive of 72 validated entries (Section 3.3). Rounds: ~36 reasoning steps/galaxy (Section 3.1); knowledge distilled from 208 galaxies, tested on 48 (Section 3.3). Cost: Section 3.4/Discussion give ~$2 and 200K tokens per galaxy and ~1% of baseline grid compute, but no wall-clock time. Reversibility: digital-only loop on archival data. Evidence: self-improvement measured on held-out galaxies of the same COSMOS2020 catalog (in-task); LRD analysis validated against literature/human experts concerns task accuracy, not the self-improvement gain. Backbone GPT-4o for main runs; seven LLMs compared in Section 3.4. Reading: appendices not read.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does Mephisto belong in the list, and on what basis?** (affects: inclusion; see Section 3.3 (knowledge base / temporal memory); Sections 2-3 (per-galaxy SED refinement loop))
+     - Option A: include. Evidence: Section 3.3: the external knowledge base "accumulates validated insights from previous analysis sessions" (72 entries from 208 galaxies) and is injected into later prompts, giving self-reference (reused part of the system) and accumulation on top of the closed refinement loop.
+     - Option B: include as R0 borderline case. Evidence: If one treats only the per-galaxy SED optimization as the loop, the thing improved is an external artifact (the galaxy's SED model), with the knowledge base seen as incidental context — that would be a closed loop only (R0).
+     - Option C: exclude. Evidence: No strong basis: the paper explicitly demonstrates accumulation and reuse of knowledge across sessions.
+     - **Recommendation: A.** The cross-session knowledge base is a growing experience library the agent itself consults later and it measurably transfers to unseen galaxies, satisfying self-reference and accumulation; choose R0-borderline only if you judge the knowledge base to be too peripheral to count as part of the system.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What is the self-reference depth — a reused memory/knowledge library (R1) or only optimization of external artifacts (R0)?** (affects: self-reference depth; see Section 2 (dual memory), Section 3.3, Figure 1)
+     - Option A: R1. Evidence: Section 3.3 and Figure 1: the external knowledge base and temporal memory are the agent's own long-term/short-term memory, fed back into its reasoning prompt (<External Knowledge Base>, <Temporal Memory>) and reused on later galaxies — a growing experience library (R1).
+     - Option B: R0. Evidence: The agent's code, scaffold and improvement procedure never change; the per-galaxy output (a refined CIGALE SED model) is an external artifact, so if the memory is not counted the system is R0.
+     - **Recommendation: A.** Annotation rules put a growing tool/skill/experience library at R1; the knowledge base is exactly that. Pick R0 only if you decide the knowledge base does not count as part of the system reused across rounds.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the in-loop feedback signal automated evaluation (goodness-of-fit) or simulation (CIGALE as a physics forward model)?** (affects: feedback source; see Section 2 (fitting results, χ²/band-wise metrics); Section 3.3 (knowledge validation))
+     - Option A: automated evaluation. Evidence: The deciding signal is the χ²/band-wise fit of model predictions to observed photometry, and knowledge entries are kept only if controlled with/without-knowledge experiments show measurable improvement (Section 3.3).
+     - Option B: simulation. Evidence: CIGALE generates synthetic model SEDs from physical models (star formation history, dust, AGN) that are compared to data — a physics forward model could be read as a simulator in the loop.
+     - Option C: simulation; automated evaluation. Evidence: Both: CIGALE simulates the model SED, and the χ² comparison to observed data is the automated score that drives the next step.
+     - **Recommendation: A.** The signal that decides which model/knowledge is kept is a fit metric computed against real observations (automated evaluation); choose the combined value if you want to credit CIGALE's physical SED generation as a simulation component.
+     - Choice: A (automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **How should the accumulation be classified?** (affects: accumulation; see Section 3.3 (knowledge base of 72 entries; temporal memory))
+     - Option A: open-ended population or archive. Evidence: Section 3.3: the knowledge base "accumulates validated insights across multiple analysis sessions" as 72 individually validated entries that keep growing — an archive.
+     - Option B: multi-generation single lineage. Evidence: One could view the knowledge base as a single store refined over successive analysis sessions rather than a population of distinct candidates.
+     - **Recommendation: A.** Entries are individually distilled, validated and retained into a growing store, which reads as an archive; choose single-lineage if you treat the knowledge base as one evolving artifact rather than a collection.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the improvement loop fully automatic or semi-automatic?** (affects: loop automation; see Section 3.3 (knowledge distillation/validation), Figure 2, Section 4)
+     - Option A: fully automatic. Evidence: Per-galaxy refinement, memory updates and automatic knowledge distillation/validation run without human intervention; humans only read the final report and plan follow-up (Figure 2), which is outside the loop.
+     - Option B: semi-automatic. Evidence: Section 4 stresses Mephisto is "an AI copilot rather than an autonomous AI scientist" and emphasizes human validation/guidance of its reasoning.
+     - **Recommendation: A.** The copilot framing concerns scientific judgment, not loop mechanics; the reported runs close the loop automatically. Choose semi-automatic only if you count the intended human validation of outputs as part of the loop.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Is the evidence for self-improvement in-task or cross-task?** (affects: evidence strength; see Section 3.3 (48 held-out COSMOS2020 galaxies), Section 3.2 (LRDs), Section 3.4 (cross-LLM))
+     - Option A: in-task. Evidence: The knowledge-base gain (failure rate 0.68→0.57) is measured on 48 held-out galaxies from the same COSMOS2020 catalog/task; held-out sets of the same benchmark count as in-task.
+     - Option B: cross-task. Evidence: Mephisto also analyzes JWST "Little Red Dots" (a different, frontier population) and transfers GPT-4o-distilled knowledge to other LLMs, with LRD results validated against independent literature/human-expert analyses.
+     - **Recommendation: A.** The place where the self-improvement gain itself is quantified is a held-out subset of the same catalog (in-task); the LRD and cross-LLM results are demonstrations/transfer of task capability, not measurements of the improvement gain, though they support a cross-task reading if you weigh them as the main evidence.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P003 The AI Scientist (domain 0, Automated ML research, R0, automated evaluation; self-evaluation) — both are LLM agents for scientific discovery with an accumulating archive, but Mephisto's archive is a domain-specific knowledge/memory library the agent reuses as its own long-term memory, giving self-reference (R1) that P003 lacks (P003's pipeline is fixed → R0). P001 STaR (domain 0;2, Mathematics, R3) is natural-sciences-adjacent but improves weights, not memory. No existing row is an R1 memory/knowledge-library science paper, so Mephisto is a new point: natural sciences (astronomy) + R1 via a reused knowledge base, feedback = automated evaluation, accumulation = archive, loop = fully automatic — consistent with how growing skill/experience libraries are annotated R1 in the rules.
+
+  **Signals useful for the survey:** Gap between claim and evidence: titled "Self-Improving" but Section 4 explicitly positions it as "an AI copilot rather than an autonomous AI scientist" and does not claim recursion; the measured self-improvement is modest (25% faster χ² drop from memory; 11% lower failure rate from the knowledge base) and shown only within the same catalog. Reported failures useful for the survey: action space confined to CIGALE's model library (cannot test out-of-framework hypotheses), weak visual/plot reasoning, struggles with advanced LRD hypotheses (e.g. SMBH in dense gas), and ~$2/galaxy cost that is prohibitive at survey scale; low-cost LLM backbones lose >25% success rate. Possible counterexample angle: the "self-improvement" is largely accumulating domain knowledge into a prompt-injected library rather than changing the agent itself.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
