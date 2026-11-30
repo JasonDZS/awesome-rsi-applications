@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #145. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Agent0: Unleashing Self-Evolving Agents from Zero Data via Tool-Integrated Reasoning
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2511.16043
+
+# First released, YYYY-MM
+date: 2025-11
+
+# Publication status: arXiv preprint, or venue and year
+venue: COLM 2026
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Mathematics
+
+# Task: what the system does in the experiments
+task: A curriculum agent (generates frontier reasoning/math tasks) and an executor agent (solves them using a sandboxed code interpreter) co-evolve by RL from one base LLM with no human data; evaluated on math and general-reasoning benchmarks
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights of the executor and curriculum agents, updated by RL (GRPO for the curriculum agent, ADPO for the executor) on self-generated tasks with majority-vote pseudo-labels
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.3.2 / Algorithm 1: "The Executor Agent is updated by minimizing the ADPO objective" (Eq. 8) and "Update πϕ using LADPO" (line 22); Section 3.2 updates the curriculum agent "using the GRPO algorithm" (line 10). No R4: ADPO and the reward design are hand-specified and unchanged across iterations
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 3 co-evolutionary iterations (per iteration: curriculum agent max 5 RL steps, executor agent max 40 RL steps)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On Qwen3-8B-Base over 3 iterations, Agent0 raises the 7-benchmark math average from 49.2 to 58.2 (~+18%) and the general-reasoning average from 34.5 to 42.1 (~+24%), beating data-free R-Zero by 6.4% and Absolute Zero by 10.6%
+
+# Failures and limitations: as reported in the paper
+limits: Without tools, such closed-loop systems risk mode collapse and curriculum stagnation, bounded by the base model's knowledge; majority-vote pseudo-labels are noisy on high-ambiguity tasks (label noise, motivating ADPO); only 3 iterations with modest ~2%/iteration gains; no human oversight raises safety concerns, mitigated only by sandboxing
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: high
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: tags/subclass: Section 4.1 (math benchmarks) + weight self-adaptation. task/object: Sections 3.1-3.3, Algorithm 1. R=R3: Section 3.3.2, Algorithm 1 lines 10/22; not R4 because ADPO/reward design are fixed. feedback=self-evaluation: Section 3.3.1 majority-vote pseudo-label reward and Section 3.2 self-consistency uncertainty reward; GPT-4o judge (Table 8) is final-eval only. loop=fully automatic: Abstract/Section 3.1. accumulation=multi-generation single lineage: Algorithm 1 lines 4/13. rounds: Tables 10-11 (Iter 1-3), Appendix A.1. cost: not reported (no timing given). reversibility: Ethics Statement + Appendix A.3 (sandbox). claim=self-improvement: Title/Abstract. evidence=cross-task: Table 2 generalization, authors' own evaluation. Open question: whether the math benchmarks count as in-task (same domain as the self-generated curriculum) while only general reasoning is cross-task
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should Agent0 be included in the list?** (affects: inclusion; see Abstract, Section 3 (framework), Algorithm 1)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (Figure 2 rewards drive the next round), self-reference (improves its own weights), accumulation (Algorithm 1 lines 4/13 carry weights across iterations); reaches R3
+     - Option B: include as R0 borderline case. Evidence: If one argued the self-generated tasks are merely external training data and the loop only produces data, not genuine self-modification
+     - **Recommendation: A.** The object improved is the model's own weights, carried forward each iteration — clearly self-reference + accumulation, not a mere data-generation loop. Choose R0-borderline only if a reader rejects weight updates on self-generated data as self-reference, which contradicts how P001 (STaR) is treated.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What is the feedback signal inside the loop that decides which executor outputs are reinforced?** (affects: feedback source; see Section 3.2 (curriculum reward), Section 3.3.1 (executor reward), Table 8 (judge))
+     - Option A: self-evaluation. Evidence: Executor reward Ri = I(oi = ỹ) uses the model's own majority-vote answer ỹ as pseudo-label (Section 3.3.1); curriculum reward uses the executor's self-consistency as an uncertainty proxy (Section 3.2). Both come from the model being improved
+     - Option B: automated evaluation. Evidence: The executor runs a code interpreter in a sandbox and conditions on execution output (Section 3.3.1, Appendix A.3); a GPT-4o answer-checker appears in Table 8
+     - Option C: automated evaluation; self-evaluation. Evidence: If the code-execution feedback inside the rollout is counted as an automated signal alongside the majority-vote pseudo-label
+     - **Recommendation: A.** No ground-truth answers exist ('from zero data'); the training reward is entirely majority-vote pseudo-labels and self-consistency, i.e. the model judging itself. The code interpreter aids problem-solving but does not verify correctness for the reward, and the GPT-4o judge is used only in final evaluation, not in the loop. Add 'automated evaluation' only if a confirmer decides the in-rollout code execution functions as a correctness signal.
+     - Choice: A (self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the self-reference depth R3 (weights) or R4 (the improvement process itself)?** (affects: self-reference depth; see Section 3.2, Section 3.3.2 (ADPO), Algorithm 1)
+     - Option A: R3. Evidence: Both agents' weights are updated by RL; the training algorithm (ADPO), reward terms and hyperparameters are hand-designed and unchanged across iterations
+     - Option B: R4 (limited to the curriculum). Evidence: The curriculum agent that generates the training data is itself trained and co-evolves, so the 'source of improvements' changes over time
+     - **Recommendation: A.** R4 requires the improvement machinery (the optimizer/update rule) to be modified by the system; here ADPO and the reward design are fixed. A co-evolving curriculum is an evolving data generator, not a modified training pipeline, so R3. Choose R4 only if the evolving curriculum is read as the improvement process itself.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Section 4.2, Tables 1 and 2)
+     - Option A: cross-task. Evidence: Table 2 shows gains on general-domain reasoning (SuperGPQA, MMLU-Pro, BBEH) that the math-focused self-generated curriculum did not target
+     - Option B: in-task. Evidence: The headline math gains (Table 1) are on math benchmarks of the same type the curriculum agent generates; no benchmark is a labeled training set but the domain matches
+     - **Recommendation: A.** Because the curriculum is math-oriented, improvement on the general-reasoning suite is genuine out-of-domain transfer, qualifying as cross-task; the authors run the evaluations themselves, so not 'independently verified'. Choose in-task if a confirmer treats only the math benchmarks as the relevant result and considers general reasoning too close.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **How should verification cost be recorded?** (affects: verification cost; see Appendix A.1 (hyperparameters), whole paper)
+     - Option A: not reported. Evidence: The paper gives no wall-clock time or GPU-hours for an iteration or for computing a task's reward
+     - Option B: seconds to minutes. Evidence: The in-loop signal is purely computational — sampling k=10 responses and a majority vote per task — which is intrinsically fast, comparable to P003's 'seconds to minutes'
+     - **Recommendation: A.** The rules forbid inferring cost from the kind of evaluator, and no timing is reported, so 'not reported' is the honest value. Pick 'seconds to minutes' only if the confirmer is comfortable treating the automated self-consistency computation as self-evidently fast.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar is P001 (STaR, R3, Data and weight self-adaptation; Mathematics, multi-generation single lineage): both train a model's own weights on self-generated data and are in domain 0;2. Agent0 differs in feedback — it uses self-evaluation (majority-vote pseudo-labels, no ground truth) whereas STaR filters against ground-truth answers (automated evaluation) — and in evidence (Agent0 shows cross-task transfer to general reasoning; STaR is in-task). P005 (A Self-Improving Coding Agent, R2) and P006 (Darwin Gödel Machine, R2, open-ended population) are agent-self-improvement papers that rewrite their own code/scaffold rather than their weights, so they sit at R2 with archive-style accumulation, unlike Agent0's R3 single-lineage weight evolution. Classifications are consistent with P001.
+
+  **Signals useful for the survey:** Gap between claim and loop: the system is fully data-free and relies on majority-vote self-evaluation, so its ceiling is the base model's own reliability — the authors themselves note mode-collapse/curriculum-stagnation risk without tools (Section 5) and introduce ADPO specifically because high-ambiguity pseudo-labels are noisy (Section 3.3.2). A concrete self-evolution failure mode the survey can cite: gains flatten to ~2%/iteration and only 3 iterations are shown (Figure 4, Tables 10-11), so no evidence of sustained recursive gain. The authors raise an explicit safety concern about unsupervised self-evolving curricula drifting from intended behavior (Ethics Statement), citing a related 'alignment tipping process' work (Han et al. 2025) — useful for the survey's risk discussion.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
