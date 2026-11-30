@@ -1,0 +1,118 @@
+# Annotation for the paper recommended in issue #60. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: SciMARS: Multi-Agent Recursive Self-Improvement for Closed-Loop Scientific Discovery
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2611.12552
+
+# First released, YYYY-MM
+date: 2026-11
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Cross-subfield
+
+# Task: what the system does in the experiments
+task: Task-local adaptation of a multi-agent harness (role procedures, coordination contracts, memory policy) for closed-loop scientific discovery, evaluated on Autonomous Science Bench campaigns, ScienceAgentBench programming, and AppWorld interactive tasks
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Role procedures (prompts), coordination contracts (handoffs/routing), and memory policy (recording/retrieval/subscriptions) of the multi-agent execution harness; the meta-level optimizer stays fixed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 1: 'This is recursion over the execution harness; the meta-level optimizer does not rewrite itself'; Section 3.2: 'The optimizer's prompts, validators, selection algorithm, tools, and official evaluator remain outside the editable surface'; the editable surface is role instructions (App. B.1 'Revise role instructions only'), one existing handoff contract (App. B.2 'Revise exactly one coordination route or contract'), and memory policy (App. B.3 'revise the memory policy only') — prompts/contracts/retrieval config, no code rewriting; the 7-role, 8-interface topology is fixed (Section 3.2). No scaffold code is rewritten (so below R2) but the improved harness is reused across rounds (so above pure R0)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; simulation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 2 outer adaptation rounds (ScienceAgentBench and AppWorld); Autonomous Science Bench round count not separately stated
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI (states the meta-level optimizer does not rewrite itself)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: SciMARS + Memory resolves 12/18 GPT-6-Astra and 2/18 GLM-5.3 Autonomous Science Bench attempts (base team 8/18 and 1/18), and solves 14/38 ScienceAgentBench (base 11/38) and 11/20 AppWorld (base 5/20) tasks
+
+# Failures and limitations: as reported in the paper
+limits: Digital-twin/data-replay only, not physical wet-lab; limited to tested LLMs, DS-STAR-based configs and benchmark subsets; tiny samples and GLM-5.3 near-floor performance (2/18); in-loop verifier still passes a bad program ('The verifier still responds with Yes', App. A); repeated runs use fixed fixtures, not independent samples
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: in-loop signal is public execution evidence (probes, execution checks, public validation objectives, structured checks), official scores held out (Sections 3.1, 3.4, 3.6); science campaigns run through a digital twin / data replay = simulation (Section 4.1); the LLM selector/composer could arguably add self-evaluation but must ground choices in executed probes ('prose inspection alone is not a completed review', App. B.5) — raised as a review point. Loop: fully automatic (Section 3; 60-min agent limit, Section 4.2). Accumulation/rounds: 2 outer rounds for ScienceAgentBench (archive-based selection) and AppWorld (current-round); selected harness + lessons carried forward (Sections 3.6, 3.7, 4.2). Cost: only budgets reported (60-min agent limit, API/measurement allowances), no evaluation wall-clock. Reversibility: isolated probe workspaces, fallback on rejection, no wet-lab (Sections 3.4, 5). Evidence: task-local, reset per task, author-run (Sections 3.7, 4.3). Prior local abstract-only scratch draft (data/local, P027) classified it R2 'scaffold adaptation', subclass 'Agent self-improvement; Cross-subfield', feedback 'simulation'.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does SciMARS improve 'part of the system itself' (self-reference), and at what depth? A fixed meta-optimizer edits the target team's role instructions, handoff contracts and memory policy, and never rewrites itself.** (affects: self-reference depth; see Section 1 ('recursion over the execution harness; the meta-level optimizer does not rewrite itself'), Section 3.2 (editable surface; fixed optimizer and topology), Section 3.7 ('Neither mechanism changes the optimizer itself'), Appendix B.1-B.3)
+     - Option A: R1. Evidence: The improved objects are role instructions (prompts), a single handoff contract, and memory-retrieval policy (App. B.1-B.3), with no code rewritten and the role topology fixed (Section 3.2); yet the selected harness + lessons are reused across rounds ('Accepted edits govern later rounds', Section 3.2), i.e. the system's own reused operating configuration rather than a standalone external product.
+     - Option B: R0. Evidence: A fixed meta-level optimizer optimizes a separate target team and 'does not rewrite itself' (Section 1); by the repository's rule that 'an optimizer iteratively optimizes prompts/code ... and the optimizer itself does not change -> R0' and the ADAS (P002) precedent (meta agent designs external artifacts), the edited harness is an external artifact and there is no self-reference.
+     - Option C: R2. Evidence: The harness is called the 'execution harness/scaffold' and coordination edits change handoff routing/contracts (Section 3.2, App. B.2); the local abstract-only draft labelled it R2 'scaffold adaptation'.
+     - **Recommendation: A.** R1: the edits are confined to instructions, one existing contract, and retrieval policy with no code rewriting and a fixed role topology, so it is below the R2 bar the repo reserves for rewriting actual agent code (DGM P006, SICA P005); and the harness is reused across rounds as the system's own configuration, unlike ADAS's standalone designed agents, so I read self-reference as met rather than R0. Choose R0 if the confirmer treats the target team as an external artifact of a fixed optimizer (strict ADAS analogy); choose R2 if editing handoff contracts counts as modifying scaffold even without code changes.
+     - Annotator's choice: A (R1).
+
+  2. **Should the paper be included, and if so as a full self-reference case or as an R0 borderline (closed loop only)?** (affects: inclusion; see Abstract, Section 1, Section 3.2 (reuse of accepted edits across rounds), Section 3.7 (optimizer unchanged))
+     - Option A: include. Evidence: Closed loop (probe-guided composition/selection), accumulation (selected harness + lessons reused across rounds), and self-reference if the harness is 'part of the system' — all three criteria met under the R1 reading.
+     - Option B: include as R0 borderline case. Evidence: If the fixed optimizer / external-target reading (R0) is taken, only closed loop + accumulation are met and self-reference is absent, matching ADAS (P002), which is listed as R0.
+     - **Recommendation: A.** Include as a genuine self-reference case under R1, because the improved harness is the system's own reused operating configuration, not a standalone external product. If the confirmer adopts R0 in the previous question, downgrade to the R0 borderline wording and drop 'self-reference' from criteria.
+     - Annotator's choice: A (include).
+
+  3. **What is the in-loop signal that decides which harness is kept — and does it include simulation and/or self-evaluation?** (affects: feedback source; see Sections 3.1, 3.4, 3.6 (public evidence, execution checks, public validation objectives), Section 4.1 (digital twin), Appendix B.5 (selector must run a public probe))
+     - Option A: automated evaluation; simulation. Evidence: Selection uses 'execution checks or public validation objectives' and 'an executed structured check' (Section 3.6); Autonomous Science Bench runs through 'experimental-data replay and a digital twin' (Section 4.1); the official evaluator is held out (Section 3.1).
+     - Option B: automated evaluation. Evidence: If the digital twin is viewed only as the benchmark environment and not as the in-loop decision signal, the deciding signal is the automated public probes/checks across all three benchmarks.
+     - Option C: automated evaluation; simulation; self-evaluation. Evidence: The composer/selector/reflector are LLM calls that judge candidates (App. B.4-B.6), so a same-model self-evaluation component could be counted alongside the executed probes.
+     - **Recommendation: A.** I recommend 'automated evaluation; simulation': the deciding signal is executed public probes/checks (automated), and for the science campaigns those probes run on a digital twin (simulation). Drop 'simulation' if the twin is judged to be only the evaluation environment; add 'self-evaluation' only if the LLM selector's judgement, not the executed probe, is seen as the deciding signal (the paper insists 'prose inspection alone is not a completed review', App. B.5, which argues against this).
+     - Annotator's choice: A (automated evaluation; simulation).
+
+  4. **Which application-domain tags apply, given AppWorld (music/finance app tasks) and ScienceAgentBench (scientific programming) sit alongside the natural-science campaigns?** (affects: domain tags; see Section 4.1 (benchmark descriptions))
+     - Option A: 0;1;2. Evidence: 0 = harness self-improvement; 2 = Autonomous Science Bench biology/chemistry/materials (+ScienceAgentBench scientific tasks); 1 = AppWorld 'interactive execution across tools and application state' and ScienceAgentBench 'scientific programming'.
+     - Option B: 0;2. Evidence: The paper's framing is 'closed-loop scientific discovery'; the local draft used 0;2, treating AppWorld/ScienceAgentBench as still within the scientific/AI-R&D story.
+     - Option C: 0;1;2;4. Evidence: AppWorld's music and finance app tasks could count as 'Deployed service agents' (domain 4) rather than software engineering.
+     - **Recommendation: A.** 0;1;2 best reflects the three experimental surfaces: agent self-improvement (0), natural-science campaigns (2), and interactive/software tasks (1). Use 0;2 if AppWorld and the programming tasks are folded into the scientific-discovery framing; add 4 only if AppWorld's finance/music apps are judged to be a service-agent (social-sciences) domain rather than interactive coding.
+     - Annotator's choice: A (0;1;2).
+
+  5. **What verification cost should be recorded, given only resource budgets (not evaluation wall-clock) are reported?** (affects: verification cost; see Section 4.2 ('60-minute agent limit', 'official measurement allowance ... equal API allowances'))
+     - Option A: not reported. Evidence: The 60-minute figure is an execution budget, not a reported time to obtain one trustworthy evaluation; no per-evaluation wall-clock is given.
+     - Option B: seconds to minutes. Evidence: Official scoring is automated (digital-twin replay, program tests, app-state tests), with no humans or wet-lab, so a single trustworthy evaluation is computational and fast.
+     - Option C: hours. Evidence: The '60-minute agent limit' (Section 4.2) implies a single campaign attempt can take up to ~1 hour.
+     - **Recommendation: A.** Recommend 'not reported' per the no-inference rule: the only number is a budget/cap, not a reported evaluation time. Choose 'seconds to minutes' if the confirmer treats the automated digital-twin/test scoring as the verification step; choose 'hours' only if the 60-minute agent cap is read as the per-evaluation cost.
+     - Annotator's choice: A (not reported).
+
+  **Comparison with the existing list:** Most similar listed papers: P002 ADAS (R0, automated evaluation, open-ended archive) — a fixed meta agent designs other agents that are treated as external artifacts, giving R0 with no self-reference; SciMARS is structurally close (fixed optimizer, target team) but the improved harness is the system's own reused operating configuration, which is why I lean R1 rather than R0. P005 SICA and P006 Darwin Gödel Machine (both R2) rewrite the agent's actual Python code and (SICA) unify meta- and target-agent; SciMARS is lighter — it edits role instructions, one handoff contract, and memory policy while the role topology (7 roles, 8 interfaces), optimizer code, selection algorithm and tools stay fixed, so it sits below their R2 "scaffold and own code" bar. Consistency: my R1 call is more conservative than the local abstract-only draft's R2; feedback (automated evaluation; simulation) and fully-automatic loop are consistent with P002/P005/P006.
+
+  **Signals useful for the survey:** Explicit scope disclaimer: "This is recursion over the execution harness; the meta-level optimizer does not rewrite itself" (Section 1) and "Neither mechanism changes the optimizer itself" (Section 3.7) — a clear gap between the "Recursive Self-Improvement" title and what is actually recursive. Objective-gaming/evaluator-fragility signal in Appendix A: even after a coordination repair "The verifier still responds with 'Yes,'" i.e. the in-loop verifier can pass a program that later fails the official evaluator. Very small gains in absolute terms on a weak backbone (GLM-5.3: 2/18 vs 1/18) and small, author-run samples (18 attempts, 38/102 tasks, 20 AppWorld tasks); "Repeated runs use fixed campaign fixtures," not independent samples. Adaptation is strictly task-local and reset per task ("A new evaluation task resets adaptation state"), so no cross-task transfer is claimed.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
