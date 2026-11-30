@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #129. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Robin: A Multi-Agent System for Automating Scientific Discovery
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2505.13400
+
+# First released, YYYY-MM
+date: 2025-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Biology and medicine
+
+# Task: what the system does in the experiments
+task: Automated therapeutic discovery: given a disease name, generate hypotheses, select an in vitro assay, propose and rank drug candidates, analyze wet-lab data (flow cytometry, RNA-seq) and refine hypotheses; demonstrated on dry age-related macular degeneration
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Therapeutic hypotheses and drug candidates (external artifacts); the agents (Crow, Falcon, Finch), their prompts and the workflow are fixed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Methods 4.1: "Robin almost always called tools in the same order, leading to a deterministic workflow. Therefore, we translated Robin into a streamlined Jupyter notebook"; Discussion lists making Finch "independently generate or adapt prompts to specific data modalities" as future work, confirming the system does not modify itself — only external therapeutic hypotheses are refined across rounds
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 2 rounds of candidate hypothesis generation and wet-lab testing (round 1: top 5 incl. Y-27632; round 2: 10 drugs incl. ripasudil), plus one RNA-seq follow-up assay
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Applied to dry AMD, Robin reviewed ~550 papers to propose enhancing RPE phagocytosis and, across two experimental rounds, identified ripasudil, a clinically-approved ROCK inhibitor that increased RPE phagocytosis 7.5-fold vs DMSO (1.75-fold in the human reanalysis) and had never previously been proposed for dAMD
+
+# Failures and limitations: as reported in the paper
+limits: Does not yet produce precise, executable lab protocols; Finch depends heavily on expert prompt engineering and its analyses vary between runs (addressed only by consensus over 10 trajectories); LLM-judged hypothesis tournament could be better aligned with human scientific judgment; validation is a single-disease proof-of-concept run by the authors
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: real-world wet-lab experiment is the between-round signal (Section 2.2.1-2.2.3); the Claude 3.7 Sonnet LLM judge ranks candidates for testing via a Bradley-Terry-Luce tournament (Methods 4.1) and is a different model from the o4-mini generator, hence learned judge; Finch's 10-trajectory "consensus" (Section 2.1.2, Fig 3C) is self-consistency of the same analysis agent (self-evaluation) but governs analysis reliability, not which hypothesis is kept. Loop: semi-automatic — humans run experiments, upload data and decide when to stop (Section 2.1.2). Accumulation: single refining lineage dAMD -> phagocytosis -> Y-27632 -> ripasudil (Section 2.2.3). Rounds: Sections 2.2.1-2.2.3. Cost: wet-lab verification requires humans, Methods 4.3/4.4; exact duration not reported. Reversibility: reagents/cells/compounds, Table 1. Models: OpenAI o4-mini (generation), Claude 3.7 Sonnet (judge), Gemini 2.5 Pro (judge-prompt authoring) — Methods 4.1. Evidence: single dAMD demonstration validated by the authors' own wet lab (human reanalysis in Suppl. Figs S13-S15); Y-27632's phagocytosis effect is corroborated by prior literature [33]. Open question: whether the paper belongs as an R0 borderline case at all, mirroring P003/P002
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should Robin be in the list at all, given it has a closed loop with cross-round accumulation but no self-reference (the system never modifies itself)?** (affects: inclusion; see Methods 4.1 (fixed deterministic workflow); Discussion (self-adaptation listed as future work); Section 2.1.2 (iterative cycle))
+     - Option A: include as R0 borderline case. Evidence: Closed loop + accumulation are met (Section 2.1.2, 2.2.3); self-reference is not. This matches how P003 (AI Scientist) and P002 (ADAS) are treated — fixed pipelines that only refine external artifacts, kept as R0.
+     - Option B: exclude. Evidence: The agents, prompts and workflow are entirely fixed (Methods 4.1); only external drug hypotheses change, so there is no self-improvement of the system in any sense.
+     - **Recommendation: A.** Include as R0: the repo keeps closed-loop-only systems as R0 borderline cases, and Robin's real-world wet-lab feedback and lab-in-the-loop structure are a valuable survey data point. Choose exclude only if the maintainers decide external-artifact discovery systems with no self-reference fall outside scope.
+     - Choice: A (include as R0 borderline case). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the self-reference depth R0 (external artifacts only) or R1 (a reused prompt/skill/memory library)?** (affects: self-reference depth; see Methods 4.1; Section 2.1 (agent roles); Discussion)
+     - Option A: R0. Evidence: Methods 4.1: "Robin almost always called tools in the same order ... we translated Robin into a streamlined Jupyter notebook"; Discussion lists adaptive-prompt generation as future work. Nothing the agent later reuses is grown — only hypotheses change.
+     - Option B: R1. Evidence: Round-1 experimental insights are carried forward as context for round-2 hypothesis generation (Section 2.2.3), which could be read as an accumulating memory the agent reuses.
+     - **Recommendation: A.** R0: the carried-forward insights are refined external hypotheses passed as prompt context, not a persistent skill/tool/memory library that the system maintains and calls. Choose R1 only if the confirmer judges the cross-round insight carryover to be a reused memory store.
+     - Choice: A (R0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which feedback sources should be recorded for the loop?** (affects: feedback source; see Section 2.2.1-2.2.3 (wet-lab tests); Methods 4.1 (LLM judge); Section 2.1.2 (Finch consensus))
+     - Option A: real-world experiment; learned judge. Evidence: Candidates are selected by a Claude 3.7 Sonnet pairwise-comparison tournament (Methods 4.1) and then validated/refined by wet-lab flow-cytometry and RNA-seq experiments (Section 2.2).
+     - Option B: real-world experiment. Evidence: The signal that actually drives refinement between rounds is the wet-lab experimental result; the LLM judge only pre-ranks candidates before any experiment.
+     - Option C: real-world experiment; learned judge; self-evaluation. Evidence: Additionally, Finch runs 10 analysis trajectories and forms a "consensus" (Section 2.1.2, Fig 3C), i.e. self-consistency of the model being used.
+     - **Recommendation: A.** Recommend real-world experiment; learned judge: wet-lab validation is the core between-round signal and the LLM judge decides which candidates get tested (inside the loop). Drop learned judge if the confirmer treats the tournament as mere generation; add self-evaluation if Finch's consensus is counted as a kept/discarded signal for conclusions.
+     - Choice: A (real-world experiment; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What verification cost should be recorded?** (affects: verification cost; see Methods 4.3/4.4 (cell culture, assays, RNA-seq); Section 2.1 (scientists run experiments))
+     - Option A: months or longer, or requires humans. Evidence: Each trustworthy evaluation requires scientists to run wet-lab experiments (cells grown to confluence then 7-day incubation, flow cytometry, bulk RNA-seq) — Methods 4.3/4.4.
+     - Option B: not reported. Evidence: The paper never states the wall-clock time or cost of one experimental round.
+     - **Recommendation: A.** Recommend "months or longer, or requires humans": this bucket explicitly covers evaluations that require humans, which is directly stated (scientists conduct the experiments). Choose "not reported" if the confirmer reads the cost field as requiring an explicit reported duration, since none is given.
+     - Choice: A (months or longer, or requires humans). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is accumulation best described as multi-generation single lineage or single round?** (affects: accumulation; see Section 2.2.1-2.2.3)
+     - Option A: multi-generation single lineage. Evidence: Round-1 results (Y-27632/ROCK inhibition, ABCA1) feed a "subsequent iteration of candidate drug hypotheses" yielding ripasudil (Section 2.2.3) — a single refining lineage over two rounds.
+     - Option B: single round. Evidence: Only two experimental rounds plus one follow-up assay are reported; one could read the main validated result as essentially one refinement step.
+     - **Recommendation: A.** Recommend multi-generation single lineage: there is a clear carry-forward of insights across at least two generations in one lineage, with no maintained population/archive. Choose single round if the confirmer counts the demonstration as a single pass.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P003 The AI Scientist (R0; automated evaluation; self-evaluation; open-ended archive) and P002 ADAS (R0; automated evaluation) — both are fixed pipelines that iterate on external artifacts (research ideas/papers, generated agents) without modifying themselves, exactly the pattern here, and both are annotated R0 with "closed loop; accumulation". Robin is consistent with that treatment. The key difference from all current entries (P001–P006) is the feedback source: Robin's loop is closed through real-world wet-lab experiments (flow cytometry, RNA-seq), whereas every listed paper so far uses automated evaluation / benchmarks / self-evaluation. Its loop automation (semi-automatic, humans run the experiments) also differs from the fully-automatic loops of P001–P006. The closest conceptual neighbour overall is the AI co-scientist (ref [25] in this paper), which is not in the list.
+
+  **Signals useful for the survey:** Useful for the survey: (1) a rare case of an RSI-adjacent loop closed through real-world experiments rather than digital evaluation, with the cost/reversibility tradeoffs that implies (requires humans; retryable at a cost). (2) Gap between claim and evidence — the system is a fixed pipeline (authors note it collapsed to a deterministic notebook) yet is framed as "the first AI system to autonomously discover and validate a novel therapeutic"; validation is a single-disease proof-of-concept by the authors, with Finch's 7.5-fold effect dropping to 1.75-fold in the human reanalysis. (3) Reported reliability issues: Finch's analyses vary between runs (mitigated only by 10-trajectory consensus) and it depends heavily on expert prompt engineering — a counterpoint to "autonomous discovery" claims.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
