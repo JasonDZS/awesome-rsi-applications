@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #58. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: MolRSI: A Recursive Self-Improving AI agent for Molecular Discovery
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2610.39714
+
+# First released, YYYY-MM
+date: 2026-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Chemistry and materials; Biology and medicine
+
+# Task: what the system does in the experiments
+task: Experience-guided search over workflows, model architectures and training/generation strategies for molecular discovery: virtual antibiotic screening (6 antibacterial activity-prediction tasks + screening ~12.1M compounds vs S. aureus) and de novo peptide–MHC binder design (14 miniprotein ranking tasks + prospective design for MART-1 and SARS-CoV-1)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's effective search policy via persistent cross-task memory (solution, refinement, execution) and a growing validated skill library; plus the molecular-discovery workflows (model architectures, training/generation strategies) it develops
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.1.3 Eq (1): "πt(a/s)=π(a/s;Mt), Mt+1=Update(Mt,Et) ... This feedback loop implements recursive self-improvement of the eﬀective search policy"; the policy changes only because its memory input M changes, while the MCTS selection/sampling formulas (S1.3, Eqs 3-9) and the Update rule are fixed, and the agent does not modify its own orchestration code. S1.1: "Skills that pass are tagged as validated and retained in the resource library for reuse" (growing skill library). Discussion: "The policy therefore changes throughout workﬂow development and carries the eﬀects of earlier searches into subsequent tasks"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Up to 20 workflow evaluations per task (antibiotics); up to 30 rounds per target (pMHC design); experience accumulated over 25 source tasks (antibiotics) and 14 miniprotein tasks (pMHC); pool size varied from 2 to 25
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Antibiotics: 15.9% experimental hit rate (17/107, MSSA MIC ≤32µg/mL) vs 8.7% (21/241) for the prior expert-driven workflow on the same data/library (~82% relative gain); held-out predictor AUROC 0.828 vs 0.590, AUPRC 0.300 vs 0.090. pMHC: 8 experimentally validated hits (5 MART-1 + 3 SARS-CoV-1) vs 0 for Claude Science and 0 without the learned ranking
+
+# Failures and limitations: as reported in the paper
+limits: Experimental outcomes are not yet fed back into policy updates (left as future work); biological validation still required; the benefit of accumulated experience varies with the contributing source tasks; whether policy updates stay useful as targets/criteria change is untested; all evaluations are author-run with a single search per setting
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Models: MolRSI and baselines use Claude Sonnet 5, Codex uses GPT-5.5 (Section 4.2.1). feedback — the core RSI/benchmark evaluation uses automated scores vs ground-truth labels (4.2.1, 4.3.2); the prospective pMHC design phase (4.3.3) optimizes a structure-prediction-based ranking score that could be read as 'simulation'. loop fully automatic (4.1.3 Steps 1-5); wet-lab is downstream. accumulation = forest/families archive + solution memory of all workflows (S1.3, S1.2). rounds: 20 evals/task antibiotics (4.2.1), 30 rounds/target pMHC design (4.3.3). cost derived from 300 A100 GPU-hours/20 evals (4.3.2) and 1,000 GPU-hours/30 rounds (4.3.3); per-eval wall-clock not stated. reversibility: computational loop only; wet-lab retryable at a cost. evidence cross-task: held-out targets, author-run. A prior abstract-only stub exists only in the local scratch file data/local/unconfirmed-papers.tsv (id P026, 'MolRSI', old Chinese vocabulary, guessed R2 and feedback 'simulation'), not in data/papers.tsv or data/pending/; this full-text draft supersedes it.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does MolRSI actually achieve — does it modify its own code/scaffold, or only the memory/skills that a fixed search algorithm consults?** (affects: self-reference depth; see Methods 4.1.3 (Eq 1), S1.3 (selection formulas Eqs 3-9), S1.1 (skill library), S1.2 (memory))
+     - Option A: R1. Evidence: Eq (1): the policy is πt(a/s)=π(a/s;Mt) with Mt+1=Update(Mt,Et); only memory M changes. The MCTS selection/sampling/aggregation formulas (S1.3 Eqs 3-9) and the Update rule are fixed, and S1.1 describes a growing validated skill/tool library the agent calls later — the canonical R1 case.
+     - Option B: R2. Evidence: The paper repeatedly frames this as 'recursive self-improvement of the search policy' and the agent writes/repairs executable skill code; the prior local stub (P026) guessed R2. But the skills are tools in a library, and the orchestration/MCTS code is not modified.
+     - Option C: R0. Evidence: If one treats the stored workflows as external artifacts produced by a fixed optimizer (as ADAS's archive was annotated R0), the system would be R0. But refinement/execution memory and the skill library are experience the agent itself reuses, which the rules class as R1, not external artifacts.
+     - **Recommendation: A.** The annotation rules put a growing skill/experience library at R1 and reserve R2 for 'code that organizes memory, not just what is written into memory'; here the organizing code (MCTS, Update, selection formulas) is fixed and only the memory contents change, so R1. Choose R2 only if a confirmer finds the agent actually rewriting its own search/orchestration code (not just task skills); choose R0 only if the memory is judged to hold external artifacts rather than reused agent experience.
+     - Annotator's choice: A (R1).
+
+  2. **What is the in-loop feedback signal — automated evaluation only, or also simulation (structure-prediction-based scoring) in the prospective design phase?** (affects: feedback source; see Sections 4.2.1, 4.3.2, 4.3.3; Discussion)
+     - Option A: automated evaluation. Evidence: Benchmark/development scores (validation AUPRC, AUROC, enrichment factor) computed against ground-truth activity/binder labels drive selection: 'Mean validation AUPRC guided the search ... Test outcomes were not used to guide workﬂow search' (4.2.1).
+     - Option B: automated evaluation; simulation. Evidence: In the prospective pMHC design search (4.3.3) the objective is the mean ranking score of top-5% candidates, computed from structure-prediction models (AlphaFold/Boltz-type), where no ground-truth labels exist for novel designs — arguably a simulation-based signal.
+     - **Recommendation: A.** The core RSI evaluation and all benchmark/ablation results use automated scores against ground-truth labels; structure prediction is a component inside the workflow rather than the decision signal. Add 'simulation' if the confirmer counts the structure-prediction-derived ranking objective in the prospective design phase as a distinct feedback source. Wet-lab experiments are the final validation and are explicitly excluded from the loop, so 'real-world experiment' should not be listed.
+     - Annotator's choice: A (automated evaluation).
+
+  3. **Is the evidence 'cross-task' or 'cross-task, independently verified' given the prospective wet-lab validation?** (affects: evidence strength; see Sections 2.2 (Figure 3e,f), 2.3 (Figure 5), 4.2.2)
+     - Option A: cross-task. Evidence: Held-out targets (6 antibacterial tasks excluded from the 25-task pool; MART-1 held out from 14 tasks) show gains, and wet-lab hits are reported, but all experiments were run by the authors; the rules state author-run evaluations are not independent.
+     - Option B: cross-task, independently verified. Evidence: Prospective wet-lab assays (MIC, phage-display selection) physically confirm computational predictions and the antibiotic comparison reuses the same library/data as a prior published study [1], which could be read as independent verification.
+     - **Recommendation: A.** Physical wet-lab confirmation is strong, but it was performed by the same authors, so by the taxonomy it stays 'cross-task'. Upgrade only if a confirmer treats the prospective assays (or the shared held-out set from prior work) as a genuinely independent evaluation.
+     - Annotator's choice: A (cross-task).
+
+  4. **What verification-cost bucket best fits one in-loop evaluation?** (affects: verification cost; see Sections 4.3.2 and 4.3.3 (GPU-hour budgets); Section 2.2 (wet-lab validation))
+     - Option A: hours. Evidence: Search budgets of 300 A100 GPU-hours / 20 evaluations (antibiotics) and 1,000 A100 GPU-hours / 30 rounds (pMHC design) imply a single computational evaluation on the order of GPU-hours.
+     - Option B: not reported. Evidence: Only total GPU-hour budgets are given; the paper does not state the wall-clock time for one workflow evaluation, and deriving it from the budget is an inference.
+     - Option C: months or longer, or requires humans. Evidence: The ultimate trustworthy evaluation for molecular discovery is wet-lab (MIC assays, two rounds of in-vitro selection), which requires humans and weeks-to-months — but this is downstream of the loop.
+     - **Recommendation: A.** The in-loop feedback is the computational development score, and reported GPU-hour budgets place one evaluation in the 'hours' range. Pick 'not reported' to stay strictly non-inferential; pick the wet-lab bucket only if the field is meant to capture the final biological validation rather than the in-loop signal.
+     - Annotator's choice: A (hours).
+
+  5. **Is accumulation best described as an archive/population or a single lineage?** (affects: accumulation; see S1.3 (MCTS forest/families), S1.2 (solution memory), Figure 2f)
+     - Option A: open-ended population or archive. Evidence: S1.3: MCTS over 'a forest of executable workﬂows' grouped into families; solution memory retains all evaluated workflows with scores; experience pooled across many tasks and grown from 2 to 25.
+     - Option B: multi-generation single lineage. Evidence: Within one search, a best-so-far workflow is iteratively refined parent→child, which resembles a lineage; but multiple parallel trees/families are retained, not a single line.
+     - **Recommendation: A.** Multiple parallel trees/families plus a retained archive of all evaluated workflows and a cross-task memory pool match 'open-ended population or archive'. Only choose single-lineage if a confirmer reads the search as one iteratively-refined chain.
+     - Annotator's choice: A (open-ended population or archive).
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Whole paper; Sections 4.1.2-4.1.3)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (MCTS select/evaluate/reselect), self-reference (reused memory + skill library change the agent's own search policy), accumulation (persistent cross-task memory). Self-improvement is explicit and RSI is claimed.
+     - Option B: include as R0 borderline case. Evidence: If the memory is judged to store only external artifacts (like ADAS's agent archive, annotated R0), only the closed-loop criterion would clearly hold, making it an R0 borderline inclusion.
+     - **Recommendation: A.** The refinement/execution memory and growing skill library are agent-internal experience reused to steer later searches, satisfying self-reference and accumulation beyond the closed loop; this is a solid R1 inclusion. Treat as R0 borderline only if the self-reference reading in question 1 is rejected.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar listed papers: P002 ADAS (R0; automated evaluation; open-ended archive) and P005 SICA (R2; automated evaluation; archive), with P003 The AI Scientist (R0) also comparable. MolRSI sits between ADAS and SICA. Like ADAS it keeps an archive and uses automated evaluation and fully-automatic search, but unlike ADAS — whose fixed meta-agent only designs external agents (R0) — MolRSI accumulates refinement/execution experience and a validated skill library that are part of the agent and reshape its own search policy, which the taxonomy classes as R1. It stops short of SICA/Gödel Agent, which edit their own code/scaffold (R2/R4); MolRSI's MCTS, Update rule and selection formulas are fixed. So feedback (automated evaluation) and accumulation (archive) are consistent with P002/P005, while R=R1 is deliberately one level above ADAS and one below SICA, and this is the main point to verify.
+
+  **Signals useful for the survey:** Useful survey signals: (1) An RSI-claimed paper (title and abstract use 'recursive self-improvement') whose actual self-improvement is R1 — a fixed Monte-Carlo-tree search reweighted by accumulated memory — i.e. the improvement machinery itself is never modified; a gap between the strong 'recursive' framing and the memory-level reality. (2) Experimental (wet-lab) outcomes are explicitly excluded from the loop ('Test outcomes were not used to guide workﬂow search'; feeding them back is listed as future work), so the closed loop runs on computational proxies only. (3) Genuine prospective real-world validation (antibiotic MIC hits, phage-display pMHC binders) raising the observed hit rate from 8.7% to 15.9% on the same library — but all evaluations are author-run with a single search per setting. (4) A clean ablation (with vs without RSI, and zero-search transfer) isolating the cross-task-memory contribution, including a case where removing the learned ranking yields 0 hits.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
