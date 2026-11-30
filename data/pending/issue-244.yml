@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #244. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: InternLM2.5-StepProver: Advancing Automated Theorem Proving via Critic-Guided Search
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2410.15700
+
+# First released, YYYY-MM
+date: 2024-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: ICML 2025
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Mathematics
+
+# Task: what the system does in the experiments
+task: Automated theorem proving in Lean 4: generating formal proofs tactic by tactic under critic-model guidance, with large-scale expert iteration on the Lean-Workbook dataset
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The weights of the prover and critic models, fine-tuned each round on an accumulated set of Lean-verified successful proof trajectories
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.2 (Bootstrapping / Expert Iteration on Lean-Workbook): "After each round, we retrain our prover and critic models using an expanded set of successful proof trajectories." Conclusion: "We further improved the prover and the critic in tandem using expert iteration, fine-tuning the models on correct proof trajectories that the prover model samples and verifies using the Lean solver." Weight updates are executed, so R3.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: formal verification; automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On miniF2F-test the pass rate rises from 54.5% (InternLM2-StepProver) to 65.9% (InternLM2.5-StepProver, BF+CG pass@256); critic-guided search alone reaches 65.6% vs 59.4% best-first; ProofNet improves from 18.1% to 27.0%
+
+# Failures and limitations: as reported in the paper
+limits: Focused on contest-level math; no stable metric to measure critic models, making critic iteration difficult; at low sampling budgets critic-guided search can miss simple proofs; 83% of Lean-Workbook stays unproven and 98.5% of CPU yields no successful proof
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Domain/subfield: Section 3 (Mathematics). R=R3: Section 2.2 and Conclusion (prover+critic fine-tuned on Lean-verified trajectories each round; weight updates executed). Feedback: Lean solver = formal verification (Section 2.1/2.2, Conclusion); miniF2F-train score as termination signal = automated evaluation (Section 2.2). Loop fully automatic: Section 2.2. Accumulation multi-generation single lineage: "repeated over multiple rounds" on an expanding proof set (Section 2.2). Rounds not reported. Cost: Lean check is fast but per-problem search up to 3600s and total ~21,364 CPU days (Table 4). Evidence cross-task via ProofNet held-out benchmark (Table 2). Claim not claimed (Title/Abstract). Possible R4 reading: the improved critic re-estimates unproven statements and selects the top 50% of problems for the next round (Section 2.2), shaping the next round's training data; recommend R3 because the critic's documented role is runtime search guidance and the selection step is not emphasized or ablated as a self-improvement of the improvement process. Open question: exact number of expert-iteration rounds.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R3 (weights improved by retraining on verified self-generated proofs) or R4 (the improved critic also shapes which problems the next round trains on)?** (affects: self-reference depth; see Section 2.2 (Expert Iteration): retraining of prover+critic, and the sentence on using the critic to re-estimate unproven statements and pick the top 50% for the next round)
+     - Option A: R3. Evidence: Section 2.2/Conclusion: "we retrain our prover and critic models using an expanded set of successful proof trajectories"; weights are updated via expert iteration — classic bootstrapping, like STaR (P001) and ImProver 2 (P023).
+     - Option B: R4 (limited to the training-pipeline level; shown only qualitatively). Evidence: Section 2.2: "we use the critic model to re-estimate all unproven statements. Next iteration will then focus on the top 50% of problems that the critic model indicates are most likely to be solvable." The improved critic shapes the next round's training data, and that procedure is then used to keep improving the prover.
+     - **Recommendation: A.** The critic is documented primarily as a runtime search-guidance / state-ranking model (how the task is performed), and the problem-selection step is a brief mention that is never ablated or measured as a self-improvement of the improvement process; under the annotation rules the clean reading is R3. Choose R4 only if the confirmer judges the critic-driven curriculum selection to be a genuine, evaluated change to how improvements are produced.
+     - Annotator's choice: A (R3).
+
+  2. **What is the evidence strength — is the improvement shown only on in-task benchmarks or on a held-out, not-tuned benchmark?** (affects: evidence strength; see Section 2.2 (initial dataset includes miniF2F-train), Section 3.1 (miniF2F-test), Section 3 and Table 2 (ProofNet))
+     - Option A: cross-task. Evidence: ProofNet is not used for expert iteration ("we are not taking the validation set of ProofNet for expert iteration") yet improves from 18.1% to 27.0% (Table 2); ProofNet is a different benchmark from the Lean-Workbook/miniF2F training data.
+     - Option B: in-task. Evidence: miniF2F-train is part of the initial training set and miniF2F-valid is the termination signal, so miniF2F-test gains are held-out tests of the same benchmark (in-task per the rules).
+     - **Recommendation: A.** Because gains are demonstrated on ProofNet, a benchmark not used for tuning, the evidence qualifies as cross-task. It is the authors' own evaluation, so it is not independently verified; pick in-task only if the confirmer discounts the ProofNet result.
+     - Annotator's choice: A (cross-task).
+
+  3. **What verification cost should be recorded for one trustworthy evaluation in the loop?** (affects: verification cost; see Section 2.1/2.2 (Lean verification, per-problem search budgets) and Table 4 (total CPU days))
+     - Option A: seconds to minutes. Evidence: The feedback signal per candidate is a Lean proof check, which completes in seconds; early rounds use a 50-second limit.
+     - Option B: hours. Evidence: The per-problem proof search budget grows to at most 2000 iterations and 3600 seconds (~1 hour) before a problem is abandoned.
+     - **Recommendation: A.** Verification cost is the time to obtain one trustworthy evaluation; the Lean verifier confirms a found proof in seconds, which is the actual correctness signal. The ~21,364 CPU-day total and the up-to-1-hour per-problem search are overall training/search budgets, not the cost of verifying a single candidate — choose 'hours' only if the confirmer treats the full per-problem search as the unit of evaluation.
+     - Annotator's choice: A (seconds to minutes).
+
+  4. **Which feedback sources drive the loop?** (affects: feedback source; see Section 2.1/2.2 (Lean solver, miniF2F-train termination); critic model role)
+     - Option A: formal verification; automated evaluation. Evidence: Proofs are kept only if the Lean solver verifies them (formal verification); iteration terminates on the miniF2F-train benchmark score (automated evaluation).
+     - Option B: formal verification; automated evaluation; learned judge. Evidence: The separate critic model (a different model from the prover) scores states to guide search and selects problems for the next round, which could be read as a learned judge inside the loop.
+     - **Recommendation: A.** The signal that decides whether a proof trajectory is kept and fed into training is the Lean verifier, with the benchmark score as the stabilization criterion; the critic is part of the search procedure rather than the keep/discard signal. Add 'learned judge' only if the confirmer counts the critic's problem-selection as an in-loop evaluation signal.
+     - Annotator's choice: A (formal verification; automated evaluation).
+
+  5. **Should the paper be included in the list?** (affects: inclusion; see Whole paper; Section 2.2 expert-iteration loop)
+     - Option A: include. Evidence: Closed loop (generate proofs -> Lean-verify -> retrain), accumulation (growing verified-proof set across rounds), and self-reference (the prover's own weights are the improved object) are all met at R3.
+     - Option B: exclude. Evidence: One could argue it is standard supervised expert iteration / bootstrapping rather than 'self-improvement', and the authors make no such claim.
+     - **Recommendation: A.** All three inclusion criteria are met and the paper is weight-level self-improvement directly comparable to STaR (P001) and ImProver 2 (P023), which are already listed; exclude only if the maintainers decide to drop standard expert-iteration bootstrapping from scope.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar listed papers: P001 STaR (R3, Mathematics, automated evaluation) — same bootstrapping/expert-iteration pattern of retraining on self-generated correct solutions; consistent, except this paper's correctness signal is a formal Lean verifier rather than answer-matching. P023 ImProver 2 (R3, Mathematics, formal verification; automated evaluation) — the closest match: weight-level self-improvement for Lean proofs with a formal-verification feedback signal; my R3 and feedback annotations align with it. P020 Self-Modifying Lean Proof Agents (R2, Mathematics, formal verification; automated evaluation) — same domain and verifier but improves agent code (R2) rather than weights, so a lower R is expected there. All consistent with annotating this paper R3 with formal verification + automated evaluation.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper never claims self-improvement or RSI — it frames the work as critic-guided search plus expert iteration — yet it is a clean weight-level self-improvement loop, a useful "unclaimed RSI" data point for the survey. Reported failures: no stable metric exists to measure critic quality, making critic iteration hard to control; critic-guided search can overlook trivial proofs at low sampling budgets (motivating the BF+CG hybrid); and the loop is extremely compute-inefficient — ~21,364 CPU days with 98.5% of resources yielding no successful proof and 83% of Lean-Workbook still unproven, illustrating steep verification/search cost in formal-math RSI.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
