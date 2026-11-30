@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #135. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2510.04618
+
+# First released, YYYY-MM
+date: 2025-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: ICLR 2026
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1;2;4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Software engineering; Biology and medicine; Economics and finance
+
+# Task: what the system does in the experiments
+task: Optimize an LLM's input context as an evolving playbook (offline system-prompt optimization and online test-time memory adaptation) via a Generator-Reflector-Curator loop, evaluated on agent tasks (AppWorld), finance (FiNER, Formula), medical reasoning (DDXPlus) and text-to-SQL (BIRD-SQL)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The LLM's input context, maintained as a structured playbook of itemized bullets (reusable strategies, domain concepts, failure modes), used as an offline system prompt or online agent memory
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: §3: "ACE treats contexts as evolving playbooks that continuously accumulate, refine, and organize strategies over time"; §3.1: bullets capture "a reusable strategy, domain concept, or common failure mode" that the Generator "highlights ... useful or misleading" and reuses later. The Generator/Reflector/Curator roles and the base model are fixed (§4.2: "we use the same LLM for the Generator, Reflector, and Curator ... non-thinking mode of DeepSeek-V3.1"), so only the prompt/memory layer is improved (R1), not the agent's own code (R2) or weights (R3)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Offline: up to 5 epochs and up to 5 Reflector refinement rounds per sample (e.g. 90 AppWorld training queries); online: one update per test sample, evaluated sequentially
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On AppWorld (DeepSeek-V3.1) ReAct+ACE raises average accuracy from 42.4% to 59.4% offline (+17.0) and 59.5% online, matching top-ranked IBM-CUGA (60.3%, GPT-4.1) with a smaller open-source model; on finance (FiNER+Formula) from 69.1% to 81.9% offline (+12.8); overall +10.6% on agents and +8.6% on domain benchmarks over strong baselines, with 86.9% average lower adaptation latency
+
+# Failures and limitations: as reported in the paper
+limits: Relies on a reasonably strong Reflector: if it cannot extract useful insights the context becomes noisy or harmful; without reliable feedback (no ground-truth labels or execution outcomes) both ACE and DC degrade and the context is polluted by spurious signals (e.g. ACE online FiNER no-label 67.3 below base 70.7); not all tasks benefit from rich contexts (HotPotQA, Game of 24); longer contexts raise raw input tokens (mitigated by KV-cache reuse)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R: §3, §3.1, §4.2 (playbook = prompt/memory library, pipeline and weights fixed). Feedback: §4.3 (execution success/failure), Tables 1-2 GT-labels column (ground-truth exact-match), §3.1/§4.2 (same model self-assesses bullets = self-evaluation), §4.4 (degrades without reliable signals). Loop: §3/§4.2, fully autonomous. Accumulation: §3/§3.2 single grow-and-refine playbook. Rounds: §4.2 (5 epochs, 5 refinement rounds), §4.1 (one online update per sample), Table 12 (90 queries). Cost: Table 4 latencies (per-evaluation time not reported directly). Evidence: §4.1 train/test split protocol; AppWorld leaderboard entry is the authors' own. Result: Tables 1-2, §1, §4.3-4.4. Limits: §5, §4.4. Open questions: (a) R0 vs R1 depending on whether the playbook is an external optimized artifact (like GEPA) or the agent's own reused memory; (b) whether feedback should include only automated evaluation or also self-evaluation; (c) domain tags/subfields breadth.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the evolving playbook the agent's own reused memory/skill library (R1), or an external artifact produced by a fixed optimizer like a prompt optimizer (R0)?** (affects: self-reference depth; see §3 and §3.1 (playbook definition), §4.2 (Generator/Reflector/Curator all the same fixed model), Appendix C.1 ACE-vs-GEPA)
+     - Option A: R1. Evidence: §3.1 defines the context as itemized bullets holding "a reusable strategy, domain concept, or common failure mode" that the Generator (the model solving tasks) reads and reuses on later queries; R1 is literally "Prompts, memory, skill and tool libraries" and the repo rule classifies "a growing ... experience library" as R1.
+     - Option B: R0. Evidence: The Generator/Reflector/Curator pipeline is fixed and never changes (§4.2); by analogy to the repo rule "an optimizer iteratively optimizes prompts ... and the optimizer itself does not change -> R0", the playbook could be read as an external optimized prompt/artifact (the paper frames ACE partly as GEPA-style "system prompt optimization", §C.1).
+     - **Recommendation: A.** Recommend R1: the playbook is explicitly the agent's accumulating memory that the same model consults in later steps, matching the R1 category verbatim, and the paper frames it as self-improving memory rather than a one-off prompt handed to a separate target. Choose R0 if the confirmer views the three fixed roles as an external optimizer and the context as an external artifact (as GEPA is treated); note that if R0 is chosen, the self-reference criterion drops and criteria becomes "closed loop; accumulation" (as for P002 ADAS).
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What signal inside the loop decides which context updates are kept — automated evaluation only, or also self-evaluation by the model being improved?** (affects: feedback source; see §4.3 (execution signals), Tables 1-2 (GT-labels column), §3.1/§4.2 (same model self-grades bullets), §4.4 (degradation without reliable signals))
+     - Option A: automated evaluation; self-evaluation. Evidence: Execution success/failure and ground-truth exact-match are automated evaluation (§4.3, Tables 1-2); but the Generator/Reflector/Curator are all the same model (§4.2) and the Generator self-assesses "which bullets were useful or misleading" (§3.1), and §4.4 shows the self-judged context is polluted when no labels/execution signals exist — i.e. a self-evaluation component.
+     - Option B: automated evaluation. Evidence: The headline AppWorld and finance gains come from execution outcomes and ground-truth labels; one could treat the Reflector purely as an insight extractor rather than a scoring signal, leaving automated evaluation as the only decision signal.
+     - **Recommendation: A.** Recommend both: with labels/execution the signal is automated evaluation, but the no-label runs rely on the model's own judgment (self-evaluation), which §4.4 shows is unreliable. Pick automated-evaluation-only if the confirmer judges the Reflector not to be part of the keep/discard decision.
+     - Choice: A (automated evaluation; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which domain tags apply — the comprehensive set across all experiments, or only the main-text domains?** (affects: domain tags; see §4.1 (AppWorld, FiNER, Formula) and Appendix A.2 (DDXPlus medical, BIRD-SQL text-to-SQL))
+     - Option A: 0;1;2;4. Evidence: Method is general agent context self-improvement (0); AppWorld code generation and BIRD-SQL text-to-SQL (1); DDXPlus medical reasoning (2); FiNER/Formula finance (4). The rule says tag every experimental domain.
+     - Option B: 0;4. Evidence: The headline results and main text emphasize only agents (AppWorld) and finance; medical and SQL are brief appendix validations.
+     - Option C: 0;1;4. Evidence: Keep agents/SQL code (1) and finance (4) but drop medical (2) as a minor appendix result.
+     - **Recommendation: A.** Recommend the comprehensive 0;1;2;4 because the taxonomy says to tag by the domain of every experimental task, and all four are evaluated. Choose 0;4 if appendix-only domains should be excluded; if so, trim subclass to "Agent self-improvement; Economics and finance".
+     - Choice: A (0;1;2;4). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What verification cost should be recorded — seconds to minutes per evaluation, or not reported?** (affects: verification cost; see Table 4 and Appendix A.3 (adaptation latency and rollout counts))
+     - Option A: seconds to minutes. Evidence: Table 4 gives offline AppWorld adaptation latency 9,517 s over 357 rollouts (~27 s/rollout) and online FiNER 5,503 s; one evaluation is an automated rollout or exact-match check, i.e. seconds to minutes.
+     - Option B: not reported. Evidence: The paper reports only aggregate adaptation latency and rollout counts, never a per-evaluation verification time, so a strict reading records it as not reported.
+     - **Recommendation: A.** Recommend seconds to minutes since it is derivable from the reported latency/rollout tables rather than inferred from the evaluator type; choose not reported if the confirmer wants only an explicitly stated per-evaluation figure.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should the paper be included in the list?** (affects: inclusion; see §3 (closed loop), §3.1-3.2 (accumulating reused playbook))
+     - Option A: include. Evidence: Meets closed loop (Generator-Reflector-Curator with feedback), accumulation (grow-and-refine playbook kept across rounds), and self-reference under the R1 reading (the agent reuses its own playbook).
+     - Option B: include as R0 borderline case. Evidence: If the R0 reading is chosen (fixed optimizer, external artifact), self-reference drops and it is a closed-loop + accumulation case, like P002 ADAS.
+     - **Recommendation: A.** Recommend include: it clearly has a closed loop and accumulation regardless of the R question, and self-reference holds under the recommended R1 reading. It would still be included even as an R0 borderline case.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers are the agent-self-improvement ones: P005 (SICA) and P006 (Darwin Gödel Machine), both R2 (the agent edits its own code) with automated-evaluation feedback and archive-style accumulation. ACE differs: it leaves the agent's code/scaffold fixed and only grows a context/memory playbook, so it is one level shallower (R1) and uses a single evolving lineage rather than a population/archive. P002 (ADAS) is R0 (a fixed meta-agent writes external agents); the R0-vs-R1 line for ACE is exactly whether the fixed Generator/Reflector/Curator make the playbook an external artifact (R0, like a prompt optimizer) or an experience/memory library the agent calls later (R1). Feedback (automated evaluation) and fully-automatic loop are consistent with P005/P006; evidence (in-task) matches how P005 was annotated.
+
+  **Signals useful for the survey:** Clear claim-vs-evidence and failure signals for the survey: (1) ACE is "self-improving" but never claims "recursive" — the optimizer (Generator/Reflector/Curator) itself is fixed and does not improve, a clean R1 non-recursive data point. (2) Explicit failure mode: without reliable feedback (no ground-truth labels or execution outcomes) the context is "polluted by spurious or misleading signals" and performance drops below base (ACE online FiNER no-label 67.3 vs base 70.7; Table 2), and an adversarial Reflector every iteration drives it below base (Table 17) — a concrete "evaluator-quality gates self-improvement" example. (3) "Context collapse": monolithic rewriting collapsed 18,282 tokens/66.7 acc to 122 tokens/57.1 acc in one step (Figure 2, §2.2) — a documented degradation that ACE is designed to avoid. (4) Negative transfer on text-to-SQL Moderate/Challenging splits where GEPA beats ACE (Table 11).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
