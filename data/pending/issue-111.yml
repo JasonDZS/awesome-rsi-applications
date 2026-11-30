@@ -1,0 +1,123 @@
+# Annotation for the paper recommended in issue #111. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: AutoRT: Embodied Foundation Models for Large Scale Orchestration of Robotic Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2401.12963
+
+# First released, YYYY-MM
+date: 2024-01
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Open-ended embodied learning
+
+# Task: what the system does in the experiments
+task: Autonomous real-world robot data collection: a fleet of 20+ mobile manipulators explore buildings, a VLM describes scenes, an LLM proposes manipulation tasks and self-critiques them (affordance filter), episodes are collected by teleop/scripted-pick/RT-2 policies, and the data is co-fine-tuned into RT-1
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: External artifacts only: the self-collected 77k-episode robot dataset and, in a one-off downstream experiment, the RT-1 policy co-fine-tuned on it; the VLM/LLM orchestrator and its prompts are not changed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.3: "the LLM is not fine-tuned to our specific use case to maintain the generality the underlying model"; Appendix A: the policy graph is a fixed finite-state machine; Appendix B: the navigation object list "was gathered once, and not changed or ablated during the project"; the only improved artifact is the external RT-1 model (Section 5.4), and Section 6 lists closing the loop as future work: "treating model improvement and data collection as a single goal, rather than two separate areas"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation; automated evaluation; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: single round
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 1 model-training round (RT-1 co-fine-tuned once); data collection ran about 7 months, about 77,000 episodes on 53 robots
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Co-fine-tuning RT-1 on AutoRT's 77k-episode data raised real-robot success from 0% to 12.5% on height-generalization picking and 10% to 30% on wiping (Table 5); AutoRT task proposals were 1.5x more feasible than templated language (83% vs 52%, Table 3) and more linguistically diverse than RT-1/BC-Z/Language Table datasets (Table 2)
+
+# Failures and limitations: as reported in the paper
+limits: Relies on scripted/learned collect policies with low success (scripted 21%, RT-2 4.7% during collect); perception bottleneck causes object hallucination and propagated failures; highly diverse "sparse" data is a harder learning problem with few samples per task; data collection is decoupled from the control policy (loop not closed, left as future work); prompting does not guarantee safety and some unsafe tasks pass filtering (affordance recall only 55%), needing human supervision
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R0/object Section 4.3 ("the LLM is not fine-tuned"), Appendix A (fixed policy graph), Appendix B (object list fixed), Section 5.4 (RT-1 trained once), Section 6 (loop-closing is future work). feedback: affordance self-critique Section 4.4, diversity scoring Section 4.5/5.1, teleoperator rejection+sanity-check Section 5.3/Appendix C. loop: Section 5 + Appendix C (1 human per 3-5 robots, teleop, resets). accumulation/rounds: Section 5.4 (single co-fine-tune). claim: Title/Abstract. evidence/result: Tables 2-5. Open questions: whether the autonomous data-collection loop counts as a "closed loop" for inclusion given improvement is one-shot; whether to list automated evaluation / real-world experiment / human review as feedback; semi-automatic vs human-in-the-loop; subclass choice. The diversity metric is itself gameable (diverse-but-useless data), relevant to evaluator-gaming discussion in the survey
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does AutoRT belong in an RSI-applications list, given that the orchestrator never changes and the model improvement is a single one-shot downstream experiment?** (affects: inclusion; see Sections 4.3, 5.4, 6 (limitations and future work))
+     - Option A: include as R0 borderline case. Evidence: There is an autonomous generate->self-critique->evaluate->collect loop (Section 4), and self-collected data is used to improve an RT-1 policy (Section 5.4, 0%->12.5% and 10%->30%). Fits the R0 'external artifacts only' bucket like ADAS (P002) and AI Scientist (P003).
+     - Option B: exclude. Evidence: Nothing in the system is improved: the LLM is "not fine-tuned" (4.3), the policy graph (App A) and object list (App B) are fixed, model training is one-shot with no iteration, and Section 6 explicitly leaves closing the data<->model loop as future work ("treating model improvement and data collection as a single goal, rather than two separate areas"). Every current list entry iterates improvement; this one does not.
+     - **Recommendation: A.** I lean include-as-R0-borderline because the repo already admits R0 systems that produce external artifacts in a loop, and documenting a well-known near-miss with the explicit future-work disclaimer is useful for the survey. Choose exclude if the maintainers require that the paper actually iterate an improvement (self or artifact) across rounds, which this paper does not do.
+     - Choice: A (include as R0 borderline case). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Which inclusion criteria does AutoRT meet?** (affects: inclusion criteria; see Section 4 (loop), Section 5.4 (model training))
+     - Option A: closed loop. Evidence: generate tasks -> affordance self-critique + diversity scoring -> collect -> reset -> repeat (Section 4.1-4.5). Only the closed-loop criterion, so R0 borderline.
+     - Option B: closed loop; accumulation. Evidence: If the growing 77k-episode dataset is treated as an accumulating archive that feeds the (one) model-training step (Section 5 data statistics, Section 5.4).
+     - **Recommendation: A.** Recommend closed loop only: the accumulation criterion means improvements are kept and reused in later improvement rounds, but there is only one model-training round, so accumulated data never drives a second improvement. Pick the second option only if the maintainers count a growing dataset as 'accumulation' regardless of iteration.
+     - Choice: A (closed loop). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What feedback signal(s) inside the loop should be recorded?** (affects: feedback source; see Sections 4.4, 4.5, 5.1, 5.3; Appendix C)
+     - Option A: self-evaluation; automated evaluation; human review. Evidence: Affordance filter = LLM critiquing its own output (4.4, self-evaluation); per-episode diversity scoring (4.5/5.1, automated evaluation); teleoperators reject/sanity-check tasks (5.3/App C, human review).
+     - Option B: self-evaluation; human review. Evidence: The two signals that actually gate which tasks are attempted; diversity scoring is largely a measurement/ablation metric rather than a loop driver (navigation uses a fixed embedding, App B).
+     - Option C: self-evaluation; automated evaluation; human review; real-world experiment. Evidence: The ultimate signal on the collected data's value is real-robot success (Section 5.4, Table 5), i.e. a real-world experiment.
+     - **Recommendation: A.** Recommend the three-source set: affordance self-critique and diversity scoring are both inside the per-episode loop and humans reject tasks. Drop automated evaluation (option B) if you judge diversity scoring to be only a final metric; add real-world experiment (option C) if you count the downstream real-robot success check as loop feedback.
+     - Choice: A (self-evaluation; automated evaluation; human review). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the loop semi-automatic or human-in-the-loop?** (affects: loop automation; see Section 5, Appendix C)
+     - Option A: semi-automatic. Evidence: Humans supervise 3-5 robots, teleoperate some episodes, reset environments and sanity-check tasks at fixed points; autonomous episodes run without per-step human feedback (Section 5, App C).
+     - Option B: human-in-the-loop. Evidence: A human must keep all robots in line of sight, teleoperation is itself a collect policy, and teleoperators continuously reject unsafe tasks (Section 5.3, App C) – continuous human involvement.
+     - **Recommendation: A.** Recommend semi-automatic because the task-generation/filtering pipeline runs autonomously and humans act as supervisors/safety and one of several collect policies at fixed points. Choose human-in-the-loop if the maintainers weight the mandatory continuous line-of-sight supervision and teleop share as making humans part of the feedback signal throughout.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which Domain-3 subfield best fits AutoRT?** (affects: subfield; see Sections 1-2, 4-5)
+     - Option A: Open-ended embodied learning. Evidence: LLM proposes diverse, open-ended tasks in novel in-the-wild settings; the paper positions itself next to Voyager, an "open-ended embodied agent" (Section 2).
+     - Option B: Robot skill acquisition. Evidence: The system's purpose is collecting manipulation data to train/improve robot skill policies like RT-1/RT-2 (Section 5.4).
+     - Option C: Automated reward and curriculum design. Evidence: The LLM acts as an automatic task/curriculum generator over what the robot sees (Sections 4.3-4.4).
+     - **Recommendation: A.** Recommend Open-ended embodied learning as the single best fit for the open-ended in-the-wild task proposal framing. Robot skill acquisition is a strong alternative if the maintainers classify by the end goal (improving robot policies); consider listing both.
+     - Choice: A (Open-ended embodied learning). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **What verification cost should be recorded?** (affects: verification cost; see Sections 4.5, 5.4 (no explicit time reported))
+     - Option A: not reported. Evidence: The paper reports no time for a single trustworthy evaluation.
+     - Option B: seconds to minutes. Evidence: The per-episode affordance/diversity evaluation is automated and an episode executes in real time (minutes).
+     - Option C: days to weeks. Evidence: Judging whether the collected data is useful requires training RT-1 and evaluating on real robots (Section 5.4), which is slow; deployment spanned 7 months.
+     - **Recommendation: A.** Recommend not reported per the rule against inferring cost; the paper gives no explicit verification time. Choose seconds-to-minutes if you treat the per-episode diversity/feasibility score as the unit of evaluation, or days-to-weeks if you treat the downstream model-usefulness check as the evaluation.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No Domain-3 (embodied) papers exist in the list yet, so calibration is by R-level. Closest by self-reference depth: ADAS (P002, R0, automated evaluation, open-ended archive) and The AI Scientist (P003, R0, automated+self-evaluation, open-ended archive) – both are R0 systems that produce external artifacts in a loop, like AutoRT. But P002 and P003 iterate over an evolving archive for 25-50 generations, whereas AutoRT's improvement step (RT-1 training) happens exactly once, so AutoRT is weaker on the accumulation criterion than either. The paper itself names Voyager as most similar (open-ended embodied, which in this schema would be R1 for its reusable skill library); AutoRT, unlike Voyager, keeps no reusable skill library for itself, which is why it stays at R0. My R0 / closed-loop-only judgement is consistent with P002/P003 but I flag that AutoRT does not iterate improvement the way they do.
+
+  **Signals useful for the survey:** Useful signals: (1) Explicit disclaimer that the self-improvement loop is NOT closed – Section 6 lists "treating model improvement and data collection as a single goal, rather than two separate areas" as future work, so the data->model->better-collection loop is acknowledged as unbuilt; a clean near-miss / R0 data point for the survey. (2) Gap between claim and evidence: the paper claims only diverse data collection, not self-improvement, and the model gains are explicitly "preliminary" and "modest" (0%->12.5%, 10%->30%). (3) Reported weaknesses relevant to evaluator-gaming and reliability: the success metric is replaced by a diversity metric that is itself gameable (diverse-but-useless data), the affordance safety filter has only 55% recall, RT-2 autonomous collect success is 4.7%, and some unsafe tasks pass the LLM filter and must be caught by humans.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
