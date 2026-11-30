@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #192. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: LabEvolver: Training-Free Experience Evolution for Safe and Grounded Wet-Lab Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2607.27690
+
+# First released, YYYY-MM
+date: 2026-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Robotic wet-lab solution preparation (quantitative pouring, single-objective pH regulation, coupled pH-EC regulation) and ALFWorld embodied household tasks, accumulating reusable skill/strategy/safety experience across trials
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: An episodic experience bank of reusable skill (LabSkill control parameters), strategy (procedural knowledge) and safety experience; model weights are not updated (training-free)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2: "The outer evolution loop turns completed trials into state-paired experience fragments for future reuse" and "M <- Maintain(M, e, o), o in {Add, Update, Upvote, Downvote}"; Section 1 contributions: "a training-free dual-loop framework that integrates online closed-loop execution with post-trial experience evolution ... without updating model weights" -> a growing skill/strategy/experience library the agent retrieves and reuses = R1
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; real-world experiment
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: ALFWorld: 500-task continual stream (134 valid_unseen for Success@20); pouring: 40 self-exploration trials; pH and pH-EC: repeated trials, exact count not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Real pH regulation: completion time -48.2% and safety-gate intercepts -60.0% vs baselines (Abstract); mean additions 5.67->2.33 and time 25.83->13.37 min vs ReAct (Section 4.4); pouring MAE 0.083 g, best of four controllers (Table 1); ALFWorld cumulative Success@20 76.2% (ReAct)->91.4% over 500 tasks (Abstract, Section 4.2)
+
+# Failures and limitations: as reported in the paper
+limits: Authors note limitations "mainly arise from relying on human-designed LabSkills and safety rules, which may constrain adaptation to unseen operations and novel failure modes"; 2 of 43 locked-parameter pouring trials fell outside +/-0.2 g (Section 4.3)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: outer-loop experience is kept/discarded by Upvote/Downvote tied to reuse in successful trials, with Ebbinghaus soft-forgetting deleting experience whose score drops below zero (Section 3.2); wet-lab success is grounded in physical sensor readings (Section 4.1, real-world experiment), ALFWorld success in benchmark scores (Section 4.2, automated evaluation); the Strategist (same backbone) distills/merges experience but the keep signal is task success, not pure self-evaluation. Loop: Section 4.1 runs are autonomous and "training-free"; humans design LabSkills/safety rules; physical reset between wet-lab trials is not reported (possible semi-automatic). Accumulation: global memory bank M, Figure 4(c), bounded to ~281 memories. Rounds: 500 ALFWorld continual tasks, 40 pouring trials. Cost: completion times in Section 4.4 and Table 1 (seconds to minutes). Reversibility: physical reagents + robot arm, safety gate (Section 3.1). Evidence: cross-liquid/mass and partial->full experience transfer (Sections 4.3, 4.5), all authors' own. Claim: "experience evolution"/"self-evolving agents" = self-improvement, not RSI. Backbones are DeepSeek-V4-Pro default, plus Claude-Sonnet-4.6, Qwen3.5-35B-A3B, GPT-5 (Section 4.1). Open questions: physical-reset human role; whether ALFWorld feedback is better coded as simulation; whether chemistry content warrants a natural-sciences (2) tag.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R1 (a reusable experience/skill library) or R0 (the memory is just external data the agent produces)?** (affects: self-reference depth; see Section 3.2 (outer evolution loop, experience bank M) and Section 1 contributions)
+     - Option A: R1. Evidence: Section 3.2 builds and maintains a global memory bank M of skill/strategy/safety experience that is retrieved and reused in later trials ("retrieves top-K relevant experience fragments ... to initialize the inner execution loop"); the annotation rules say a growing skill/experience library -> R1.
+     - Option B: R0. Evidence: One could argue the experience fragments are external artifacts the agent writes out, and that model weights, scaffold and improvement process are all unchanged (training-free).
+     - **Recommendation: A.** The experience bank is something the agent itself calls later (skill parameters, strategies, safety rules), which the rules classify as R1, not external artifacts; weights/code/improvement-process are untouched so it is not R2+. Choose R0 only if you judge the memory to be inert external data rather than a reused library.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the domain be tagged physical/embodied only (3), or also natural sciences (2) given the wet-lab chemistry content?** (affects: domain tags; see Section 4.1 experimental setup (robotic platform, pH/EC chemistry, ALFWorld))
+     - Option A: 3. Evidence: Tasks are robotic manipulation/control (pouring, pH/EC regulation) and ALFWorld embodied tasks; the loop runs through the physical world / an embodied simulation, which is exactly domain 3.
+     - Option B: 2;3. Evidence: The tasks are chemistry solution preparation (pH, EC) and the paper frames itself as a "path toward ... automated scientific discovery" (Abstract), suggesting a natural-sciences (chemistry) component.
+     - **Recommendation: A.** Per the rule to tag by the domain of the experimental tasks, these are embodied manipulation/control tasks (not chemical discovery), so 3 fits best. Add 2 only if the maintainers treat robotic execution of chemistry protocols as a natural-sciences task.
+     - Choice: A (3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the loop fully automatic, or semi-automatic because physical wet-lab trials need human reset/reagent refill between runs?** (affects: loop automation; see Section 4.1 (platform and repeated trials); Conclusion)
+     - Option A: fully automatic. Evidence: Section 4.1 runs are "training-free and conducted without any prior memory" as an autonomous dual loop; no in-loop human step is described, and humans only design LabSkills/safety rules (Conclusion).
+     - Option B: semi-automatic. Evidence: The wet-lab runs 40 pouring trials and repeated pH trials on physical beakers/reagents; resetting the station and refilling reagents between trials would require a person, though the paper does not report this.
+     - **Recommendation: A.** The reported loop (inner execution + outer evolution) runs without human intervention, so fully automatic matches what is stated; do not infer a reset step. Switch to semi-automatic only if the confirmer finds the supplementary document describes manual resets between physical trials.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What are the feedback sources that decide whether an experience fragment is kept inside the loop?** (affects: feedback source; see Section 3.2 (Maintain, Upvote/Downvote, forgetting); Section 4.1-4.2 (metrics))
+     - Option A: automated evaluation; real-world experiment. Evidence: Experience is upvoted/downvoted by reuse in successful trials; wet-lab success comes from physical sensors (balance, water-quality meter), ALFWorld success from benchmark scores.
+     - Option B: automated evaluation; real-world experiment; self-evaluation. Evidence: The Strategist (same backbone LLM) distills and merges experience and judges novelty/redundancy when maintaining M (Section 3.2), which is a form of self-evaluation.
+     - Option C: real-world experiment; simulation. Evidence: Wet-lab is a physical experiment and ALFWorld is a simulated embodied environment, so one could code ALFWorld as simulation rather than automated evaluation.
+     - **Recommendation: A.** The keep/discard signal is grounded in task success (physical sensors for wet-lab, benchmark success for ALFWorld), so automated evaluation + real-world experiment is the safest reading; the Strategist's merging is organization, not the keep signal, so self-evaluation is secondary; ALFWorld's Success@20 is reported as a benchmark score, favoring automated evaluation over simulation.
+     - Choice: A (automated evaluation; real-world experiment). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the evidence strength cross-task or in-task?** (affects: evidence strength; see Sections 4.2 (ALFWorld valid_unseen), 4.3 (liquid/mass transfer), 4.5 (partial->full experience transfer))
+     - Option A: cross-task. Evidence: Pouring experience transfers to unseen liquids and masses (Section 4.3, 95.3% over 43 locked-parameter trials); coupled pH-EC benefits from experience built on pouring and single-objective pH (Section 4.5); the method generalizes from wet-lab to ALFWorld.
+     - Option B: in-task. Evidence: The headline ALFWorld number is on valid_unseen, a held-out split of the same benchmark (counts as in-task), and wet-lab tasks are evaluated on the same task families used to build the experience.
+     - **Recommendation: A.** There is genuine cross-task transfer (new liquids/masses, and partial-experience reuse on a new coupled objective), so cross-task is justified; all evaluations are the authors' own, so not independently verified. Pick in-task if the confirmer counts only the held-out-split headline numbers and treats the transfer studies as supporting rather than primary.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does the paper belong in the list, and at what level?** (affects: inclusion; see Abstract, Section 3.2 (outer evolution loop and experience reuse))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (generate-evaluate-reuse), self-reference (reusable experience/skill library = R1), and accumulation (experience kept and reused across trials and tasks).
+     - Option B: include as R0 borderline case. Evidence: If the experience bank is judged to be external data rather than part of the system, only the closed loop would be clearly met, making it an R0 borderline case.
+     - **Recommendation: A.** The experience library is reused by the agent in later trials, satisfying self-reference and accumulation beyond a bare closed loop, so it is a full R1 inclusion; it would drop to R0 borderline only under the R0 reading in question 1.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No existing row is a close match: all six listed papers are domain 0/1/2 and sit at R0 (P002 ADAS, P003 AI Scientist), R2 (P005 SICA, P006 DGM), R3 (P001 STaR) or R4 (P004 Godel Agent). LabEvolver would be the first domain-3 (physical/embodied) entry and the first R1 (skill/experience-library) entry. Closest by mechanism: P002 ADAS and P003 AI Scientist also keep a growing archive, but those archives hold external artifacts (designed agents, papers) and are coded R0, whereas LabEvolver's experience bank is a library the agent itself retrieves and reuses, which the rules put at R1. By philosophy ("self-evolving without weight updates") it resembles P005 SICA and P006 DGM, but those edit their own code (R2); LabEvolver only edits a memory/skill library, so R1 is lower and consistent with the rule "a growing tool, skill or experience library -> R1." Its "open-ended population or archive" accumulation and "fully automatic" loop line up with ADAS/AI Scientist/DGM.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper frames itself as "a feasible path toward closed-loop automated scientific discovery," but the actual tasks are solution preparation and pH/EC control (execution, not discovery), and all evaluations are the authors' own (not independently verified). The outer loop keeps experience by reuse-in-successful-trials, a weak signal that could reward spurious correlations; the safety gate is a plausible objective-hacking surface (removing/relaxing safety markers), though the paper does not study this. Reported self-admitted limit: reliance on human-designed LabSkills and safety rules limits adaptation to novel operations/failures. Much of the quantitative evidence (cross-model and Success@50 results, memory analysis, safety analysis) sits in an unread supplementary document. Uses forward-dated backbones (DeepSeek-V4-Pro, Claude-Sonnet-4.6, GPT-5, Qwen3.5) consistent with a July-2026 arXiv date.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
