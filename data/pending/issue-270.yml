@@ -1,0 +1,117 @@
+# Annotation for the paper recommended in issue #270. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: LLM Economist: Large Population Models and Mechanism Design in Multi-Agent Generative Simulacra
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2507.15815
+
+# First released, YYYY-MM
+date: 2025-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Economics and finance; Social simulation
+
+# Task: what the system does in the experiments
+task: A planner LLM agent uses in-context RL to design piecewise-linear marginal tax schedules over a Census-calibrated population of up to 100 persona-conditioned LLM worker agents that adapt their labor in-context; a democratic variant has workers vote each tax year to elect the planner.
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The planner agent's in-context policy, held as a prompt-resident replay buffer of the best observed state-action-welfare triples plus its carried-forward prompt history; the LLM weights (Llama-3.1-8B-Instruct) are frozen and the tax schedule is the external artifact being designed.
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3 (In-Context Reinforcement Learning): "A replay buffer keeps the best running average h state-action-welfare triples and splices them into future prompts, supplying token-level credit assignment across long horizons." Section 3 (Democratic voting): "The winner's prompt history carries forward." Section 4 confirms weights are frozen: "All experiments use meta-llama/Llama-3.1-8B-Instruct queried at temperature 0.7." Counter-reading (R0): the planner only produces a tax schedule (external artifact) and the optimizer itself is unchanged.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: about 23 planner updates per run at the default setting (one per tax year; T=3000 steps, K=128), with ablation runs up to 6000 steps (~47 updates)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: A frozen Llama-3.1-8B planner using in-context RL reaches 84.9-90% of the Stackelberg-optimal social welfare and improves welfare by +93% over the 2024 U.S. statutory schedule in the seven-bracket bounded case (vs +114% for a perturbed Saez schedule), landing within 10-35% of the Saez optimum.
+
+# Failures and limitations: as reported in the paper
+limits: Skills are static and labor responds instantaneously within each tax year (relaxing may expose in-context-learning stability issues); single 8B backbone; personas sampled from ACS marginals not joint distributions; limited to 100 agents and U.S. brackets; grid-search Saez beats the LLM by ~10% in the bounded case and analytic Saez wins in the isoelastic case; democratic turnover causes welfare drift/cycling and "tyranny of the masses" majority exploitation.
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources by field — R1: §3 replay buffer + §3 voting "prompt history carries forward" + §4 frozen Llama-3.1-8B (counter-reading R0: tax schedule is an external artifact, optimizer unchanged). Feedback simulation: §2 SWF / §4 "simulate their effects using LLM workers ... report the social welfare"; secondary self-evaluation: "LLM-judged satisfaction" in the bounded utility. Loop fully automatic: §4 setup + automatic voting. Accumulation multi-generation single lineage: §3 replay buffer / carried-forward prompt history (voting variant could be read as a population). Rounds: §4 T=3000, K=128 (~23 tax-year updates); Table 2a up to 6000 steps. Cost not reported: §4 gives hardware but no timing. Evidence in-task: §4.3 all within authors' own simulation. Claim not claimed: title/abstract. Models: Llama-3.1-8B-Instruct at temp 0.7 for both planner and workers; baselines = Saez formula and 2024 U.S. federal rates. Code: github.com/sethkarten/LLM-Economist. Open questions in review_points: inclusion, R0 vs R1, feedback source, subclass breadth, accumulation.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does this paper belong in the list, and if so at what self-reference level? It makes no self-improvement/RSI claim; the improvement is carried by the planner's accumulating in-context memory (replay buffer + prompt history) while the LLM weights stay frozen, and the object optimized is a tax schedule.** (affects: inclusion; see §3 (In-Context RL, replay buffer), §4 (frozen Llama-3.1-8B), §4.3 (results), Title/Abstract (no self-improvement claim))
+     - Option A: include. Evidence: R1 reading: §3 "A replay buffer keeps the best running average h state-action-welfare triples and splices them into future prompts" and "The winner's prompt history carries forward" — a growing in-context memory the agent reuses, with frozen weights, exactly like FINCON (P035) and AlphaMemo (P041), both R1 domain-4 papers.
+     - Option B: include as R0 borderline case. Evidence: R0 reading: the planner is an optimizer searching for a tax schedule (an external artifact/mechanism); the optimizer (frozen LLM + fixed prompting scheme) never changes itself. Per the rules, "an optimizer iteratively optimizes ... and the optimizer itself does not change -> R0". Only the closed loop is clearly met.
+     - Option C: exclude. Evidence: The paper claims neither self-improvement nor RSI (Title/Abstract); it is an economic-simulation/mechanism-design paper. If the replay buffer is judged a mere within-run search log rather than reused self-referential memory, self-reference fails and only closed loop remains.
+     - **Recommendation: A.** The repo consistently treats frozen-weight, in-context-memory agents (FINCON, Reflexion, AlphaMemo) as R1 inclusions, and here the improvement across tax years is carried entirely by the planner's reused in-context memory — so I recommend include at R1. Choose R0-borderline if the confirmer views the replay buffer as a log of an external-artifact search, and exclude only if the self-reference is judged absent.
+     - Annotator's choice: A (include).
+
+  2. **Is the self-reference depth R1 (prompts/memory) or R0 (external artifact only)?** (affects: self-reference depth; see §3 In-Context RL and Democratic voting; §4 model setup)
+     - Option A: R1. Evidence: §3: the replay buffer of best state-action-welfare triples is "splice[d] into future prompts" and the elected planner's "prompt history carries forward" — the agent's own in-context memory is updated and reused; weights frozen (§4).
+     - Option B: R0. Evidence: The improved object is the tax schedule (a designed mechanism = external artifact); the optimizer (LLM + fixed prompting) is unchanged, matching the rules' R0 case for an optimizer that optimizes an external artifact.
+     - **Recommendation: A.** By analogy with FINCON/AlphaMemo (both R1 for in-context memory reused across episodes with frozen weights), R1 fits best; pick R0 if the replay buffer is read as a search trajectory toward an external artifact rather than reusable self-referential memory. This is the same judgement as the inclusion question and should be decided together.
+     - Annotator's choice: A (R1).
+
+  3. **What is the in-loop feedback signal that drives the planner's next tax-schedule proposal?** (affects: feedback source; see §2 (SWF), §3 (planner prompt "maximize SWF"), §4 Evaluation, Abstract (LLM-judged satisfaction))
+     - Option A: simulation. Evidence: §4: "we simulate their effects using LLM workers running for one tax year and report the social welfare" — the reward is the outcome of a social simulation of LLM worker agents.
+     - Option B: automated evaluation. Evidence: In the isoelastic scenario the social welfare is computed from a closed-form isoelastic utility (Eq. 3), i.e. a deterministic numeric score against a ground-truth objective.
+     - Option C: simulation; self-evaluation. Evidence: The bounded scenario adds an "LLM-judged satisfaction Lagrangian constraint" (Abstract/§2) judged by the same Llama model, so part of the welfare signal is self-evaluated.
+     - **Recommendation: A.** The welfare signal is produced by simulating a population of LLM agents, so "simulation" is the primary source and the weakest-link classification. Choose "simulation; self-evaluation" if the LLM-judged satisfaction term in the bounded utility should be recorded; the isoelastic-only "automated evaluation" reading is narrower and ignores the agent-based simulation that the welfare depends on.
+     - Annotator's choice: A (simulation).
+
+  4. **Which subfield(s) under domain 4 best describe the paper?** (affects: subfield; see §2-3 (optimal taxation / mechanism design), §4.4 (voting simulacra))
+     - Option A: Economics and finance; Social simulation. Evidence: Core contribution is optimal-tax mechanism design (Economics and finance), built on persona-conditioned agent-based "simulacra" with democratic voting (Social simulation).
+     - Option B: Economics and finance. Evidence: The headline results (§4.3) and baselines (Saez, U.S. brackets) are all optimal-taxation economics; the simulation is the substrate rather than the object of study.
+     - Option C: Social simulation. Evidence: §4.4 frames the voting experiments as reproducing political-economy phenomena (majority exploitation, leader turnover) in a synthetic society.
+     - **Recommendation: A.** The paper spans mechanism-design economics and agent-based social simulation, so both subfields apply; drop to "Economics and finance" alone if the confirmer prefers a single primary subfield matching FINCON/AlphaMemo (both Economics and finance).
+     - Annotator's choice: A (Economics and finance; Social simulation).
+
+  5. **Is accumulation a single evolving lineage or an open-ended population, given the democratic-voting variant?** (affects: accumulation; see §3 (replay buffer, prompt history), §4.4 (voting))
+     - Option A: multi-generation single lineage. Evidence: §3: one planner's replay buffer and prompt history evolve across tax years; the non-voting experiments have a single planner lineage.
+     - Option B: open-ended population or archive. Evidence: §4.4: in the democratic variant a new set of candidate planners is sampled and voted on each tax year, giving a changing population of planners.
+     - **Recommendation: A.** The default (non-voting) runs that produce the main results carry a single evolving planner context, and even the voting variant retains only the winner's history with no archive, so "multi-generation single lineage" fits; pick the population reading only if the voting experiments are treated as the paper's defining loop.
+     - Annotator's choice: A (multi-generation single lineage).
+
+  **Comparison with the existing list:** Most similar: P035 FINCON (R1, domain 4 Economics and finance, automated evaluation) — a frozen LLM whose prompts/beliefs are updated by a reward-like signal across episodes and reused later; same in-context, no-weight-change mechanism, and FINCON is also 'not claimed'. P041 AlphaMemo (R1, domain 4 Economics and finance) — growing in-context search-process memory with frozen generator weights. P038 SOTOPIA-pi (domain 4 Social simulation) is the closest social-simulation neighbour but differs in that it fine-tunes weights (R3). My R1 recommendation is consistent with FINCON/AlphaMemo; the one inconsistency to watch is feedback source — FINCON/AlphaMemo use 'automated evaluation' because their reward is a numeric backtest, whereas here the reward comes from simulating LLM worker agents, which I classify as 'simulation'.
+
+  **Signals useful for the survey:** Useful for the survey: (1) a clear claim-vs-method case — no self-improvement/RSI claim, yet it fits the in-context-memory R1 pattern, making it a good boundary example for what counts as 'self-improvement'. (2) Bounded improvement: the in-context planner is beaten by a grid-search/perturbed Saez schedule (+10%) in the bounded case and by analytic Saez in the isoelastic case, so the self-optimization has a ceiling below the hand-tuned optimum. (3) Instability under the democratic/voting loop: welfare 'spike[s] ... and drift[s]' with leader turnover and a 'tyranny of the masses' outcome where a majority repeatedly re-installs itself — a social-simulation analogue of loop instability/goal drift. (4) An LLM-judged satisfaction term sits inside the worker utility, a potential self-evaluation reliability concern.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
