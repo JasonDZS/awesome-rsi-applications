@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 67 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 68 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 67 / 67.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 68 / 68.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 67 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 68 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -24,9 +24,9 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 
 | Domain | R0 | R1 | R2 | R3 | R4 | Unclear | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0. AI R&D itself | 6 | 9 | 11 | 10 | 4 | 0 | 40 |
+| 0. AI R&D itself | 6 | 10 | 11 | 10 | 4 | 0 | 41 |
 | 1. Engineering | 2 | 3 | 7 | 1 | 2 | 0 | 15 |
-| 2. Natural sciences | 8 | 10 | 3 | 5 | 3 | 0 | 29 |
+| 2. Natural sciences | 8 | 11 | 3 | 5 | 3 | 0 | 30 |
 | 3. Physical and embodied systems | 3 | 6 | 3 | 7 | 0 | 0 | 19 |
 | 4. Social sciences | 0 | 7 | 0 | 1 | 0 | 0 | 8 |
 
@@ -68,7 +68,7 @@ R0 marks a borderline case. R0–R4 is not the same scale as the L0–L5 levels 
 
 ## Papers
 
-### 0. AI R&D itself (40)
+### 0. AI R&D itself (41)
 
 General-purpose AI that improves itself, not tied to one application domain. May be tagged together with domains 1–4.
 
@@ -98,6 +98,7 @@ General-purpose AI that improves itself, not tied to one application domain. May
 | P063 | [R-Zero: Self-Evolving Reasoning LLM from Zero Data](https://arxiv.org/abs/2508.05004) (also 2) | 2025-08 | Data and weight self-adaptation; Mathematics | weights (both the Challenger and Solver models, fine-tuned with GRPO) | R3 | self-evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P008 | [Huxley-Gödel Machine: Human-Level Coding Agent Development by an Approximation of the Optimal Self-Improving Machine](https://arxiv.org/abs/2510.21614) (also 1) | 2025-10 | Agent self-improvement; Software engineering | The coding agent's own code repository (starting from the DGM initial agent, a single LLM loop with bash and file-editing tools): its tools and its attempt and test workflow in coding_agent.py. The selected agent produces its own child, so the modified code also carries out later self-modifications; the HGM tree-search policy (CMP estimate, Thompson sampling, expansion rule, final selection) stays fixed | R2 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P065 | [Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models](https://arxiv.org/abs/2510.04618) (also 1, 2, 4) | 2025-10 | Agent self-improvement; Software engineering; Biology and medicine; Economics and finance | The LLM's input context, maintained as a structured playbook of itemized bullets (reusable strategies, domain concepts, failure modes), used as an offline system prompt or online agent memory | R1 | automated evaluation; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
+| P068 | [ALITA-G: Self-Evolving Generative Agent for Agent Generation](https://arxiv.org/abs/2510.23601) (also 2) | 2025-10 | Agent self-improvement; Biology and medicine | The agent's MCP (Model Context Protocol) tool library, the "MCP Box" of reusable, abstracted, parameterized tools | R1 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P045 | [MemEvolve: Meta-Evolution of Agent Memory Systems](https://arxiv.org/abs/2512.18746) | 2025-12 | Agent self-improvement | The programmatic implementations of the agent's memory architecture - the Encode, Store, Retrieve and Manage modules - together with the experiential memory base they populate | R2 | automated evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P009 | [Group-Evolving Agents: Open-Ended Self-Improvement via Experience Sharing](https://arxiv.org/abs/2602.04837) (also 1) | 2026-02 | Agent self-improvement; Software engineering | The coding agent's own framework code: its tools, workflow and prompting strategies | R2 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P023 | [ImProver 2: Iteratively Self-Improving LMs for Neurosymbolic Proof Optimization](https://arxiv.org/abs/2605.22885) (also 2) | 2026-05 | Data and weight self-adaptation; Mathematics | The model's own weights: a 7B SLM (DeepSeek-R1-Distill-Qwen-7B) fine-tuned each round with IRPO on its own filtered, self-scored proof-rewrite preference pairs | R3 | formal verification; automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
@@ -137,7 +138,7 @@ Software engineering, algorithm discovery, chip design and systems optimization.
 | P013 | [Evaluation-Free Recursive Self-Improvement for Coding Agents](https://arxiv.org/abs/2611.21056) (also 0) | 2026-11 | Agent self-improvement; Software engineering | The agent's own scaffold source-code repository: tools, prompts, utilities and control logic | R2 | formal verification; self-evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 | P027 | [SciMARS: Multi-Agent Recursive Self-Improvement for Closed-Loop Scientific Discovery](https://arxiv.org/abs/2611.12552) (also 0, 2) | 2026-11 | Agent self-improvement; Cross-subfield | Role procedures (prompts), coordination contracts (handoffs/routing), and memory policy (recording/retrieval/subscriptions) of the multi-agent execution harness; the meta-level optimizer stays fixed | R1 | automated evaluation; simulation | fully automatic | in-task | RSI (states the meta-level optimizer does not rewrite itself) | full text | ✅ @JasonDZS |
 
-### 2. Natural sciences (29)
+### 2. Natural sciences (30)
 
 Mathematics, chemistry and materials, biology and medicine, physics and earth sciences.
 
@@ -162,6 +163,7 @@ Mathematics, chemistry and materials, biology and medicine, physics and earth sc
 | P064 | [Operating advanced scientific instruments with AI agents that learn on the job](https://arxiv.org/abs/2509.00098) (also 3) | 2025-08 | Chemistry and materials; Robot skill acquisition | The agent's memory: human corrections/demonstrations extracted and generalized into input-output pairs in a ChromaDB vector store, appended to the system message and retrieved for later tasks (plus expert-designed prompt templates for the X-ray vision agent) | R1 | human review; real-world experiment | human-in-the-loop | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P065 | [Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models](https://arxiv.org/abs/2510.04618) (also 0, 1, 4) | 2025-10 | Agent self-improvement; Software engineering; Biology and medicine; Economics and finance | The LLM's input context, maintained as a structured playbook of itemized bullets (reusable strategies, domain concepts, failure modes), used as an offline system prompt or online agent memory | R1 | automated evaluation; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P066 | [Mephisto: Self-Improving Large Language Model-Based Agents for Automated Interpretation of Multi-band Galaxy Observations](https://arxiv.org/abs/2510.08354) | 2025-10 | Physics and earth sciences | External knowledge base of validated SED-modeling insights and the per-session temporal memory (the refined CIGALE SED models are the task output) | R1 | automated evaluation | fully automatic | in-task | self-improvement | partial text | ✅ @JasonDZS |
+| P068 | [ALITA-G: Self-Evolving Generative Agent for Agent Generation](https://arxiv.org/abs/2510.23601) (also 0) | 2025-10 | Agent self-improvement; Biology and medicine | The agent's MCP (Model Context Protocol) tool library, the "MCP Box" of reusable, abstracted, parameterized tools | R1 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P022 | [Agentic LLM Reasoning in a Self-Driving Laboratory for Air-Sensitive Lithium Halide Spinel Conductors](https://arxiv.org/abs/2604.11957) | 2026-04 | Chemistry and materials | Material compositions and synthesis temperatures proposed by the agents (external artifacts), plus an accumulating experimental dataset with LLM-generated experiment notes used as agent memory | R0 | real-world experiment | semi-automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P019 | [LLM-AutoSciLab: Closed-Loop Scientific Discovery via Active Experimentation with LLMs](https://arxiv.org/abs/2605.24043) | 2026-05 | Chemistry and materials; Biology and medicine; Physics and earth sciences | Candidate scientific hypotheses / mechanisms: symbolic equations (physics laws, enzyme rate laws) and signed causal (gene-regulatory) graphs | R0 | automated evaluation; simulation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P023 | [ImProver 2: Iteratively Self-Improving LMs for Neurosymbolic Proof Optimization](https://arxiv.org/abs/2605.22885) (also 0) | 2026-05 | Data and weight self-adaptation; Mathematics | The model's own weights: a 7B SLM (DeepSeek-R1-Distill-Qwen-7B) fine-tuned each round with IRPO on its own filtered, self-scored proof-rewrite preference pairs | R3 | formal verification; automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
