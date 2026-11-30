@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #89. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: RoboFoundry: System-as-Policy Evolution for Self-Learning Embodied Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.32862
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Open-ended embodied learning
+
+# Task: what the system does in the experiments
+task: Evolve the embodied agent's context and skill system to improve decision-making, long-horizon memory, robustness under perturbation, and real-robot manipulation/navigation on EmbodiedBench, RoboMemArena, LIBERO-PRO, and physical robots
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's supporting system H(M): planner/context/memory/execution Python code, system prompts, in-context demonstrations, and a hierarchical skill library (atomic skills, compositions, recovery); the foundation model M and execution backend are frozen
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.1: 'improves the effective capability of the model-system pair by evolving H(M) through filesystem operations ... edits it using add, modify, and delete ... although M remains frozen'; Appendix A.2.5 modifies memory_policy.py (visual-memory selection/retrieval/formatting code) and A.3 modifies libero_reduced.py/libero_harness.py/launch_utils.py and adds reusable skill functions grasp_sim_object/place_held_sim_object/pick_and_place_sim_object ('code-as-policy'), i.e. scaffold/own code, not only prompts; not R3 (M frozen) and not R4 (the outer-loop diagnosis/promotion process is fixed)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; real-world experiment; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: A few candidate edits per task (EB-Habitat spatial example: 6 candidate evaluations, 3 committed, Fig. 3); evolves from the first scored episode over the task stream; total rounds not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (does not use 'recursive')
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On EmbodiedBench RoboFoundry raises GPT-5.5 average success 56.9%->72.7% (+27.8% rel.) and lifts Qwen3.7-Plus to 70.3% (near GPT-5.5 72.7%); +>=39% over best baselines on RoboMemArena (53.5% TSR vs 38.5%); up to +679.7% over CaP-Agent0 on LIBERO-PRO; real-robot towel folding transfers zero-shot >80% vs <20% for pi0.5, nesting-doll 70% vs 30%
+
+# Failures and limitations: as reported in the paper
+limits: No dedicated limitations/failure analysis; the paper reports perception remains a bottleneck (adding privileged simulator object poses raises success toward 100%, Sec 3.3), atomic skills are handcrafted and verified before the loop (Sec 2.2), and real-world evaluation is small (10 trials per task, Sec 3.4)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: task-level acceptance is actual rollout success in the embodied simulator (EmbodiedBench/RoboMemArena/LIBERO-PRO) or on the physical robot (Sec 2.3, 3.4); general-level promotion gate (Eq 3, 'the system policy H(M) then acts as a verifier') is a model self-verifier = self-evaluation; weakest source is self-evaluation. Loop: no human step inside the evolution loop; real-robot trials likely need physical environment resets between trials (Sec 3.4) which would argue semi-automatic; atomic skills handcrafted beforehand (Sec 2.2). Accumulation: single evolving system with a parent/candidate ledger (Appendix A.1.5); not a sampled diverse population as in DGM. Evidence: headline Table 1 'retain every evolution trajectory in the reported score' = in-task, and held-out sets are same-benchmark (in-task per rules), but Sec 3.4 real-world zero-shot transfer to unseen fabrics/robots/new tasks and cross-backbone gains = cross-task; all author-run. Claim: abstract uses 'self-evolving/self-improving', never 'recursive'. Cost not reported. Reversibility: code edits reversible but physical trials (Sec 3.4) carry cost. R: Appendix A.2/A.3 show edits to Python code (memory_policy.py, planner code, new skill helper functions), not only prompts, hence R2 not R1; outer-loop process fixed, so not R4; M frozen, so not R3.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does RoboFoundry change its own code (scaffold), or only prompts/memory/skill-library content?** (affects: self-reference depth; see Sec 2.1; Appendix A.1.5, A.2.5, A.3.1-A.3.2)
+     - Option A: R2. Evidence: Sec 2.1 edits H(M) via filesystem add/modify/delete; Appendix A.2.5 modifies memory_policy.py (the code that selects/retrieves/formats visual memory) and A.3 modifies libero_reduced.py/libero_harness.py/launch_utils.py and introduces reusable skill functions (grasp_sim_object, pick_and_place_sim_object) - 'code-as-policy' changes, not just prompts.
+     - Option B: R1. Evidence: Much of the EmbodiedBench evolution edits natural-language rules in system_prompts.py / AGENTS.md and in-context demonstrations (Appendix A.1), which are prompts/memory/skill-library content.
+     - **Recommendation: A.** The rules say 'What changes is the code that organizes memory, not just what is written into memory -> R2', and the LIBERO-PRO case explicitly describes code-as-policy edits with new helper functions; so R2. Choose R1 only if the committed changes are judged to be overwhelmingly prompt/demonstration text rather than code. Not R4 (the outer-loop diagnosis/promotion process is fixed) and not R3 (the foundation model is frozen).
+     - Annotator's choice: A (R2).
+
+  2. **Which in-loop signals decide whether an edit is kept and promoted?** (affects: feedback source; see Sec 2.3; Eq 1 and Eq 3; Sec 3.1-3.4)
+     - Option A: simulation; real-world experiment; self-evaluation. Evidence: Task-level edits are kept iff a new rollout resolves the failure in the embodied simulator (sim benchmarks) or on the physical robot (Sec 3.4); the general-level promotion gate (Eq 3) uses H(M) as a model verifier scoring capability transfer = self-evaluation.
+     - Option B: automated evaluation; real-world experiment; self-evaluation. Evidence: EmbodiedBench/RoboMemArena/LIBERO-PRO report success rates as benchmark scores, which fits 'automated evaluation' rather than 'simulation'.
+     - Option C: simulation; real-world experiment. Evidence: If the Eq 3 model-verifier is viewed as a diagnosis heuristic rather than a keep/discard signal, only the environment-grounded task success counts.
+     - **Recommendation: A.** The loop runs the agent through embodied physics simulators and physical robots, so the environment outcome is best described as simulation + real-world experiment; the promotion verifier is the frozen model scoring itself = self-evaluation. Pick option B if the maintainers treat embodied-benchmark success as 'automated evaluation'; pick C if the model-verifier is judged not to gate what is kept.
+     - Annotator's choice: A (simulation; real-world experiment; self-evaluation).
+
+  3. **Should this carry domain tag 0 (AI R&D itself) in addition to 3 (physical and embodied systems)?** (affects: domain tags; see Sec 2.1; Sec 3; domain-tag rules)
+     - Option A: 0;3. Evidence: Experiments are embodied (simulated + real robots) = 3; what the system improves is its own scaffold/code/prompts (domain 0 'applies ... when what changes is the agent's own scaffold, code or improvement process'), as SICA is tagged 0;1;2 and DGM 0;1.
+     - Option B: 3. Evidence: RoboFoundry is tied to one application domain (embodied robotics), leaves the model frozen, and improves a domain-specific support system rather than doing general AI R&D.
+     - **Recommendation: A.** The self-improvement target is the agent's own scaffold/code, which the taxonomy maps to domain 0 regardless of application domain (parallel to the self-improving coding agents already tagged 0). Choose 3 only if maintainers decide a frozen-model, domain-specific embodied self-improver should not carry tag 0; raise with maintainers.
+     - Annotator's choice: A (0;3).
+
+  4. **Is the improvement demonstrated in-task or cross-task?** (affects: evidence strength; see Sec 3.1 (Table 1); Fig. 4; Sec 3.4)
+     - Option A: cross-task. Evidence: Sec 3.4 shows zero-shot transfer of an evolved folding skill to unseen fabrics, transfer of the general system to a new embodiment (Unitree G1 navigation) and a new task (chemistry pouring), and cross-backbone gains - tasks/embodiments not used for tuning.
+     - Option B: in-task. Evidence: The headline tables 'retain every evolution trajectory in the reported score' (Sec 3.1) so the evaluation includes the tasks evolved on, and held-out sets are the same benchmark (in-task per the rules).
+     - **Recommendation: A.** Within-benchmark held-out sets count as in-task, but the real-world zero-shot transfers to unseen objects/embodiments/new tasks and the cross-backbone results are genuine cross-task evidence. All evaluations are author-run, so not independently verified. Choose in-task if the reviewer counts only the simulation tables.
+     - Annotator's choice: A (cross-task).
+
+  5. **Is accumulation a single evolving lineage or a maintained population/archive?** (affects: accumulation; see Fig. 3; Appendix A.1.5, A.2.6)
+     - Option A: multi-generation single lineage. Evidence: Accepted edits are committed in place into a single evolving system (Ht then promoted Hg); a ledger stores the parent and the round's candidates, and rejected candidates are discarded (Fig. 3).
+     - Option B: open-ended population or archive. Evidence: The filesystem keeps candidates/<candidate>/ and experience/parent directories (Appendix A.1.5), which could be read as a retained archive later rounds branch from.
+     - **Recommendation: A.** Unlike DGM/SICA/ADAS, RoboFoundry does not sample parents from a maintained diverse population; it commits accepted edits sequentially into one system and discards rejects. Choose open-ended population if the candidate/parent ledger is judged to be a retained, branchable archive.
+     - Annotator's choice: A (multi-generation single lineage).
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Sec 2.1-2.3)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (propose edit -> evaluate by rollout -> drives next round), self-reference (edits its own supporting scaffold/code/prompts/skills, R2), accumulation (accepted edits persist and are promoted/reused).
+     - Option B: include as R0 borderline case. Evidence: If the edited 'system' were viewed as an external artifact separate from the agent, only the closed loop would clearly hold.
+     - **Recommendation: A.** The system it edits is the agent's own supporting code/prompts/skills that it then runs within (like SICA/DGM), so it is genuine self-reference, not an external artifact; include as a full R2 entry.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar listed papers: P005 SICA (R2, automated evaluation, open-ended archive, agent edits its own codebase) and P006 Darwin Godel Machine (R2, automated evaluation, open-ended population). RoboFoundry matches them on self-reference depth (R2: it rewrites its own scaffold/code, prompts and skills while the model stays frozen) but differs in domain (embodied robotics vs software engineering), in feedback (simulator/real-robot task success plus a model self-verifier, rather than code tests), and in accumulation (a single evolving lineage with a parent/candidate ledger, not a sampled diverse archive). It is explicitly NOT like P004 Godel Agent (R4): RoboFoundry leaves its outer-loop diagnosis/promotion process fixed, so it stays R2. Annotations are consistent: R2 is the natural level, and the main benchmark numbers are in-task in the same sense as SICA, with the cross-task claim resting (as in DGM) on held-out/transfer results.
+
+  **Signals useful for the survey:** Useful for the survey: (1) claim-vs-evidence gap - the paper claims 'self-evolving' and 'fully autonomous embodied agents', but the headline EmbodiedBench/RoboMemArena/LIBERO-PRO scores include the tasks the system evolved on (in-task), real-world evaluation is only 10 trials per task, and atomic skills are handcrafted and the foundation model/execution backend frozen; (2) the promotion gate is a model self-verifier (Eq 3) rather than an independent evaluation, a relatively weak in-loop signal; (3) the paper reports no failure analysis (no objective hacking or performance-drop study of the kind DGM and Godel Agent report) and states perception remains a bottleneck, with privileged simulator object poses needed to approach 100%; (4) it is a rare embodied/robotics instance of R2 agent self-improvement, complementing the software-engineering examples (SICA, DGM) already in the list.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
