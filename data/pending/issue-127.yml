@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #127. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2504.08066
+
+# First released, YYYY-MM
+date: 2025-04
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Automated ML research
+
+# Task: what the system does in the experiments
+task: Template-free end-to-end ML research: open-ended idea generation with a Semantic Scholar novelty check, four-stage agentic tree-search experimentation, figure plotting with VLM critique, and manuscript writing; three manuscripts were submitted to an ICLR 2025 workshop (ICBINB)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Research ideas, experiment code written from scratch without a human template, figures, and the manuscript; the pipeline (experiment-manager scaffold, prompts, models) does not change
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2.2: an LLM 'generates both a concrete experimentation plan and the associated Python code to implement the experiment' and for non-buggy nodes applies 'refinement ... to improve the experiment code for better performance' — what is refined is the experiment code/figures, not the system; Table 2 fixes the models (Claude 3.5 Sonnet for code generation, GPT-4o for feedback) and the v1->v2 changes are human redesigns, so nothing in the pipeline is improved by the system itself
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: About 57 experiment nodes per run across four stages (21/12/12/12, Table 3); roughly 40 ideas generated per topic with 3 selected, and multiple random seeds run per selected idea (Section 4.2)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: One of three fully autonomous manuscripts reached an average reviewer score of 6.33 (individual scores 6, 6, 7) at the ICLR 2025 ICBINB workshop, surpassing the acceptance threshold (top ~45% of 43 submissions) — the first fully AI-generated paper to pass peer review; the other two were rejected
+
+# Failures and limitations: as reported in the paper
+limits: Only 1 of 3 submissions accepted and only at workshop (not conference) level; 'does not yet consistently reach ... nor does it even reach workshop-level consistently'; hallucinated/omitted citations; lacks methodological rigor; the accepted paper had ~57% train/test overlap and a misinterpreted figure caption; struggles to formulate genuinely novel high-impact hypotheses; humans selected which ideas to run and the best manuscript
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Successor to P003 (AI Scientist v1, arXiv 2408.06292); v2 removes the human code template, adds a four-stage experiment-manager agent with parallel agentic tree search, and adds a VLM feedback loop. R0 (same as P003): the loop refines external artifacts (ideas, experiment code, figures, papers) while the pipeline is fixed (Table 2: Claude 3.5 Sonnet code gen, GPT-4o feedback/summary agents). Feedback: automated evaluation (execution errors, validation metrics) + a GPT-4o LLM/VLM judge that is a different model from the Claude code generator (learned judge); v1 was annotated 'self-evaluation', so note the model-split difference (Table 2). Loop: fully automatic within a run; humans do meta-selection of ideas (3 of ~40) and best manuscript (Section 4.2 argues this is 'high-level experimental setup and process management ... not human-in-the-loop intervention'). Accumulation: tree/node archive, best node seeds the next stage (Section 3.2.1). Rounds: 57 nodes/run (Table 3), ~40 ideas, multiple seeds. Cost: per-node runtime capped at 1 hour, full paper several-to-15 hours (Appendix A). Evidence: in-task; the ICBINB blind peer review is an independent external evaluation of output quality but not a cross-task improvement. Reversibility: fully reversible (digital artifacts). Reading: Appendices B and C skimmed.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does v2 add any self-reference that v1 lacked, or is it still R0 (closed loop + accumulation) like P003?** (affects: inclusion; see Section 3.2.2 (tree search refines experiment code/figures), Table 2 (fixed models), Section 3 (v1->v2 changes are human engineering))
+     - Option A: R0. Evidence: The tree search refines generated experiment code and figures (external artifacts for the research task); the experiment-manager scaffold, prompts and models are fixed (Table 2) and only humans changed the pipeline from v1 to v2. No part of the system improves itself.
+     - Option B: R2. Evidence: One might argue the system writes and iteratively rewrites Python code 'from scratch' without a template; but that code implements the research experiments, not the agent's own scaffold, so it is still an external artifact.
+     - **Recommendation: A.** R0 is consistent with how P003 (v1) was annotated; the code being rewritten is experiment code, not the agent's own code. Choose R2 only if evidence shows the system edits its own scaffold/orchestration during a run (it does not; v2's improvements over v1 are human-authored).
+     - Choice: A (R0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the loop fully automatic or semi-automatic, given that humans selected which ideas to run and which finished manuscript to submit?** (affects: loop automation; see Section 4.1-4.2 (human idea selection from ~40, best-manuscript selection among seeds; authors frame it as meta-selection))
+     - Option A: fully automatic. Evidence: Section 4.2: 'the entire process within any single run ... was performed autonomously'; the authors call the human steps 'high-level experimental setup and process management (meta-selection from fully autonomous outputs), not human-in-the-loop intervention'; this matches P003's 'fully automatic'.
+     - Option B: semi-automatic. Evidence: Humans selected 3 of ~40 ideas and picked the single best manuscript among several seed runs for submission (Section 4.2); these fixed-point human choices shaped the reported result.
+     - **Recommendation: A.** The improvement loop itself (the tree search) runs with no human inside it; the human steps are outside the loop, choosing inputs and the output to report, consistent with P003. Choose semi-automatic if you count the output cherry-picking as part of the evaluated loop.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the in-loop judge a learned judge or self-evaluation (in addition to automated evaluation)?** (affects: feedback source; see Section 3.2.2 and 3.4 (LLM best-node evaluator and VLM figure critique); Table 2 (models per component))
+     - Option A: automated evaluation; learned judge. Evidence: Table 2 lists code generation as Claude 3.5 Sonnet but the LLM/VLM feedback agents as GPT-4o, so the judge is a different model from the generator; plus execution errors and validation metrics drive node selection (automated evaluation).
+     - Option B: automated evaluation; self-evaluation. Evidence: P003 (v1) was annotated with self-evaluation (each model self-assesses idea novelty); if the best-node evaluator and novelty check use the same model that generates the content, it would be self-evaluation.
+     - Option C: automated evaluation; learned judge; self-evaluation. Evidence: The GPT-4o VLM/LLM judges the Claude-generated code/figures (learned judge), while the idea-generation novelty self-check may be done by the same model that proposed the idea (self-evaluation).
+     - **Recommendation: A.** Table 2 makes the generator (Claude) and the feedback agents (GPT-4o) different models, so the dominant in-loop signal beyond metrics is a learned judge. Choose option 2 only if the feedback agent is actually the same model as the code generator; choose option 3 if you count the idea-novelty self-check as an in-loop feedback signal.
+     - Choice: A (automated evaluation; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence in-task, or should the independent external peer review raise it higher?** (affects: evidence strength; see Section 4.1 (blind peer review by external ICBINB reviewers); Section 4.2 (internal review))
+     - Option A: in-task. Evidence: The result measures the quality of the system's own output (generated papers); no improvement across rounds or transfer to other tasks is reported, matching P003's 'in-task'.
+     - Option B: cross-task, independently verified. Evidence: The three manuscripts span distinct ML topics and were judged by external, blinded workshop reviewers who did not know which submissions were AI-generated (Section 4.1), an independent third-party evaluation.
+     - **Recommendation: A.** The taxonomy's 'independently verified' is an add-on to cross-task improvement, but this is a one-shot capability demonstration with no measured improvement across tasks, so in-task is the honest fit even though the peer review is genuinely independent. Choose option 2 only if the confirmer treats the multi-topic external peer review as cross-task independent verification.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which verification-cost bucket fits: 'hours' or 'seconds to minutes'?** (affects: verification cost; see Appendix A (per-node runtime cap 1 hour; full paper several-to-15 hours))
+     - Option A: hours. Evidence: Appendix A: 'Maximum Experiment Runtime per Node 1 hour'; a full paper takes 'several hours to a maximum of 15 hours'.
+     - Option B: seconds to minutes. Evidence: Many lightweight nodes run quickly in parallel; P003 (v1) was annotated 'seconds to minutes' because its template baseline run 'completes within a few minutes'.
+     - **Recommendation: A.** One trustworthy evaluation here is running an experiment node (capped at 1 hour) or a full paper (several-to-15 hours), so 'hours' is the most defensible single bucket. Choose 'seconds to minutes' only if the confirmer counts a typical cheap node rather than the per-node cap, matching the v1 annotation.
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar is P003 (The AI Scientist v1, R0, automated evaluation; self-evaluation, in-task) — this is the direct predecessor and v2 should be annotated consistently: both are domain-0 'Automated ML research', R0 (external artifacts only), criteria 'closed loop; accumulation', fully automatic loop, open-ended population/archive, fully reversible, claim 'not claimed'. Two deliberate differences from P003: (1) feedback source — I propose 'learned judge' (not 'self-evaluation') because Table 2 makes the feedback agents GPT-4o while code is generated by Claude 3.5 Sonnet, a different model; (2) cost — 'hours' here (per-node 1-hour cap, 15-hour paper) vs v1's 'seconds to minutes'. Also related: P002 ADAS (R0, meta agent designs external agents) — same R0 rationale that an agent producing external artifacts is not self-referential. The annotations are consistent in spirit with P003; the feedback and cost differences are explained above and raised as points to check.
+
+  **Signals useful for the survey:** Useful for the survey: (1) Claim-vs-evidence gap — the system passed real blind peer review (score 6.33) but only 1 of 3 papers was accepted and only at workshop level, and the authors concede it does not reach workshop level consistently (Section 5). (2) Reported gaming/quality failures — hallucinated citations, ~57% train/test overlap in the accepted paper, misinterpreted figure captions (Sections 4.2, 5), and the authors explicitly worry the technology could 'evolve solely to game peer review' (Section 5). (3) Human meta-selection (choosing 3 of ~40 ideas and the best of multiple seed runs) is load-bearing for the headline result, a common pattern to flag in 'fully autonomous' claims. (4) Independent verification exists here (external workshop reviewers), which is rarer than in most list entries. (5) A possible counterexample to self-improvement narratives: v1->v2 gains come from human redesign, not from the system improving itself.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
