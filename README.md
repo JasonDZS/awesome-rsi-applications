@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 60 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 61 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 60 / 60.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 61 / 61.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 60 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 61 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -24,7 +24,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 
 | Domain | R0 | R1 | R2 | R3 | R4 | Unclear | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0. AI R&D itself | 5 | 8 | 11 | 9 | 4 | 0 | 37 |
+| 0. AI R&D itself | 6 | 8 | 11 | 9 | 4 | 0 | 38 |
 | 1. Engineering | 2 | 2 | 7 | 1 | 2 | 0 | 14 |
 | 2. Natural sciences | 7 | 7 | 3 | 4 | 3 | 0 | 24 |
 | 3. Physical and embodied systems | 3 | 5 | 3 | 7 | 0 | 0 | 18 |
@@ -68,7 +68,7 @@ R0 marks a borderline case. R0–R4 is not the same scale as the L0–L5 levels 
 
 ## Papers
 
-### 0. AI R&D itself (37)
+### 0. AI R&D itself (38)
 
 General-purpose AI that improves itself, not tied to one application domain. May be tagged together with domains 1–4.
 
@@ -90,6 +90,7 @@ General-purpose AI that improves itself, not tied to one application domain. May
 | P057 | [rStar-Math: Small LLMs Can Master Math Reasoning with Self-Evolved Deep Thinking](https://arxiv.org/abs/2501.04519) (also 2) | 2025-01 | Data and weight self-adaptation; Mathematics | Model weights: the policy SLM and the process preference model (PPM), both retrained each round on self-generated MCTS trajectories | R3 | automated evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P060 | [Accelerating scientific discovery with Co-Scientist](https://arxiv.org/abs/2502.18864) (also 2) | 2025-02 | Agent self-improvement; Biology and medicine | Research hypotheses and proposals (the output); and the agents' own prompts via appended meta-review feedback (the self-reference) | R1 | self-evaluation | fully automatic | cross-task, independently verified | self-improvement (abstract says 'self-improving hypotheses generation'; the body and conclusion explicitly claim 'recursive self-improvement') | full text | ✅ @JasonDZS |
 | P005 | [A Self-Improving Coding Agent](https://arxiv.org/abs/2504.15228) (also 1, 2) | 2025-04 | Agent self-improvement; Software engineering; Mathematics | The agent's own Python codebase: tools, sub-agents, prompts and orchestration logic. The best agent so far is also the meta-agent that makes the next change, so the edited code takes part in later improvement steps | R2 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
+| P061 | [The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search](https://arxiv.org/abs/2504.08066) | 2025-04 | Automated ML research | Research ideas, experiment code written from scratch without a human template, figures, and the manuscript; the pipeline (experiment-manager scaffold, prompts, models) does not change | R0 | automated evaluation; learned judge | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P006 | [Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954) (also 1) | 2025-05 | Agent self-improvement; Software engineering | The coding agent's own Python repository: its tools (e.g. line-range file viewing, string-replacement editing), workflow (several patch attempts, ranking by another FM, history-aware retries, non-empty patch validation) and context handling (auto-summarize at the context limit). The modified agent then carries out the next self-modification; the archive and parent selection stay fixed | R2 | automated evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P007 | [Self-Adapting Language Models](https://arxiv.org/abs/2506.10943) | 2025-06 | Data and weight self-adaptation | The model's own weights. The outer ReST-EM loop finetunes the model to generate better self-edits (synthetic finetuning data, and on ARC the choice of augmentations, learning rate, epochs and loss tokens); each self-edit is applied to the same model as an SFT update (LoRA or full finetuning) | R3 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P014 | [AlphaEvolve: A coding agent for scientific and algorithmic discovery](https://arxiv.org/abs/2506.13131) (also 1, 2) | 2025-06 | Automated ML research; Algorithm discovery; Mathematics; Chip design and systems optimization | External artifacts: the user-specified target program for each task (tensor-decomposition algorithms, math constructions, scheduling/kernel heuristics, Verilog, compiler IR); optionally co-evolved meta-prompts. The AlphaEvolve pipeline (prompt sampler, LLM ensemble, evaluators, database) itself is fixed | R0 | automated evaluation; simulation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
