@@ -1,0 +1,123 @@
+# Annotation for the paper recommended in issue #216. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Evolving with Open Worlds: Towards Recursive Self-Improvement for Future Forecasting
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2610.29784
+
+# First released, YYYY-MM
+date: 2026-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Forecasting
+
+# Task: what the system does in the experiments
+task: Real-world future event forecasting: gather web evidence and output a calibrated probabilistic prediction per question, evaluated on the external weekly FutureX leaderboard and a Prometheus-synthesized live evaluation across four base LLMs
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The forecaster's own weights (predict team, via RLVR/RFT), its forecasting skill library, and the environment's task-synthesis skills that steer question generation
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.4 / Algorithm 1 line 6: "theta^(t+1) <- Phi_rl(theta^(t), T^(t)) // parameter level: RLVR"; Section 2.3: "we train the predict team with two complementary paradigms: RLVR optimizes against each resolved outcome, and RFT fine-tunes on successful trajectories." Skills (R1): Section 4.3 skill repository. Not R4: Section 4.1 defines fixed operators Phi_rl, Phi_skill, Phi_env
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 2 parameter-evolution rounds (600->1000 examples) and 3 skill-evolution rounds (88/186/262 trajectories); FutureX tracked over 4 weekly windows
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: days to weeks
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task, independently verified
+
+# Main result: one sentence with numbers
+result: On the external FutureX leaderboard the self-improved forecaster ranked first across all systems for three consecutive weeks (up to +195% in rating); on the Prometheus-synthesized evaluation it placed top-3 across four base LLMs, beating the strongest baseline by up to +10.7 Bradley-Terry points (BT 62.2 on Qwen3.8-Max); skill distillation lowered Brier 0.135->0.122 and MAPE 2.80%->2.28% over three rounds
+
+# Failures and limitations: as reported in the paper
+limits: Bounded by quantity/quality of available experience (thin trajectories where events are rare or culture-dependent); distilled skills may drift as the world changes and lack forgetting/time-weighting; parameter evolution shown only 2 rounds and compounds weakly vs skills; long-horizon evaluation is expensive and rounds resolve only as events occur; the environment-teacher is blind to silent weaknesses such as overconfidence; stability under non-stationary drift is not guaranteed; skill externalization plateaus (~88 trajectories give most of the gain)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Models: Branchus paired with Qwen3.8-Max, GPT-5.6-Sol, DeepSeek-V4-Pro, Claude-Opus-4.6 (Table 1); RLVR shown on Qwen3-4B-Thinking and Qwen3-8B (Figure 5), RFT on GLM-4.7-Flash and another LLM (Figure 4, Section 2.3); Prometheus question generation and outcome scoring use the Codex harness (Section 4.5). Feedback source: Eq. (2) verifiable reward from resolved outcomes (Section 2.1, 4.4); skill-distillation EVAL is an ensemble of judge models scoring reasoning quality with the outcome withheld (Section 4.4, Appendix lines ~1805-1808). Loop: fully automatic; humans author seed skills S0, templates and prompts only (Section 4.3). Accumulation: single evolving state triple; skill library S^(t)=S0 ∪ union of distilled skills (Section 4.3). Rounds: 2 parameter rounds (Figure 3), 3 skill rounds (Figures 6-7), 4 FutureX weeks (Figure 2). Cost: resolution time from one day (Prometheus) to a week (FutureX) to months (Section 3); no compute/time/money reported. Evidence: FutureX external/independent (ref 29), Prometheus eval is the authors' own with adversarial evolution disabled (Section 2.1). All in-framework numeric comparisons are the authors' own.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does this paper belong in the list?** (affects: inclusion; see Abstract, Section 2.1, Section 4 (Algorithm 1))
+     - Option A: include. Evidence: All three criteria met: resolved outcomes drive the next round (closed loop), the system improves its own weights and skill library (self-reference), and skills accumulate while RFT compounds over rounds (accumulation). Explicit RSI claim in the title and abstract.
+     - Option B: include as R0 borderline case. Evidence: Would apply only if one judged that nothing internal to the system is actually changed — not the case here, since weights are updated by RLVR/RFT.
+     - **Recommendation: A.** Clear include: it meets all three inclusion criteria and is a strong, explicit RSI paper in a domain (future forecasting) not yet represented in the list.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be tagged as AI R&D itself in addition to Social sciences, or only Social sciences?** (affects: domain tags; see Section 1 (framing as a general RSI methodology), Section 4.4 (what is improved), Section 2.1 (forecasting task))
+     - Option A: 0;4. Evidence: The paper's contribution is a general RSI methodology that self-adapts its own weights and skills from its own experience, demonstrated on forecasting; Section 3 calls it "portable to any domain that is grounded, verifiable, and non-stationary." This mirrors P001 STaR, tagged 0;2, where weight self-adaptation = domain 0, Data and weight self-adaptation.
+     - Option B: 4. Evidence: By the rule "work that only trains a policy for one application domain ... is not tagged 0", EvoForesight trains a forecasting policy for the forecasting domain, so only domain 4 (Social sciences / Forecasting) would apply.
+     - **Recommendation: A.** 0;4 is consistent with how STaR (P001) was annotated — self-adapting one's own weights/skills from own experience is treated as domain 0 (Data and weight self-adaptation). Choose 4-only if the maintainers read the 'single application domain' exclusion strictly, since the policy being improved is specifically a forecaster.
+     - Choice: A (0;4). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **How strong is the evidence that the improvement generalizes and is independently verified?** (affects: evidence strength; see Figure 2 and Appendix A (FutureX leaderboard) vs Figures 3, 6, 9 (Prometheus-synthesized eval))
+     - Option A: cross-task, independently verified. Evidence: FutureX is a third-party live leaderboard (ref 29) scoring against real outcomes; the evolved Branchus ranked first across all systems for three consecutive weeks.
+     - Option B: cross-task. Evidence: Forecasting questions are freshly generated and not the exact training tasks, but the headline round-by-round compounding (Figures 3,6,9) and Table 1 are on the authors' own Prometheus eval, and the FutureX result is a single evolved-system snapshot rather than an independent round-by-round curve.
+     - Option C: in-task. Evidence: If one holds that the recursive-improvement claim is only demonstrated on the Prometheus synthesized evaluation the authors also control, with no independent round-by-round curve.
+     - **Recommendation: A.** FutureX is a genuinely external, third-party live leaderboard, which supports 'independently verified'. Drop to 'cross-task' if the confirmer judges that FutureX verifies only that the final system is strong, not the recursive compounding, which is shown on the authors' own eval.
+     - Choice: A (cross-task, independently verified). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What is the feedback signal inside the loop, and is the skill-distillation judge a separate model or the model being improved?** (affects: feedback source; see Eq. (2) and Section 2.1 (reward); Section 4.4 (EVAL judge, outcome withheld))
+     - Option A: real-world experiment; learned judge. Evidence: The RL/RFT reward comes from resolved real-world event outcomes (Eq. 2, "verified against realized outcomes rather than a fixed answer key"); skill distillation keeps/discards experiences using an EVAL ensemble of judge models that score reasoning quality with the outcome withheld (Section 4.4), apparently distinct from the forecaster.
+     - Option B: real-world experiment. Evidence: If the EVAL judge is regarded as part of extraction/organization rather than a kept-or-discarded signal, only the resolved-outcome reward counts.
+     - Option C: automated evaluation; learned judge. Evidence: If the resolved-outcome scoring (Codex retrieves the realized outcome and compares) is read as comparison against ground-truth answers (automated evaluation) rather than a real-world-event outcome.
+     - Option D: real-world experiment; self-evaluation. Evidence: If the EVAL judge is the same model family being improved, the skill-axis signal is self-evaluation rather than a learned judge.
+     - **Recommendation: A.** The reward is genuinely from real events resolving (real-world experiment), and skill distillation uses a judge model to decide which experiences survive (learned judge). Pick option 3 (automated evaluation) if the maintainers classify answer-key-style scoring as automated; pick option 4 if the EVAL judge turns out to be the model being improved (the paper does not state the judge's identity).
+     - Choice: A (real-world experiment; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the self-reference depth R3, or does co-evolving the environment make it R4?** (affects: self-reference depth; see Section 4.1 (fixed operators Φrl, Φskill, Φenv), Section 4.4, Algorithm 1)
+     - Option A: R3. Evidence: The highest thing actually changed is the model's weights (RLVR/RFT on the predict team, Algorithm 1 line 6); the skill library adds R1; the three evolution operators themselves are fixed, and the agent does not rewrite its own code.
+     - Option B: R4. Evidence: The paper frames the environment as co-evolving with the agent (Φenv makes Prometheus pose harder tasks), which one might read as improving the improvement process.
+     - **Recommendation: A.** R3 is correct: the improvement operators are fixed and only weights/skills/task-distribution change; the environment supplies experience but is not the improvement mechanism, and the annotation rules say to use the level actually achieved. Choose R4 only if the confirmer judges that evolving the task-synthesis skills counts as improving the improvement process itself.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Is failure fully reversible, or retryable at a cost because of the live data window?** (affects: failure reversibility; see Section 2.3 (contamination-prone short clean window), Section 3 (rounds resolve only as events occur))
+     - Option A: fully reversible. Evidence: Weights and skills can be rolled back, and the system's forecasts are predictions that cause no irreversible real-world change (as for STaR P001 and other weight/code self-improvers).
+     - Option B: retryable at a cost. Evidence: Each round depends on a fresh live window of real events; once events resolve the clean training window is gone and cannot be replayed, so a wasted round costs real-time data and compute that can only be recovered by waiting for new events.
+     - **Recommendation: A.** The failure consequence (a bad weight/skill update) is rollback-able and the forecasts do not change the world, so fully reversible matches how weight-based systems are annotated. Choose retryable at a cost if the maintainers weigh the non-replayable live-data window as a real resource cost, which is a genuinely distinctive feature of this live-environment setup.
+     - Choice: A (fully reversible). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Closest is P001 STaR (R3, automated evaluation, multi-generation single lineage, in-task): both self-adapt a single lineage's weights from the system's own generated experience, retraining/refining each round. EvoForesight extends this with a growing skill library (R1) and an adversarially co-evolving task environment, and its feedback is real-world event outcomes rather than ground-truth answer keys. It also resembles P003 The AI Scientist (closed loop, accumulation, learned-judge/self-eval signals) in its multi-component pipeline, and P006 DGM / P005 SICA in being an agentic self-improver — but unlike those R2 scaffold-editing archives, EvoForesight changes weights and skills (not its own code) and keeps a single lineage rather than selecting among a population. My R3/multi-generation/single-lineage/fully-automatic choices are consistent with how STaR (P001) was annotated; the main divergences I flag are tags (0;4), feedback (real-world experiment), and evidence (FutureX independence).
+
+  **Signals useful for the survey:** Gap between the RSI claim and its evidence: the round-by-round "compounding" (the recursive claim) is shown mainly on the authors' own Prometheus-synthesized evaluation (2 parameter rounds, 3 skill rounds); the independent FutureX leaderboard result is a single evolved-system snapshot ranked #1, not a round-by-round independent improvement curve. Despite the "recursive"/co-evolution framing, the three improvement operators (Φrl, Φskill, Φenv) are themselves fixed, so it is not R4. The environment-teacher is only as discerning as its diagnoses: silent weaknesses like overconfidence stay hidden (improves the agent most where errors are already visible). Parameter evolution only runs 2 rounds and compounds weakly, while skill externalization has a ceiling (~88 trajectories give most of the gain). Live-data contamination is a central risk, addressed by decoupling the time-sensitive search team from the time-invariant predict team so RL trains on frozen cached evidence.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
