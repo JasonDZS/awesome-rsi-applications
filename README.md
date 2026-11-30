@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 40 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 41 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 40 / 40.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 41 / 41.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 40 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 41 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -28,7 +28,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | 1. Engineering | 2 | 2 | 7 | 1 | 2 | 0 | 14 |
 | 2. Natural sciences | 4 | 5 | 3 | 2 | 2 | 0 | 16 |
 | 3. Physical and embodied systems | 2 | 3 | 2 | 4 | 0 | 0 | 11 |
-| 4. Social sciences | 0 | 4 | 0 | 1 | 0 | 0 | 5 |
+| 4. Social sciences | 0 | 5 | 0 | 1 | 0 | 0 | 6 |
 
 Observations from the annotations so far (tentative, given the sample size):
 
@@ -162,7 +162,7 @@ Robot skill acquisition, automated reward and curriculum design, open-ended embo
 | P040 | [RoboFoundry: System-as-Policy Evolution for Self-Learning Embodied Agents](https://arxiv.org/abs/2609.32862) (also 0) | 2026-09 | Agent self-improvement; Open-ended embodied learning | The agent's supporting system H(M): planner/context/memory/execution Python code, system prompts, in-context demonstrations, and a hierarchical skill library (atomic skills, compositions, recovery); the foundation model M and execution backend are frozen | R2 | simulation; real-world experiment; self-evaluation | fully automatic | cross-task | self-improvement (does not use 'recursive') | full text | ✅ @JasonDZS |
 | P025 | [Semantic Representation for Agentic Self-Play in Automated Laboratories](https://arxiv.org/abs/2610.32755) (also 2) | 2026-10 | Chemistry and materials; Robot skill acquisition | The agent's experiential knowledge base of distilled natural-language operating bounds and observation/physics models that initialize later cycles and generations (plus the experimental strategy refined within a run) | R1 | real-world experiment; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 
-### 4. Social sciences (5)
+### 4. Social sciences (6)
 
 Economics and finance, social simulation, forecasting, deployed service agents, policy and education, law.
 
@@ -172,6 +172,7 @@ Economics and finance, social simulation, forecasting, deployed service agents, 
 | P034 | [FINCON: A Synthesized LLM Multi-Agent System with Conceptual Verbal Reinforcement for Enhanced Financial Decision Making](https://arxiv.org/abs/2407.06567) | 2024-07 | Economics and finance | The manager (and selected analyst) agents' prompts: conceptualized investment beliefs updated across training episodes by textual-gradient-descent verbal reinforcement and stored in episodic memory, reused in later episodes and at test time | R1 | automated evaluation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P033 | [AgentCourt: Simulating Court with Adversarial Evolvable Lawyer Agents](https://arxiv.org/abs/2408.08089) | 2024-08 | Law | The lawyer agent's three retrievable knowledge bases: a legal-provisions (regulations) memory, a debate-experience base, and a case library; the base GPT-4o-mini weights are unchanged | R1 | self-evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P037 | [QuantEvolve: Automating Quantitative Strategy Discovery through Multi-Agent Evolutionary Framework](https://arxiv.org/abs/2510.18569) | 2025-10 | Economics and finance | Trading strategy code (LLM-generated hypothesis plus Python) kept in a quality-diversity archive, plus an accumulated insight repository the research agent reuses for later hypothesis generation | R1 | automated evaluation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
+| P041 | [AlphaMemo: Structured Search-Process Memory for Self-Evolving Alpha Mining Agents](https://arxiv.org/abs/2606.20625) | 2026-06 | Economics and finance | The agent's Structured Search-Process Memory (per parent-context edit-motif residual-credit, confidence and failure statistics) plus the factor-evolution graph/factor pool; these guide later edit proposals while the LLM generator and prompts stay fixed | R1 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P035 | [ForeDreamer: A Self-Evolving Dual-Agent Memory Architecture for Future Event Prediction](https://arxiv.org/abs/2608.20920) (also 0) | 2026-08 | Agent self-improvement; Forecasting | Experiential memory: the textual Experience Bank (forecasting experience) plus procedural MemGuides (evidence-processing workflows) and executable MemTools (operations) | R1 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 
 ## Data and contributions
