@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #125. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Accelerating scientific discovery with Co-Scientist
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2502.18864
+
+# First released, YYYY-MM
+date: 2025-02
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Biology and medicine
+
+# Task: what the system does in the experiments
+task: Generate, critique, rank and iteratively refine novel research hypotheses and experimental proposals from a natural-language research goal
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Research hypotheses and proposals (the output); and the agents' own prompts via appended meta-review feedback (the self-reference)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Methods (specialized agents): "the Meta-review agent enables feedback propagation and learning without back-propagation techniques (e.g., fine-tuning or reinforcement learning). The Meta-review agent generates feedback applicable to all agents, which is simply appended to their prompts in the next iteration ... Through this feedback loop, Co-Scientist continuously learns and improves in subsequent iterations"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported (progress measured over 10 equal temporal buckets of continuous test-time compute across 203 goals; no fixed round count, no saturation)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (abstract says 'self-improving hypotheses generation'; the body and conclusion explicitly claim 'recursive self-improvement')
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task, independently verified
+
+# Main result: one sentence with numbers
+result: Across 203 research goals the best and top-10 Elo ratings of generated hypotheses rose continuously with test-time compute (no saturation), surpassing experts' best-guess solutions and frontier models (OpenAI o1, o3-mini-high, DeepSeek R1) on 15 expert-curated goals and rated highest for novelty/impact by blinded experts on 11 goals; generated hypotheses were validated in vitro for AML drug repurposing and liver-fibrosis epigenetic targets and independently recapitulated an unpublished cf-PICI antimicrobial-resistance mechanism
+
+# Failures and limitations: as reported in the paper
+limits: Knowledge limited to open-access literature (misses paywalled work and negative results); risk of propagating erroneous or irreproducible findings; inherits LLM imperfect factuality and hallucination; Elo is an auto-evaluated proxy, not ground truth; validation remains preliminary; risk of homogenizing research and diminishing critical thinking; closed-loop integration with lab automation is only future work
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R1 from Methods meta-review quote (txt ~l.972-977); feedback=self-evaluation from Ranking/Reflection agents being Gemini-based with Elo tournament (txt ~l.937-942, 242-244); loop from 203-goal auto-eval (txt ~l.226-244) vs scientist-in-the-loop framing (txt ~l.82-86); accumulation=tournament population (txt ~l.937-962, 263-266); cost: wet-lab validation outside loop, lab-in-the-loop is future work (txt ~l.720-722); claim: abstract 'self-improving' (l.47-48) vs body 'recursive self-improvement' (l.243-244, 729). Title discrepancy: current arXiv/PDF title is 'Accelerating scientific discovery with Co-Scientist'; v1 (Feb 2025) was 'Towards an AI co-scientist'. Human intervention: scientists specify the research goal and may provide 'best guess' solutions and natural-language feedback to steer, but the demonstrated improvement loop ran automatically. Feedback could secondarily include human review when a scientist steers.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does Co-Scientist improve part of itself, or only its external hypothesis outputs? i.e. is it R1 or R0?** (affects: self-reference depth; see Methods, 'The specialized agents underpinning Co-Scientist' (Meta-review agent description); txt l.972-977)
+     - Option A: R1. Evidence: The Meta-review agent "generates feedback applicable to all agents, which is simply appended to their prompts in the next iteration" and this "feedback propagation and learning without back-propagation" improves the agents themselves across iterations - it modifies the system's own prompts (R1: prompts/memory).
+     - Option B: R0. Evidence: One could argue the only durable product is better hypotheses (external artifacts) and the appended feedback is transient within a single run's context, making it an optimizer over external outputs (R0), like P003 The AI Scientist.
+     - **Recommendation: A.** The meta-review explicitly rewrites the agents' own prompts each iteration, which is self-reference at the prompt level (R1) and is a named contribution; this distinguishes it from P003 (R0, external artifacts only). Choose R0 only if the confirmer judges the prompt feedback to be too transient/incidental to count as self-reference.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be tagged 0 (AI R&D itself) in addition to 2 (Natural sciences)?** (affects: domain tags; see Methods (meta-review self-improvement) vs Introduction/Table 1 (biomedical applications))
+     - Option A: 0;2. Evidence: The system is general-purpose and model-agnostic and improves its own agents' prompts via meta-review feedback, per the rule that tag 0 applies "when what changes is the agent's own scaffold, code or improvement process"; experiments are in biomedicine/math/physics (2).
+     - Option B: 2. Evidence: The paper's purpose and all end-to-end validation are scientific discovery in biomedicine, not AI R&D; the prompt self-tuning is a mechanism in service of science outputs, so only the application domain (2) is tagged.
+     - **Recommendation: A.** The repo tags a self-improving coding agent 0;1 by analogy, so a self-improving science agent is 0;2; the self-reference operates on the agents' own prompts. Choose 2 only if the confirmer decides the self-improvement is not central enough to warrant the 0 tag.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the verification cost of a trustworthy evaluation in this loop?** (affects: verification cost; see Results (Elo auto-eval, txt l.226-244) vs Table 1 / biomedical validations (wet-lab))
+     - Option A: months or longer, or requires humans. Evidence: A genuinely trustworthy evaluation of a biomedical hypothesis required in vitro wet-lab experiments and expert review (Table 1); the paper caveats that Elo "is not the direct optimization target" and is auto-evaluated.
+     - Option B: seconds to minutes. Evidence: The signal actually inside the loop is the Elo tournament / LLM review, obtained in seconds-to-minutes; P003 (The AI Scientist), a similar system, was annotated 'seconds to minutes' for its in-loop automated review.
+     - **Recommendation: A.** Unlike P003's somewhat-validated automated reviewer, Co-Scientist's trustworthy validation genuinely required wet-lab over long periods, and the in-loop Elo is explicitly a non-ground-truth proxy; so 'months or longer, or requires humans' is more faithful. Choose 'seconds to minutes' if the field is meant to capture only the cheap in-loop proxy, matching P003's convention.
+     - Choice: A (months or longer, or requires humans). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the improvement loop fully automatic or semi-automatic?** (affects: loop automation; see Results (203-goal auto-eval) vs Introduction 'scientist-in-the-loop' framing (txt l.82-86))
+     - Option A: fully automatic. Evidence: The Elo self-improvement was measured across 203 goals with no human in the loop; the Supervisor orchestrates the generate/rank/evolve/meta-review cycle continuously and autonomously.
+     - Option B: semi-automatic. Evidence: The system is "purpose-built for a scientist-in-the-loop collaborative paradigm": scientists specify goals, can supply 'best guess' solutions and natural-language feedback to steer, and the final scientific validation required humans/wet-lab.
+     - **Recommendation: A.** The demonstrated improvement loop (Elo rising with compute) runs without human intervention, matching how P003 was annotated; humans only start it by giving a goal. Choose semi-automatic if the confirmer counts the required research-goal specification and the collaborative steering as a fixed human step inside the loop.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the evidence in-task or cross-task, independently verified?** (affects: evidence strength; see Fig 2a (in-task Elo) vs Fig 2c blinded expert eval and wet-lab validations)
+     - Option A: cross-task, independently verified. Evidence: Blinded independent domain experts rated hypotheses on 11 goals (Fig 2c) and independent collaborators validated outputs in vitro across three biomedical domains, including an independently recapitulated unpublished cf-PICI mechanism.
+     - Option B: in-task. Evidence: The self-improvement trend itself (quality rising over iterations) is shown only by the system's own in-task Elo auto-evaluation (Fig 2a); the wet-lab validated that some outputs are good, not that iteration caused the improvement.
+     - **Recommendation: A.** There is genuine third-party/independent verification of the system's outputs across non-tuned domains, which the 'independently verified' level is meant to capture. Choose in-task if the confirmer insists the evidence-strength field should track only the self-improvement signal, which is in-task Elo auto-eval.
+     - Choice: A (cross-task, independently verified). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar is P003 (The AI Scientist): multi-agent scientific-discovery system with self-evaluation and an open-ended archive, fully automatic. Co-Scientist differs by having real self-reference (R1 via meta-review prompt feedback) where P003 is R0 (external artifacts only), and by independent wet-lab/blinded-expert verification (cross-task, independently verified) where P003 is in-task. Its feedback source (self-evaluation) and accumulation (open-ended population/archive) match P003. Unlike the R2/R4 agents (P004 Godel Agent, P005 SICA, P006 DGM) it does not rewrite its own scaffold code or weights - improvement stays at the prompt/memory level, so R1 is the right tier below those.
+
+  **Signals useful for the survey:** Useful survey signals: (1) a clear gap between claim and in-loop evidence - the system claims 'recursive self-improvement' but the loop's optimization signal is self-evaluated Elo, which the authors themselves note is "not the direct optimization target" and only a proxy, with real validation done separately by wet-lab/experts; (2) 'learning without back-propagation' via appended meta-review prompt feedback is a concrete R1 mechanism worth citing; (3) the loop is explicitly NOT closed on experiments - lab-in-the-loop autonomy is stated as future work, a useful boundary case for 'closed loop'; (4) authors flag risks of propagating irreproducible findings and homogenizing research, relevant to RSI safety discussion.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
