@@ -1,0 +1,120 @@
+# Annotation for the paper recommended in issue #121. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ChemAgent: Self-Updating Library in Large Language Models Improves Chemical Reasoning
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2501.06590
+
+# First released, YYYY-MM
+date: 2025-01
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chemistry and materials
+
+# Task: what the system does in the experiments
+task: Chemical reasoning: solving multi-step college-level chemistry problems from four SciBench datasets (CHEMMC, MATTER, ATKINS, QUAN) with GPT-3.5, GPT-4, Llama 3.1 and Qwen 2.5
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: A self-updating memory library of three components (planning memory of strategies, execution memory of sub-task/solution units, knowledge memory of chemistry principles) that the agent retrieves and reuses
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.2 "We divide library into three main memory components: planning memory, execution memory, and knowledge memory ... stored externally, allowing the model to retrieve them"; Section 2.5 "the memory is continuously updated with newly solved sub-tasks and their solutions during runtime ... Me = Me union {(Cj,Tj,Oj)}"; Section 2.9 "ChemAgent uses all accumulated long-term memory from iterations I1 to Ii-1 as its library" - a growing memory/skill library (R1); no change to the agent's own code or improvement process
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported numerically; self-evolution on MATTER runs multiple iterations (Figure 5)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On four SciBench chemistry datasets with GPT-4, average accuracy rises from 19.48% (direct reasoning) to 57.16% (+37% absolute; up to +46% on CHEMMC, 28.21->74.36) and +9.5% over StructChem (47.66->57.16)
+
+# Failures and limitations: as reported in the paper
+limits: Three error types: misreading hidden/redundant problem information, inaccurate planning, and retrieval of misleading memory despite high similarity (Section 2.11); gains depend on memory quality (GPT-3.5-generated memory is much weaker and hybrid memory is worst, Table 3); small dev sets limit ATKINS and compute prevented scaling iterations (Section 3.1); on some datasets it hurts weaker models (Llama 3.1-7b on ATKINS 22.43->19.63, Table 1)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: automated evaluation - Section 2.9 keeps a memory "if the solution is correct" vs the ground-truth answer (Section 2.7, tolerance 0.01), and library construction "discard[s] any memory units that do not meet a predefined confidence threshold" (Section 2.4); self-evaluation - the Evaluate & Refine module (Section 2.6, on in the main Table 1 results) uses an LLM to judge and refine each sub-solution against knowledge memory, and "can use a different LLM than the one used for the base reasoning" (e.g. GPT-4 checking GPT-3.5), which would be a learned judge (point to check). Loop: fully automatic (Section 2.9 "autonomously"); humans supply dev-set ground-truth solutions and few-shot examples only. Accumulation: growing memory archive retrieved by cosine similarity of Llama3 embeddings (Section 2.5). Rounds: main results one pass per test set with incremental memory updates; self-evolution on MATTER runs several iterations (Figure 5), count only in the figure. Cost: Section 2.10 reports money/tokens per example; wall-clock per evaluation not given. Evidence: in-task, library from dev set tested on same datasets' test sets, no cross-task transfer, authors' own evaluations (Sections 2.7-2.8). Dataset sizes Table 6: test/dev CHEMMC 39/9, MATTER 49/10, ATKINS 107/16, QUAN 34/8. Venue: v1 PDF shows no venue; verify whether published (possibly ICLR 2025).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the growing memory library a self-referential improvement (R1), or should it count as external artifacts only (R0)?** (affects: self-reference depth; see Sections 2.2, 2.5, 2.9)
+     - Option A: R1. Evidence: Section 2.2: the planning/execution/knowledge memory is "stored externally, allowing the model to retrieve them"; Section 2.5: "Me = Me union {(Cj,Tj,Oj)}" grows a memory the agent itself calls on later problems - a memory/skill library, which the annotation rules place at R1.
+     - Option B: R0. Evidence: One could argue the memory is an external datastore of solved examples rather than part of the agent, and the agent's code and prompts never change (the Evaluate & Refine logic and scaffold are fixed).
+     - **Recommendation: A.** The annotation rules explicitly classify "a growing tool, skill or experience library" as R1 because the agent retrieves and reuses it; ChemAgent's library is exactly this. Choose R0 only if the confirmer judges the retrieved memory to be an inert external artifact that is not really part of the agent.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should this be tagged 2 (chemistry) only, or also 0 (AI R&D / Agent self-improvement) since the self-updating-memory mechanism is general?** (affects: domain tags; see Section 2.7, Appendix F, Abstract)
+     - Option A: 2. Evidence: All experiments are on four SciBench chemistry datasets (Section 2.7, Appendix F); what changes is a memory library tied to the chemistry domain, not the agent's scaffold, code or improvement process. Repo rule: tag 1-4 by the domain of the experimental tasks.
+     - Option B: 0;2. Evidence: Abstract frames ChemAgent as a general "self-updating library" framework that "holds promise for generalization to other domains" (Conclusion); the subfield "Agent self-improvement" (domain 0) would then apply alongside "Chemistry and materials".
+     - **Recommendation: A.** Domain 0 is reserved for general-purpose self-improvement or changes to the agent's own scaffold/code/improvement process; here the change is an R1 memory library and every experiment is chemistry-only, so tag 2 with subfield Chemistry and materials. Choose 0;2 if the maintainers treat a domain-agnostic memory mechanism as agent self-improvement despite the chemistry-only evaluation.
+     - Choice: A (2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What in-loop feedback sources should be recorded - add learned judge, or keep automated evaluation; self-evaluation?** (affects: feedback source; see Sections 2.4, 2.6, 2.9)
+     - Option A: automated evaluation; self-evaluation. Evidence: Section 2.9 keeps memory "if the solution is correct" (ground-truth comparison) = automated evaluation; Section 2.6 Evaluate & Refine uses an LLM judge against knowledge memory = self-evaluation when evaluator = base model.
+     - Option B: automated evaluation; self-evaluation; learned judge. Evidence: Section 2.6: the Evaluate & Refine module "can use a different LLM than the one used for the base reasoning process. For instance, if GPT-3.5 is the base model, GPT-4 can handle evaluation & refinement" - a different model judging is a learned judge.
+     - **Recommendation: A.** In the main GPT-4 results the evaluator is the same model (self-evaluation) and the RSI self-evolution (Section 2.9) keeps memory by ground-truth correctness (automated evaluation). Add learned judge if the confirmer counts the cross-model Evaluate & Refine configuration (GPT-4 checking GPT-3.5) as part of the reported loop.
+     - Choice: A (automated evaluation; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the accumulation an open-ended archive or a single growing lineage?** (affects: accumulation; see Sections 2.5, 2.9)
+     - Option A: open-ended population or archive. Evidence: Section 2.5/2.9: an ever-growing pool of memory units retrieved by similarity; units are added and reused, like the archives in other listed agent papers.
+     - Option B: multi-generation single lineage. Evidence: The library can be viewed as one object refined generation by generation: "in iteration Ii, ChemAgent uses all accumulated long-term memory from iterations I1 to Ii-1 as its library".
+     - **Recommendation: A.** The library is literally a stored collection of many memory units retrieved individually by similarity, which matches an archive better than a single evolving artifact. Choose single lineage if the confirmer prefers to treat the whole library as one iteratively-grown object.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should verification cost be seconds to minutes or not reported, given only money/tokens are given?** (affects: verification cost; see Section 2.10, Figure 6)
+     - Option A: seconds to minutes. Evidence: Section 2.10: ~$0.09-0.17 per example and 0.012-0.023M tokens; one evaluation is a single automated LLM solve plus a ground-truth comparison, and Figure 6 presents the time as "reasonable".
+     - Option B: not reported. Evidence: The paper reports money and tokens per example but never states wall-clock time for one evaluation; the annotation rules say not to infer the time from the kind of evaluator.
+     - **Recommendation: A.** An automated single-problem LLM solve with answer comparison is seconds-to-minutes and the paper devotes a cost section to it, matching how P003 was annotated. Choose not reported to stay strictly within what the paper states, since no explicit per-evaluation time is given.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does the paper belong in the list, and if so as a full case or an R0 borderline case?** (affects: inclusion; see Sections 2.5, 2.9)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (generate, check, update), self-reference (a memory library the agent calls later = R1), accumulation (memory grows across problems and is reused, Section 2.9).
+     - Option B: include as R0 borderline case. Evidence: If the memory is judged an external datastore rather than part of the agent, only the closed loop clearly holds, making it an R0 borderline case.
+     - **Recommendation: A.** The growing, reused memory library satisfies self-reference and accumulation under the repo's rules, so it is a full R1 inclusion; it drops to R0 borderline only if the confirmer rejects the memory library as self-referential (see the R question).
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No existing row is a pure memory-library paper. Closest in spirit: P001 STaR (0;2, automated evaluation, in-task, self-improvement claim, open-ended accumulation) - consistent with ChemAgent on feedback (automated evaluation), evidence (in-task) and claim (self-improvement), but STaR improves weights (R3) whereas ChemAgent improves a retrievable memory/skill library (R1). P004 Godel Agent and P005/P006 (SICA, Darwin Godel Machine) are agent self-improvement papers that edit their own code (R2/R4); ChemAgent differs by changing only memory, so it sits one level lower at R1. The R1 assignment follows the annotation-rules guidance that a growing skill/experience library is R1, which keeps it consistent with the taxonomy even though no current row occupies that exact slot.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper claims self-improvement and that the method "holds promise for generalization to other domains," but evidence is in-task on four chemistry datasets only, with no cross-domain transfer. Reported failure modes useful as counterexamples: self-improvement degrades when memory quality is low (GPT-3.5-generated memory much weaker, Table 3) and hybrid GPT-3.5/GPT-4 memory performs worst of all - more/mixed memory is not always better; misleading memory is retrieved despite high cosine similarity (Section 2.11); and on weaker backbones ChemAgent can lower accuracy on some datasets (Llama 3.1-7b on ATKINS 22.43->19.63, Table 1). The authors could not scale iterations to test their own scaling hypothesis due to compute (Section 3.1).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
