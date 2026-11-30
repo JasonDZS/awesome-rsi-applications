@@ -1,0 +1,123 @@
+# Annotation for the paper recommended in issue #171. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: End-to-end autonomous scientific discovery on a real optical platform
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2604.27092
+
+# First released, YYYY-MM
+date: 2026-04
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Physics and earth sciences
+
+# Task: what the system does in the experiments
+task: Autonomously run research on a real free-space optical platform: reproduce a published transmission-matrix focusing experiment, convert an abstract wave-coherence majorization-order theory into a measured validation, and discover+validate a new optical bilinear-interaction mechanism
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Accumulated research experience/memory: Meta-Trace step records plus a consolidated reusable experience and strategy store reused across investigations (the main external product is scientific knowledge)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: p.6-7: "the workflow includes an experience-consolidation process that turns completed studies into reusable research experience, enabling strategies and claim-evidence patterns to accumulate across investigations (Supplementary Note 1)"; and p.9: study 2 begins "from the theory paper, the platform description and prior transmission-matrix experience" — the agent reuses its own accumulated experience. The scaffold, four agent roles and improvement process themselves are fixed (no R2+); the alternative reading is R0 (the accumulated items are external research products, as P003's idea archive was rated)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 206, 50 and 38 Agent Steps in the open-ended, reproduction and theory-validation studies
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: In a 206-step open-ended study (145.9M tokens, 3,242 LLM calls, over 1,288 min) Qiushi Engine autonomously proposed and experimentally validated a previously unreported optical bilinear-interaction mechanism analogous to Transformer attention; it also reproduced a transmission-matrix focusing experiment (focusing enhancement raised from 25.59 to 46.1 over 50 steps) and validated a wave-coherence majorization-order theory over 38 steps, each within hours
+
+# Failures and limitations: as reported in the paper
+limits: System initially pursued stronger image/pattern-reconstruction claims the evidence did not support and had to be bounded by the Critical Reviewer (Steps 17-18); demonstrated only in free-space optics with generalization argued but not shown; discoveries validated by the system itself with no reported independent replication; detailed failure analysis is in Methods/Supplementary Notes not present in the read PDF
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: low
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R/self-reference from Results p.6-7 (experience consolidation) and p.9 (reuse of prior experience); feedback from p.3,5-8 (physical measurement + Critical Reviewer/evidence-verification), simulation also used (p.6); loop from p.10; accumulation from p.6-7, Fig.4c; rounds from p.8-10; cost from p.8-10 (study durations in min/hours; per-evaluation not isolated); reversibility from Fig.1b (real optical hardware). Open questions for the confirmer: (1) inclusion/R0-vs-R1 hinges on whether the consolidated experience is a reusable research strategy/skill library (R1) or just a product archive (R0, as P003 was rated) - see Supplementary Note 1; (2) whether to add domain tag 3 (loop runs through the physical world; Fig.1b calls the platform "Embodied"); (3) whether simulation belongs in feedback. Human role: supplies the initial broad theme and, for studies 1-2, the target paper(s); no in-run intervention reported. Not a duplicate: not in data/papers.tsv or data/pending/.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does Qiushi Engine belong in an RSI list, and at what self-reference depth? The paper is framed as autonomous scientific discovery, not self-improvement; its only self-reference is an experience-consolidation process that accumulates reusable research experience across investigations.** (affects: inclusion; see Results p.6-7 ("experience-consolidation process that turns completed studies into reusable research experience ... accumulate across investigations", Supplementary Note 1) and p.9 (study 2 starts from "prior transmission-matrix experience"); compare P003 The AI Scientist (R0))
+     - Option A: R1. Evidence: The system consolidates and reuses its own accumulated research experience/strategies across investigations and carries Meta-Trace memory within a run; the annotation rules map a growing/reused experience library to R1, and study 2 demonstrably reuses study 1's experience.
+     - Option B: R0. Evidence: The scaffold, four fixed agent roles and the improvement process never change; what accumulates (notes, scripts, experience records) can be read as external research products, exactly as P003's "ever-growing archive" of ideas was rated R0. criteria would then be "closed loop; accumulation".
+     - Option C: exclude. Evidence: The paper makes no self-improvement claim and reports no measurement that accumulation improves the system; the contribution is the scientific discovery itself.
+     - **Recommendation: A.** Recommend R1: the main text explicitly describes reusable research experience accumulating and being reused across investigations (not merely a product archive), which the rules classify as R1, and study 2's reuse of study 1's experience shows it is exercised. Choose R0 if Supplementary Note 1 reveals the consolidated "experience" is just stored research outputs/notes rather than a strategy/skill store that changes how the agent researches; choose exclude only if the confirmer judges the self-reference too incidental to the discovery contribution.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper carry domain tag 3 (Physical and embodied systems) in addition to 2 (Natural sciences), given the loop runs through real optical hardware?** (affects: domain tags; see Fig.1b caption (p.19) "Embodied optical experimental platform"; Introduction p.3-4 (real free-space optical platform, physical measurement))
+     - Option A: 2. Evidence: The experimental domain is optics/wave physics; subfield "Physics and earth sciences" is under domain 2. Tag 3's subfields are all robotics/embodied-agent-learning (Robot skill acquisition, reward/curriculum, open-ended embodied learning), suggesting 3 is reserved for those; autonomous physical-science labs would otherwise all double-tag.
+     - Option B: 2;3. Evidence: Tag 3 is defined as "the loop runs through the physical world or a simulation of it"; here the loop literally runs through a real embodied optical platform (Fig.1b says "Embodied"), which is a central, emphasized feature.
+     - **Recommendation: A.** Recommend 2 for calibration consistency: tag 3's subfield taxonomy points to robotics/embodied-RL, and treating every physical-science-experiment paper as tag 3 would make the tag redundant with experimental natural science. Switch to 2;3 if the maintainers intend tag 3 to cover any physically embodied discovery loop, which the "Embodied" platform framing would support.
+     - Choice: A (2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which signals inside the loop decide whether a change/claim is kept?** (affects: feedback source; see p.3 ("revised when the measured world deviates from the idealized one"), p.5-8 (Critical Reviewer, evidence-verification sub-agent; Steps 17-18 physical negative evidence), p.6 (Execute phase includes simulation))
+     - Option A: real-world experiment; self-evaluation. Evidence: Physical optical measurements bound claims (Steps 17-18), and an in-system Critical Reviewer / evidence-verification sub-agent adversarially judges evidence and claims.
+     - Option B: real-world experiment; simulation; self-evaluation. Evidence: The Execute phase also runs simulations (p.6) that are used to check predictions before/with physical measurement.
+     - Option C: real-world experiment; learned judge. Evidence: If the Critical Reviewer or verifier uses a different model from the one being improved (details in Methods, unread), it would be a learned judge rather than self-evaluation.
+     - **Recommendation: A.** Recommend real-world experiment; self-evaluation: physical measurement is the primary claim-bounding signal and the reviewer/verifier are described as part of the same system. Add simulation if the confirmer counts the Execute-phase simulations as keep/discard signals; switch self-evaluation to learned judge only if Methods shows the reviewer/verifier is a distinct model.
+     - Choice: A (real-world experiment; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What verification cost should be recorded, given the paper reports total study durations but not per-evaluation time?** (affects: verification cost; see p.8 (366.4 min), p.9 (175.8 min), p.10 (1,288.1 min); "completed within hours")
+     - Option A: hours. Evidence: Each study completes within hours and the central hypothesis is validated only at study scale (hundreds of minutes).
+     - Option B: not reported. Evidence: The time for one trustworthy evaluation of a single hypothesis/measurement is not isolated in the read text; only whole-study durations and token/call counts are given.
+     - Option C: seconds to minutes. Evidence: Individual physical acquisitions (e.g. phase-stepped measurements) are fast; a single measurement step may take minutes.
+     - **Recommendation: A.** Recommend hours as the figure the paper actually reports (studies complete within hours). Use not reported if the confirmer reads the field strictly as per-single-evaluation cost, since that is not separately stated; seconds to minutes only if Methods gives per-measurement timing.
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is accumulation best described as a single evolving lineage or an archive/population?** (affects: accumulation; see p.6-7 (Meta-Trace trajectory), Fig.4c (four directions then one selected), p.6-7 (cross-investigation experience store))
+     - Option A: multi-generation single lineage. Evidence: One evolving research trajectory carried by Meta-Trace across Agent Steps; the open-ended study explores four directions but narrows to a single refined line.
+     - Option B: open-ended population or archive. Evidence: The cross-investigation experience-consolidation store and the four parallel candidate directions could be read as a maintained archive/population.
+     - **Recommendation: A.** Recommend multi-generation single lineage: within and across the reported studies the system advances one coherent trajectory rather than maintaining and re-sampling a population. Choose archive if Supplementary Note 1 shows the consolidated experience is a persistent, re-sampled archive across many investigations.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **How reversible are failures in the loop?** (affects: failure reversibility; see Fig.1b (real optical hardware: SLM, cameras, diffuser); Results (repeated/retried measurements))
+     - Option A: retryable at a cost. Evidence: The loop acts on real physical hardware; failed measurements cost time, calibration and hardware cycles to redo, though nothing is destroyed.
+     - Option B: fully reversible. Evidence: Free-space optics consumes no reagents/samples and measurements are essentially repeatable, closer to rolling back code than to irreversible physical change.
+     - **Recommendation: A.** Recommend retryable at a cost because the loop runs on physical instrumentation (time/calibration/hardware cost), distinguishing it from pure-code rollback. Choose fully reversible if the confirmer treats non-consumptive, fully repeatable optical measurements as equivalent to reversible digital actions.
+     - Choice: A (retryable at a cost). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed paper is P003 (The AI Scientist) — an autonomous scientific-discovery agent rated R0 ("research ideas ... and papers; the LLM pipeline itself does not change"), claim "not claimed", feedback automated evaluation; self-evaluation, open-ended archive. Qiushi is the physical-science counterpart: it differs from P003 by (a) running through a REAL optical platform, so its primary feedback is real-world experiment rather than digital automated evaluation, and (b) explicitly consolidating and reusing research experience across investigations, which pushes it toward R1 where P003's product archive stayed R0. Like P003 it does NOT claim self-improvement/RSI. The agent-self-improvement papers P004/P005/P006 are less similar: they edit the agent's own code (R2-R4) and explicitly claim self-improvement, whereas Qiushi keeps its scaffold fixed and only accumulates experience/memory. If the confirmer rates Qiushi R0, its annotation would mirror P003 almost exactly (closed loop; accumulation, R0, not claimed).
+
+  **Signals useful for the survey:** Useful for the survey: (1) A strong autonomous-science system that explicitly does NOT frame itself as self-improving/recursive, yet contains a cross-investigation experience-accumulation loop — a good boundary case for the R0/R1 line and for "self-improvement claimed vs present". (2) Real-world physical feedback (embodied optical platform) contrasts with digital science agents like P003, relevant to the feedback-reliability axis. (3) Claim-evidence gap: the paper claims the "first" autonomous validation of a novel physical mechanism, but all validation is by the authors' own system with no reported independent replication, and no quantified evidence that accumulation improves the system; the system is also shown overclaiming (Steps 17-18) before the Critical Reviewer bounds it — a self-correction/goal-bounding example.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
