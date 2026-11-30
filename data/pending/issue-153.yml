@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #153. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: SOP: A Scalable Online Post-Training System for Vision-Language-Action Models
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2601.03044
+
+# First released, YYYY-MM
+date: 2026-01
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Online, distributed, multi-task post-training of a single shared generalist VLA manipulation policy on a 10-robot dual-arm fleet (grocery restocking, laundry folding, box assembly), with optional human interventions
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: weights (parameters of a single shared pretrained VLA policy)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec. IV-A, Algorithm 1: "Update policy parameters: θ ← G(θ, ξ); Stream updated policy πθ to all actors"; Eq. (1)–(2): "θ ← arg min E(s,a)∼ξj LPT(πθ; s,a)" — the system updates the VLA's own weights/training pipeline; the post-training algorithm G itself is fixed (algorithm-agnostic), so not R4.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: human-in-the-loop
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: continuous asynchronous updates over ~180 min per run (36+ hours in long-horizon tests); discrete rounds not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: SOP+HG-DAgger reaches success rates 0.94/0.96/0.98 on grocery restocking/laundry folding/box assembly (~2x+ over non-SOP offline baselines); scaling 1->4 robots raises success@180min 0.805->0.925 and cuts time-to-target 173.6->71.7 min (2.4x); on Base-1/2, SOP lifts success 0.571->0.800 in 3h vs 0.576->0.612 for +80h offline data
+
+# Failures and limitations: as reported in the paper
+limits: Relies on human interventions or task-specific rewards (supervisory burden); final performance strongly coupled to pretraining scale; near-linear scaling only verified up to N=4 actors; continual acquisition of new skills without catastrophic forgetting left open
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: tags/subclass/task Sec. V-A/B; object & R Algorithm 1 + Eq.(1)-(2); feedback Sec. IV-D (HG-DAgger human interventions) + Sec. VI; loop Sec. IV-D/Fig.2 (optional human intervention, part of training signal); accumulation Sec. I/VI (single shared, continuously evolving policy); rounds Sec. V-B (180 min) and Sec. I (36h); cost Sec. V-B/C (50 trials, 180-min budget); evidence Sec. V (in-task, author-run). Open questions for confirmer: (1) inclusion — is weight-level online policy learning with heavy human intervention in scope (comparable to STaR P001, weight self-adaptation)? (2) loop human-in-the-loop vs semi-automatic; (3) whether to add 'automated evaluation' for the RECAP task-specific reward; (4) cost 'hours' vs 'months or longer, or requires humans' given human reset/intervention. SOP is algorithm-agnostic (HG-DAgger, RECAP); the improvement algorithm G itself does not change, so R3 not R4. Base policy initialized from pi0.5 [17].
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does this paper belong in an RSI list? It is online RL/imitation post-training of a robot policy, where the policy generates its own on-policy experience that updates its own weights (closed loop + self-reference at weight level + accumulation into one evolving policy), but the improvement signal depends heavily on human interventions.** (affects: inclusion; see Sec. I (collect-train-deploy loop), Sec. IV-A/Algorithm 1 (weight updates from own rollouts), Sec. VI ("relies on human interventions or task-specific rewards"))
+     - Option A: include. Evidence: All three criteria met: closed loop (Sec. I collect-train-deploy), self-reference (Algorithm 1 updates the policy's own weights from its own on-policy rollouts), accumulation (Sec. VI "a continuously evolving VLA"). Directly analogous to STaR (P001): the model's own outputs improve its own weights. R3.
+     - Option B: include as R0 borderline case. Evidence: One could read SOP as an external fixed training pipeline (cloud learner + HG-DAgger) optimizing a policy, with human corrections as the real driver — closer to 'an optimizer optimizes an artifact and does not change itself' (R0 borderline), given the self-generated-data aspect is heavily human-supervised.
+     - Option C: exclude. Evidence: SOP is a systems/infrastructure contribution for distributed online post-training; it never claims self-improvement or recursion and the loop is not autonomous (Sec. VI).
+     - **Recommendation: A.** The thing improved is the policy's own weights, trained on experience the policy itself generated, and improvements accumulate in a single evolving policy — the same operational pattern the list already admits as weight self-adaptation (STaR, P001, R3). Human interventions are a feedback source, not grounds for exclusion (P001-style papers also use external feedback). Choose 'exclude' only if the maintainers restrict the list to systems that claim/target self-improvement; choose R0-borderline only if they judge the heavy human supervision breaks the 'self' in self-reference.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the loop human-in-the-loop or semi-automatic? Human interventions supply the corrective training labels in the default SOP+HG-DAgger setup, but they are 'optional' and triggered only when the policy is about to fail.** (affects: loop automation; see Sec. IV-D ("human supervisor provides real-time interventions when the robot is about to fail"), Fig. 2 ("Optional human intervention"), Sec. VI)
+     - Option A: human-in-the-loop. Evidence: Sec. IV-D: human corrective interventions are continuously available and are the supervision signal the model is trained to imitate (HG-DAgger); humans are part of the feedback signal, not just a one-off setup step.
+     - Option B: semi-automatic. Evidence: Fig. 2 labels interventions 'Optional'; Sec. IV-D says the expert 'only takes over when the policy is about to fail' — i.e. humans take over after/at failure while the loop otherwise runs autonomously, matching the rulebook's semi-automatic example.
+     - **Recommendation: A.** In the default (SOP+HG-DAgger) configuration the human corrections ARE the learning signal and are continuously solicited across the fleet, which the annotation rules classify as human-in-the-loop. Choose semi-automatic if the confirmer weights the 'optional, failure-triggered' framing more heavily, or if focusing on the RECAP+reward variant where rewards (not humans) can drive learning.
+     - Choice: A (human-in-the-loop). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which feedback sources are inside the loop? HG-DAgger uses human corrections; RECAP additionally uses task-specific rewards whose computation is not detailed.** (affects: feedback source; see Sec. IV-D (HG-DAgger interventions; RECAP reward feedback), Sec. VI ("human interventions or task-specific rewards"))
+     - Option A: real-world experiment; human review. Evidence: Default setup: corrective supervision from human interventions (human review) on states from physical-robot rollouts (real-world experiment).
+     - Option B: real-world experiment; human review; automated evaluation. Evidence: RECAP (the RL instantiation) adds 'reward feedback' (Sec. IV-D / Related Work); if the reward is computed automatically it is an automated-evaluation signal.
+     - Option C: real-world experiment; human review; self-evaluation. Evidence: RECAP learns a value function from logged experience; if treated as the model scoring its own experience this edges toward self-evaluation.
+     - **Recommendation: A.** The headline/default experiments and most claims rest on HG-DAgger human interventions over real-world rollouts, so 'real-world experiment; human review' is the safe core. Add 'automated evaluation' if the confirmer verifies (likely in the appendix) that RECAP's task-specific reward is computed automatically rather than human-provided.
+     - Choice: A (real-world experiment; human review). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see Sec. V-B (180-min budgets), Sec. V-C (50 trials per task), Sec. V-A (per-trial time limits 300-500 s), Sec. I ("within hours of real-world interaction"))
+     - Option A: hours. Evidence: A reported success-rate evaluation uses ~50 trials with 300-500 s time limits and 180-min wall-clock budgets — on the order of hours of real-world robot trials.
+     - Option B: months or longer, or requires humans. Evidence: Every trial requires human operators for scene reset and (in the default setup) interventions; the evaluation cannot be obtained without humans.
+     - **Recommendation: A.** Reported wall-clock evidence points to hours per trustworthy evaluation. Pick 'months or longer, or requires humans' if the confirmer decides the mandatory human reset/intervention per trial makes this a human-required evaluation under that category's intent.
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is a failed step fully reversible or retryable at a cost?** (affects: failure reversibility; see Sec. V (physical manipulation tasks), Sec. IV-B (updates applied at safe boundaries))
+     - Option A: retryable at a cost. Evidence: Physical dual-arm manipulation: failed folds/missed grasps require reset and incur robot wear and operator time; not free to redo.
+     - Option B: fully reversible. Evidence: Model weights are checkpointed and streamed (Sec. IV-B), so a bad policy update can be rolled back in software.
+     - **Recommendation: A.** The improvement loop runs through the physical world, where failures cost reset time and hardware wear even though no irreversible harm is reported, so 'retryable at a cost'. Choose 'fully reversible' only if scoring the software policy artifact in isolation rather than the physical loop.
+     - Choice: A (retryable at a cost). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed paper: P001 STaR (tags 0;2, subclass includes "Data and weight self-adaptation", R3, automated evaluation, fully automatic, self-improvement claim, in-task). SOP matches STaR's core pattern — the model's own outputs/experience train its own weights in a closed loop (R3, in-task) — so R3 and in-task are consistent with how STaR was annotated. It differs from every listed paper in three ways: (1) it is the first domain-3 (physical/embodied) entry and the first "Robot skill acquisition" subfield use, so no same-subfield calibration exists; (2) feedback is real-world experiment + human review rather than the automated evaluation that all six listed papers use; (3) loop is human-in-the-loop/semi-automatic rather than the fully-automatic loops of P001–P006. The agent-designer papers (P002 ADAS R0, P004 Gödel Agent R4) are not comparable — SOP improves its own policy weights, not scaffold/agent code or the improvement process.
+
+  **Signals useful for the survey:** Gap between claim and mechanism: the paper never claims "self-improvement" or "RSI" — it frames SOP as a post-training *system* that improves the model, and the Discussion admits it "currently relies on human interventions or task-specific rewards," i.e. the loop is not autonomous. Useful counterpoint for the survey: this is weight-level accumulation that is explicitly human-dependent, unlike the fully-automatic LLM self-improvement papers already in the list. Reported failure modes: performance strongly coupled to pretraining scale (online post-training refines rather than replaces broad pretraining); near-linear fleet scaling only verified up to N=4; continual new-skill acquisition without catastrophic forgetting left open.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
