@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #80. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: AlphaMemo: Structured Search-Process Memory for Self-Evolving Alpha Mining Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2606.20625
+
+# First released, YYYY-MM
+date: 2026-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Economics and finance
+
+# Task: what the system does in the experiments
+task: Offline formulaic alpha factor mining: an LLM mutates symbolic price-volume formulas, backtests children, admits non-redundant predictive factors into a pool, and reuses edit-level experience; evaluated out-of-sample on CSI 500 and S&P 500
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's Structured Search-Process Memory (per parent-context edit-motif residual-credit, confidence and failure statistics) plus the factor-evolution graph/factor pool; these guide later edit proposals while the LLM generator and prompts stay fixed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2: self-evolving agents "update prompts, tools, memories, policies, or model parameters ... memory is appealing because it enables adaptation without parameter updates"; Section 4.2/4.5: SSPM "records how local edit motifs behave" and is queried to choose "which edits to propose for each selected parent"; Appendix E Q6: "New observations update the memory statistics while the generator weights remain fixed." This is a growing experience library (R1), not scaffold/code (R2) or weights (R3)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 500 generation attempts per run in batches of 5 (about 100 iterations); main CSI 500 and S&P 500 entries each average 3 complete search runs
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Out-of-sample (2022-2025) AlphaMemo gives the best RankICIR (0.4033) and Sharpe (0.4169) on CSI 500 and the best ICIR (0.2097) and Sharpe (0.7810) on S&P 500 among 8 baselines; matched CSI 500 ablation: full SSPM ICIR 0.2698 vs 0.1937 without process memory
+
+# Failures and limitations: as reported in the paper
+limits: Offline discovery only, not validated for live trading, and memory estimates may vary with market regime (Limitations); on S&P 500 full SSPM gives higher mean Sharpe but lower ICIR than the no-memory control and matched results "do not establish uniform cross-market predictive gains" (Appendix C.1); the ablations "do not independently establish the contribution of the structural motif extractor" (Appendix C.1); residual memory is "an empirical reference adjustment, not an identified causal effect" (Section 5.1); depends on a reliable evaluator, operator grammar, and enough repeated edit observations (Appendix E Q8)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback source: Section 3 Eq.3 and Appendix C.5 (backtest /ICIR_search/ on 2016-2020; only search-period feedback updates memory) -> automated evaluation; no learned judge/self-eval (an LLM generates but does not score). Loop: Section 4.5 / Algorithm 1 fully automatic; humans only set generator, grammar, thresholds, seeds. Accumulation: Section 3 factor-evolution graph archive + SSPM statistics. Rounds: Table 8 (500 attempts, batch 5); Appendix C.4 (3 runs per market averaged). Cost: Appendix C.5 reports hardware but no time -> not reported. Reversibility: Limitations (offline, no live trading). Evidence: Section 6.1 search 2016-2020 / val 2021 / eval 2022-2025 held-out time, same markets, authors' own evaluation -> in-task. Claim: title/abstract "self-evolving", not "recursive". Generator: deepseek/deepseek-v4-flash, temp 0.7, reasoning disabled (Appendix C.5). Code: https://github.com/jarrettyu/sspm. Open questions for confirmer: R0 vs R1 (is SSPM self-reference or an external side-table); domain 4 vs 0;4; accumulation archive vs single lineage; in-task vs cross-task across two markets
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the Structured Search-Process Memory an internal experience library the agent re-consumes (R1, self-reference met), or merely an external bookkeeping table that leaves a fixed optimizer unchanged (R0, only closed loop)?** (affects: self-reference depth; see Section 2 (self-evolving via memory); Section 4.2/4.5 (SSPM queried to choose edits); Appendix E Q6 (generator weights fixed))
+     - Option A: R1. Evidence: Section 4.5 step 1 and Eq.7 select the next edit motif from SSPM's accumulated residual-credit/failure statistics; Section 2 frames this as adaptation of the agent's memory; this is a growing experience library the agent itself calls later -> R1, satisfying self-reference.
+     - Option B: R0. Evidence: The LLM generator and prompts never change (Appendix E Q6: "the generator weights remain fixed"); one could read SSPM as an external artifact/scoreboard over formulas, leaving the optimizer unchanged (annotation-rules: "an optimizer ... the optimizer itself does not change -> R0"), making the factors the only thing improved.
+     - **Recommendation: A.** The memory is read back inside the loop to steer future edits (Eq.7, Section 4.5), which is exactly the annotation rule's "growing ... experience library -> R1", like a skill/experience store. Choose R0 only if a confirmer judges SSPM to be an external evaluation ledger that does not feed the agent's own later decisions - but Eq.7 shows it does.
+     - Annotator's choice: A (R1).
+
+  2. **Does the paper belong in the list, and if so as a full self-reference case or an R0 borderline (closed-loop-only) case?** (affects: inclusion; see Abstract; Section 1; Section 4.5 loop)
+     - Option A: include. Evidence: Closed loop (generate-evaluate-update), self-reference (edit-experience memory the agent reuses), and accumulation (SSPM + factor-evolution graph persist across 500 attempts) are all present (Section 1, 4.5).
+     - Option B: include as R0 borderline case. Evidence: If SSPM is deemed external bookkeeping, only the closed loop clearly holds, making it an R0 borderline inclusion.
+     - Option C: exclude. Evidence: No basis: the system clearly accumulates and reuses state across rounds, so it is not a one-shot method.
+     - **Recommendation: A.** All three inclusion criteria are met under the R1 reading; the fallback is R0-borderline inclusion, not exclusion. This question is downstream of the R-depth decision.
+     - Annotator's choice: A (include).
+
+  3. **Should the domain be finance only (4), or also AI R&D / agent self-improvement (0;4)?** (affects: domain tags; see Section 6.1 (CSI 500, S&P 500); Section 2 and Appendix E (self-evolving agent framing))
+     - Option A: 4. Evidence: All experiments are alpha mining on equity markets; the accumulated memory is specific to alpha-formula edit motifs and does not transfer to other domains, and annotation-rules say work tied to one application domain is not tagged 0.
+     - Option B: 0;4. Evidence: The paper frames itself as a general "self-evolving agent" with memory (Section 2; Appendix E Q3 argues the mechanism is generator/market-agnostic), which resembles the "Agent self-improvement" subfield under domain 0.
+     - **Recommendation: A.** The self-improvement here is a finance-specific experience memory over symbolic price-volume edits, not general-purpose agent/AI-R&D improvement, so 4 (Economics and finance) fits the tagging rule. Pick 0;4 only if a confirmer treats the memory mechanism as a domain-general agent-self-improvement contribution; then subclass becomes "Agent self-improvement; Economics and finance".
+     - Annotator's choice: A (4).
+
+  4. **Is accumulation an open-ended population/archive or a multi-generation single lineage?** (affects: accumulation; see Section 3 (factor-evolution graph G_t=(V_t,E_t), ledger parent selection))
+     - Option A: open-ended population or archive. Evidence: A growing factor pool/graph of many admitted factors with parent-child edges, parents sampled from the whole ledger by score (Section 3, Eq.18) - a population/archive, not a single chain.
+     - Option B: multi-generation single lineage. Evidence: If one views the budget-limited search (500 attempts) as iteratively refining one evolving factor set rather than maintaining a branching population.
+     - **Recommendation: A.** Parent-child edges from many parents plus a retained factor pool make this archive/population-based; it is not a single lineage. The search is budget-bounded, so 'open-ended' describes the structure, not literal unboundedness.
+     - Annotator's choice: A (open-ended population or archive).
+
+  5. **Is the improvement in-task or cross-task, given results on two different markets?** (affects: evidence strength; see Section 6.1-6.2 (CSI 500 and S&P 500, market-specific settings, 2022-2025 held-out years))
+     - Option A: in-task. Evidence: Each market is searched and evaluated on itself (market-specific settings, Appendix C.4); held-out years of the same market/task count as in-task; all evaluation is the authors' own.
+     - Option B: cross-task. Evidence: Results span two distinct markets (Chinese A-shares vs U.S. large caps); if transfer of one market's memory to the other were shown, that would be cross-task - but the paper searches each market separately.
+     - **Recommendation: A.** The method is re-run per market rather than transferred, and evaluation is on held-out time of the same task, so it is in-task. Choose cross-task only if a confirmer finds a reported transfer of a memory/factor collection trained on one market to the other.
+     - Annotator's choice: A (in-task).
+
+  **Comparison with the existing list:** No existing row is in finance, so comparison is by mechanism. Closest self-improving-agent rows: P002 ADAS (R0, automated evaluation, archive), P003 The AI Scientist (R0, archive), P005 SICA (R2), P006 Darwin Godel Machine (R2) - all either R0 meta-agents or systems that edit their own code. AlphaMemo differs: the LLM generator is fixed and only an experience memory (SSPM) + factor archive accumulate, which places it at R1 - a level no current row occupies (P001 STaR accumulates self-generated data but updates weights, R3). Its feedback (automated evaluation), fully-automatic loop, and archive-style accumulation are consistent with P002/P005/P006; the novelty for the list is being the first R1 memory-library self-improver and the first economics-and-finance entry. If the confirmer instead reads SSPM as external bookkeeping, it would sit alongside the R0 optimizer/meta-agent cases (ADAS, AI Scientist).
+
+  **Signals useful for the survey:** Useful gaps for the survey: (1) claim-vs-evidence gap - titled "self-evolving" but gains are not uniform across markets (S&P 500 shows higher mean Sharpe yet lower ICIR than the no-memory control; Appendix C.1 states results "do not establish uniform cross-market predictive gains"); (2) no direct evidence that the ability to self-improve itself improves - memory is explicitly "a calibrated residual correction, not an unconditional policy" and "not an identified causal effect" (Sections 5.1, E Q2, Q5), and authors say the controls are "not guarantees against overfitting or adverse calibration"; (3) a clean R1 (memory/experience-library) datapoint tied to a single application domain, useful to contrast with R2/R3 self-improvers; (4) offline backtest-only loop with no reported wall-clock cost and explicit deferral of live trading - a reversibility/verification-cost contrast with wet-lab or real-market papers.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
