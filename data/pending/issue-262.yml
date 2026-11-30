@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #262. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: When Rules Learn: A Self-Evolving Agent for Legal Case Retrieval
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2606.17220
+
+# First released, YYYY-MM
+date: 2026-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Law
+
+# Task: what the system does in the experiments
+task: Evolve a set of LLM-based query-rewriting rules to enhance BM25 retrieval on the Chinese legal case retrieval benchmark LeCaRD-v2, without any parameter training
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's set of query-rewriting rules (an active rule set that is grown and pruned, plus an archive of eliminated rules)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.1: "the agent selects an action based on its internal memories, which comprises a sequence of recent actions A(t)..., the current set of rules R(t), and the accumulated experimental results S(t)"; Related Work: "our work explicitly evolves a set of structural rules, which serve as the instructions for downstream query rewriting, rather than the agent's intrinsic prompts." The rule set is a growing/pruned rule library in the agent's memory that it calls later (R1); the decision policy is fixed (Section 4.1: "operates without any parameter updates during the evolution process"). R0 reading: the rules are instructions executed by a separate external rewriting LLM, i.e. external artifacts optimized by a fixed optimizer
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Up to 500 steps per run; 5 independent runs per setting
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: With gpt-oss-120b as the agent's core LLM, EVOLVE reaches 61.55 average Recall on the LeCaRD-v2 held-out test set, beating GREEDY (60.94), HUMAN-3 (60.52) and BM25 (58.69), surpassing greedy by +0.39%~+1.04% across cutoffs; models under 20B show no consistent gains
+
+# Failures and limitations: as reported in the paper
+limits: Only consistent gains with a large core LLM (gpt-oss-120b); models under 20B give no consistent improvement and may over-optimize easy metrics (Recall@500/1000); agents do not consistently generate increasingly effective rules (rule quality is non-monotonic, RQ1); Qwen3-4B-Thinking fails to control rule-set size (retains ~37.8 rules despite an instruction to keep ~6, so the combination space grows exponentially); gpt-oss-120b sometimes eliminates effective rules; agents fail to align with human expert elimination decisions even under explicit constraints; non-reasoning (Qwen3-30B-Instruct) and some multilingual (Magistral-Small-2509) LLMs generate meaningless or fragmented rules; depends on the core LLM's instruction-following and Chinese ability
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R1: rule set is part of the agent's memory and is reused (Section 4.1; Related Work p.3); R0 alternative = rules are external instructions run by a separate rewriting LLM. Feedback = automated evaluation: Recall@k on the dev set vs LeCaRD-v2 relevance labels (Section 4.5); rule elimination uses self-consistency voting (n1=n2=7, delta1=delta2=0.5, Section 4.4/5.1) over this recall history, so the LLM reasoning is the policy, not a separate feedback source. Loop fully automatic; one human-written seed rule at init (Section 5.1). Accumulation = active set R(t) + eliminated archive R̄(t) (Sections 4.2, 4.4). Rounds = up to 500 steps, 5 runs/setting (Section 5.1). Cost not reported (no time given). Reversibility fully reversible (training-free rule set). Evidence in-task: evolved on dev (100), evaluated on held-out test (700) of the same benchmark (Section 5.1). Models: agent core LLM one of Qwen3-4B-Thinking, Qwen3-30B-A3B-Thinking, gpt-oss-20b, gpt-oss-120b; the query-rewriting (environment) model is always Qwen3-4B-Thinking, frozen (Section 4.5, 5.1, Appendix B). Baselines: BM25, HUMAN-1, HUMAN-3 (expert rules), LLMGEN (one-pass rule generation), GREEDY (top rules by dev performance). Cites Agentic Context Engineering (Zhang et al. 2025b) and EvolveSearch (Zhang et al. 2025a) as related self-evolving/context-evolving work (not in this list). Open questions: R0 vs R1; whether to add domain tag 0; accumulation archive vs single lineage.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the evolving query-rewriting rule set part of the system itself (a memory/rule library the agent calls later → R1) or an external artifact optimized by a fixed optimizer (→ R0)?** (affects: self-reference depth; see Section 4.1 (agent memory), Related Work p.3, Section 4.5 (external rewriting LLM))
+     - Option A: R1. Evidence: Section 4.1 lists "the current set of rules R(t)" as part of the agent's "internal memories"; the rules are grown, pruned and reused across steps, i.e. a growing rule/skill library the agent calls later (annotation-rules: "A growing tool, skill or experience library → R1").
+     - Option B: R0. Evidence: Related Work: the rules "serve as the instructions for downstream query rewriting, rather than the agent's intrinsic prompts", and Section 4.5 says the environment "employs the external LLM to rewrite queries"; so the rules can be read as external artifacts optimized by a fixed decision policy (annotation-rules R0: "an optimizer iteratively optimizes prompts, code or molecules, and the optimizer itself does not change").
+     - **Recommendation: A.** R1 fits best because the paper explicitly treats the rule set as the agent's own memory and reuses it across rounds, exactly the pattern used for P024/P025/P027. Choose R0 if the confirmer judges that rules passed to a separate, frozen rewriting LLM are external artifacts rather than part of the agent — in which case self-reference is not met and this becomes an R0 borderline case (closed loop + accumulation only).
+     - Annotator's choice: A (R1).
+
+  2. **Should the paper carry domain tag 0 (AI R&D itself / Agent self-improvement) in addition to 4 (Law), or only 4?** (affects: domain tags; see Section 1 (self-evolving agent framing), Section 5.1 (legal-specific rules), domain-tag rule in annotation-rules.md)
+     - Option A: 4. Evidence: The rules are legal-query-rewriting specific and no cross-task/cross-domain transfer is shown; annotation-rules: "Work that only trains a policy for one application domain ... is not tagged 0." The evolving rule set is effectively a policy for one application (legal retrieval).
+     - Option B: 0;4. Evidence: The paper frames itself as a general "self-evolving agent" that improves its own memory/rule library via create/plan/eliminate, the same framing that led P024/P026/P027 to be tagged 0 with subclass "Agent self-improvement"; subclass would then be "Agent self-improvement; Law".
+     - **Recommendation: A.** I recommend 4 only, because the self-improvement here is confined to one application domain (legal case retrieval) with no demonstrated generality, which the taxonomy excludes from tag 0. Choose 0;4 if the confirmer weighs the general agent-self-improvement mechanism (and consistency with P024/P026/P027) more heavily than the single-domain scope.
+     - Annotator's choice: A (4).
+
+  3. **Is the accumulation an open-ended population/archive of rules, or a multi-generation single lineage?** (affects: accumulation; see Sections 4.2 and 4.4 (rule generation and elimination), Section 5.1 (up to 500 steps))
+     - Option A: open-ended population or archive. Evidence: The agent maintains a population of active rules R(t) that grows, with eliminated rules archived in R̄(t) and used to steer future generation; exploration is open-ended up to 500 steps with no fixed generations.
+     - Option B: multi-generation single lineage. Evidence: There is a single evolving rule set carried forward and refined step by step (no competing lineages or parent-selection over an archive of whole agents).
+     - **Recommendation: A.** I recommend open-ended population or archive because the method keeps a growing set of rules plus an eliminated-rule archive and explores open-endedly, matching how P024's shared-graph archive was annotated. Choose multi-generation single lineage if the confirmer views the one evolving rule set as a single carried-forward entity rather than a population/archive.
+     - Annotator's choice: A (open-ended population or archive).
+
+  4. **Is the in-loop feedback purely automated evaluation, or should self-evaluation be added for the LLM's rule-elimination voting?** (affects: feedback source; see Section 4.4 (self-consistency elimination), Section 4.5 (recall scores))
+     - Option A: automated evaluation. Evidence: Section 4.5: the environment returns Recall@k computed against LeCaRD-v2 relevance labels; this is the signal that decides which rules/combinations are kept.
+     - Option B: automated evaluation; self-evaluation. Evidence: Section 4.4: rule elimination is decided by the core LLM over n1=n2=7 self-consistency trials, i.e. the model judging its own rules, which could be read as a self-evaluation component inside the loop.
+     - **Recommendation: A.** I recommend automated evaluation only: the decisive keep/discard signal is the automated recall score, and the LLM's voting is the decision policy reasoning over that signal rather than a separate feedback source. Choose to add self-evaluation if the confirmer counts the model's self-consistency elimination vote as an in-loop judgment signal.
+     - Annotator's choice: A (automated evaluation).
+
+  5. **Does this paper belong in the list?** (affects: inclusion; see Section 4 (closed-loop framework), Sections 4.1/4.4 (memory and accumulation))
+     - Option A: include. Evidence: Closed loop (generate → evaluate recall → next action), a rule set that is part of the agent's memory and reused (self-reference), and rules kept/archived across rounds (accumulation) — all three criteria met under the R1 reading.
+     - Option B: include as R0 borderline case. Evidence: If the rule set is judged an external artifact (R0 reading), only closed loop and accumulation hold; it is still a closed-loop self-evolution system and stays in the list as an R0 borderline case.
+     - **Recommendation: A.** Include either way; the only question is whether it enters as R1 (self-reference met) or as an R0 borderline case. This mirrors the R question above.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar listed papers: P024 SwarmRSI (R1, automated evaluation, open-ended archive) evolves inheritable research states/memory; P027 SciMARS (R1, automated evaluation) adapts a harness's prompts/contracts/memory policy; P025 (R1) evolves an experiential knowledge base. All three annotate a growing memory/experience/rule library the agent reuses as R1 with automated/real-world feedback, which is consistent with this draft (R1, automated evaluation, open-ended population/archive, in-task). The paper also explicitly builds on Agentic Context Engineering (playbook-memory evolution) and EvolveSearch (iterative self-evolving search), neither currently in the list. The main calibration difference is domain: P024/P026/P027 carry tag 0 (general agent self-improvement), whereas this paper's rule set is tied to one application (legal retrieval), which is why I recommend tag 4 only — see review point 2.
+
+  **Signals useful for the survey:** Useful negative/gap signals for the survey: (1) the "self-evolving" claim is only borne out with a large core LLM (gpt-oss-120b, +0.61% avg); sub-20B models show no consistent gain and can over-optimize easy metrics (Recall@500/1000). (2) RQ1 reports agents "fail to consistently generate increasingly effective rules" — rule quality is non-monotonic across phases, so improvement does not come from progressively better rules but from selection/elimination. (3) Agents "fail to align with human expert decisions" in rule elimination even under explicit constraints; Qwen3-4B keeps ~37.8 rules despite an instruction to cap at ~6. (4) Evidence is in-task only (held-out split of the same benchmark; author-run). Together these make the paper a measured, partly-negative example of self-evolution dependent on base-model capability.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
