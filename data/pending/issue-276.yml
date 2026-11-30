@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #276. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Can LLM Agents Improve Imperfect Earth System Model Parameterizations?
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2611.03543
+
+# First released, YYYY-MM
+date: 2026-11
+
+# Publication status: arXiv preprint, or venue and year
+venue: NeurIPS 2026 Workshop (Sim2Science)
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Physics and earth sciences
+
+# Task: what the system does in the experiments
+task: LLM agents synthesize literature, translate published warm-rain collision–coalescence parameterizations into differentiable JAX code, and propose/refine new closures, evaluated against high-fidelity superdroplet (McSnow) simulations across ten language models
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Agent-generated parameterization code (differentiable JAX warm-rain closures); external scientific-model artifacts, not part of the agent
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3 (Automated LLM closure generation with iterative feedback): "models revised their candidates using feedback from training simulations" — the improved object is the generated closure code, an external artifact; the LLMs/prompts are not modified. Section 5 frames system-level self-improvement only as future work: "Closing the loop between parameterization generation, integration, evaluation, and revision could provide a foundation for increasingly self-improving models."
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; simulation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 4 (extended to 12 for Claude Opus 5.5 and Gemini 4 Argon)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Automated iterative feedback over 4 rounds lowered median rain-mass error for 8/10 LLMs (significant for only 1); 19/100 refined closures beat the best published scheme (Seifert & Beheng) and 2 (both Claude Opus 5.5) beat its retuned version on 100 held-out McSnow simulations (best closure Lr rollout MAPE 48% vs 47% retuned, 191% published)
+
+# Failures and limitations: as reported in the paper
+limits: Unattended accuracy depends strongly on scheme and model and was statistically significant for only one model; agents more reliably met structural requirements (executability, differentiability, mass conservation, stability) than improved accuracy; the best closure merely modified an existing scheme (Seifert & Beheng) rather than being genuinely novel; unclear whether agents produce genuinely improved representations vs recombining existing ideas; agentic development can produce large, complex code with subtle or hallucinated errors; process-scale performance need not survive coupling into a full ESM; for half the models the best of four independent attempts matched the median refined candidate
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R0: object improved is external closure code, LLM/agent fixed (Section 3), matching AlphaEvolve (P014) and LLM-AutoSciLab (P019). Feedback: box-model rollout scored by MAPE against McSnow superdroplet reference simulations (Sections 3–4, Appendix B) = automated evaluation; simulation. Loop fully automatic: iterative-feedback runs are unattended (Section 3); a separate expert-in-the-loop workflow (human-in-the-loop, Table 6: 5–131 prompts, 0.5–22 active hours) handles one-shot translation/reconstruction, not the iterative improvement loop. Accumulation = multi-generation single lineage (candidates revised over 4/12 rounds, no archive). Rounds: 4, extended to 12 for two models. Cost: Table 7 gives USD token cost (total ~USD 117 across 10 models), not wall-clock per evaluation, so not reported. Evidence in-task: held-out 100 McSnow test simulations of the same task (Section 3). Models used in unattended runs: 10 LLMs incl. Claude Opus/Sonnet/Haiku 5.5, Gemini 2.5/3.1 Pro and 4 Argon, GPT-5.6/6 family (Appendix I); expert workflow used Claude Opus 4.8. Open questions in review_points: whether the paper belongs as an R0 case; feedback simulation tag; which loop to annotate; cost = not reported vs seconds to minutes; accumulation single vs multi-generation.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does this paper belong in the list, and at what self-reference depth?** (affects: inclusion; see Section 3 (iterative feedback) and Section 5 (Discussion))
+     - Option A: include. Evidence: Section 3 describes a genuine closed loop: candidates generated, scored on training simulations, and revised over 4 (up to 12) rounds — closed loop with accumulation. But the improved object is external closure code and the LLM/pipeline is fixed, so R0.
+     - Option B: exclude. Evidence: The core contribution is a benchmark/evaluation of LLM code generation; much of the paper (expert translation, single-shot calls) is not a closed improvement loop, and the system never modifies itself.
+     - **Recommendation: A.** The automated iterative-feedback experiment is a real closed loop that accumulates improvements across rounds, matching how AlphaEvolve (P014) and LLM-AutoSciLab (P019) are included as R0 (fixed optimizer improving external scientific artifacts). Exclude only if the confirmer judges the iterative loop too peripheral to the paper's benchmarking focus.
+     - Annotator's choice: A (include).
+
+  2. **Which loop should be annotated — the unattended iterative-feedback loop or the expert-in-the-loop workflow?** (affects: loop automation; see Section 3; Appendix H; Table 6)
+     - Option A: fully automatic. Evidence: The closed improvement loop (iterative refinement) is run "without human intervention" / "unattended" across ten models (Section 3).
+     - Option B: semi-automatic. Evidence: The paper's most capable results (translation, ML reconstruction, novel Neural ODE) came from an expert-in-the-loop workflow with 5–131 prompts and up to 22 active hours (Table 6).
+     - **Recommendation: A.** The RSI-relevant closed loop is the unattended iterative refinement, which is fully automatic; the expert-in-the-loop setting is a separate one-shot/human-guided workflow, not an accumulating improvement loop. Choose semi-automatic only if the confirmer wants to annotate the expert workflow as the primary loop.
+     - Annotator's choice: A (fully automatic).
+
+  3. **Is the in-loop feedback 'automated evaluation' only, or also 'simulation'?** (affects: feedback source; see Section 3 (iterative feedback) and Section 4 / Appendix B (McSnow reference))
+     - Option A: automated evaluation. Evidence: The decisive signal is error (MAPE / rain-mass error) of a candidate closure against reference data — comparison with ground truth.
+     - Option B: automated evaluation; simulation. Evidence: The ground truth is high-fidelity McSnow superdroplet physics simulations, and each candidate is scored by a box-model rollout (a simulation of the ODE system).
+     - **Recommendation: B.** Both the reference (McSnow) and the candidate rollout are physics simulations, so 'simulation' applies alongside 'automated evaluation', consistent with AlphaEvolve (P014) and LLM-AutoSciLab (P019). If the confirmer treats the precomputed McSnow dataset purely as a fixed ground-truth benchmark, 'automated evaluation' alone is defensible.
+     - Annotator's choice: B (automated evaluation; simulation).
+
+  4. **Is the verification cost 'not reported' or 'seconds to minutes'?** (affects: verification cost; see Section 3 (six-hour box-model rollout), Table 7 (token cost))
+     - Option A: not reported. Evidence: The paper reports USD token cost (Table 7) and expert active-hours (Table 6), but never the wall-clock time to evaluate one candidate closure.
+     - Option B: seconds to minutes. Evidence: Evaluation is a numerical box-model integration over six hours of simulated time plus structural checks, which is computationally cheap.
+     - **Recommendation: A.** The rules forbid inferring cost; the paper gives no wall-clock evaluation time, so 'not reported' is the faithful choice. Pick 'seconds to minutes' only if the confirmer accepts inferring it from the box-model nature of the evaluation.
+     - Annotator's choice: A (not reported).
+
+  5. **Is accumulation 'multi-generation single lineage' or 'single round'?** (affects: accumulation; see Section 3 (iterative refinement over four/twelve rounds))
+     - Option A: multi-generation single lineage. Evidence: "models revised their candidates using feedback from training simulations" across 4 (up to 12) rounds — each round builds on the previous candidate, no archive.
+     - Option B: single round. Evidence: Half the models gain little from iteration, and "the best of four independent attempts performed at least as well as the median iteratively refined candidate", suggesting the refinement barely accumulates.
+     - **Recommendation: A.** The mechanism explicitly carries a candidate forward and revises it over multiple rounds (a single lineage), so 'multi-generation single lineage' describes the design. Choose 'single round' only if the confirmer concludes the iteration adds essentially nothing over independent sampling.
+     - Annotator's choice: A (multi-generation single lineage).
+
+  **Comparison with the existing list:** Most similar listed papers: P014 AlphaEvolve (R0; automated evaluation; simulation; open-ended archive) — a fixed pipeline evolving external task code, including a physics/math domain; consistent, except AlphaEvolve uses a population archive whereas this paper refines independent single lineages. P019 LLM-AutoSciLab (physics and earth sciences; R0; automated evaluation; simulation) — closest domain match, same R0 and feedback pattern; fully consistent. P003 The AI Scientist (R0; closed loop; accumulation; automated evaluation; self-evaluation) — also an agent improving external artifacts (code/papers) with a fixed pipeline; consistent on R0. My R0 / closed loop; accumulation / fully automatic / in-task judgement matches how these were annotated.
+
+  **Signals useful for the survey:** Useful for the survey as a candid negative/limited-evidence datapoint: the authors stress that accuracy gains from automated feedback were modest and statistically significant for only one of ten models, that agents met structural requirements far more reliably than they improved accuracy, and that the single best agent-generated closure merely modified an existing scheme (Seifert & Beheng) rather than discovering a genuinely new one. They explicitly flag it as "not yet clear whether agentic AI can generate genuinely improved physical representations rather than primarily recombining ideas from existing approaches," and frame "increasingly self-improving models" only as future work — a clear gap between the self-improvement framing in the discussion and what the system actually demonstrates.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
