@@ -8,18 +8,19 @@ DATA = ROOT / "data" / "papers.tsv"
 PENDING_DIR = ROOT / "data" / "pending"
 PENDING_RE = re.compile(r"^data/pending/issue-(\d+)\.yml$")
 
-COLUMNS = ["id", "title", "url", "date", "venue", "tags", "subclass", "task", "criteria", "object",
-           "R", "r_evidence", "feedback", "loop", "accumulation", "rounds", "cost", "reversibility",
+COLUMNS = ["id", "title", "url", "date", "venue", "tags", "primary", "subclass", "task", "criteria",
+           "object", "R", "r_evidence", "feedback", "loop", "accumulation", "rounds", "cost", "reversibility",
            "claim", "evidence", "result", "limits", "reading", "confidence", "notes",
            "status", "confirmed_by", "confirmed_at"]
 CONFIRM_COLS = ["status", "confirmed_by", "confirmed_at"]
 # keys a contributor fills in data/pending/issue-N.yml (review_points is shown to the confirmer, not stored)
 PENDING_KEYS = [c for c in COLUMNS if c != "id" and c not in CONFIRM_COLS] + ["review_points"]
-REQUIRED = ["title", "url", "date", "tags", "reading"]
+REQUIRED = ["title", "url", "date", "tags", "primary", "reading"]
 
 LABELS = {
     "title": "Title", "url": "Link", "date": "First released", "venue": "Publication status",
-    "tags": "Domain tags", "subclass": "Subfield", "task": "Task", "criteria": "Inclusion criteria",
+    "tags": "Domain tags", "primary": "Primary domain", "subclass": "Subfield", "task": "Task",
+    "criteria": "Inclusion criteria",
     "object": "What is improved", "R": "Self-reference depth", "r_evidence": "Evidence for the depth",
     "feedback": "Feedback source", "loop": "Loop automation", "accumulation": "Accumulation",
     "rounds": "Improvement rounds", "cost": "Verification cost", "reversibility": "Failure reversibility",
@@ -147,11 +148,28 @@ def split_multi(value):
     return [x for x in SPLIT.split(value or "") if x]
 
 
+def default_primary(tags):
+    """The primary domain the domain tags settle, or '' when the annotator has to choose one.
+
+    A paper tagged 0 has primary 0; a paper with a single tag has that tag. Several tags without 0
+    need a decision: the domain the experiments mainly serve.
+    """
+    t = [x for x in (tags or "").split(";") if x]
+    if "0" in t:
+        return "0"
+    return t[0] if len(t) == 1 else ""
+
+
 def normalise(row):
-    """Canonical separators for multi-valued fields; trims everything else."""
+    """Canonical separators for multi-valued fields; trims everything else.
+
+    An empty primary domain is filled in when the domain tags settle it (see default_primary).
+    """
     r = {k: (v or "").strip() for k, v in row.items()}
     if r.get("tags"):
         r["tags"] = ";".join(sorted(set(re.findall(r"[0-4]", r["tags"]))))
+    if not r.get("primary"):
+        r["primary"] = default_primary(r.get("tags", ""))
     for key in MULTI:
         if r.get(key):
             r[key] = "; ".join(split_multi(r[key]))
@@ -163,7 +181,13 @@ def validate(r, where, legacy_ok=False):
     e = []
     for key in REQUIRED:
         if not r.get(key):
-            e.append(f"{where}: required field {LABELS[key]} ({key}) is empty")
+            hint = ""
+            if key == "primary" and r.get("tags"):
+                settled = default_primary(r["tags"])
+                hint = (f"; with the tags {r['tags']} it must be {settled}" if settled else
+                        f"; the tags {r['tags']} do not settle it, so give the domain the experiments mainly "
+                        "serve (one of the tags)")
+            e.append(f"{where}: required field {LABELS[key]} ({key}) is empty{hint}")
     for key, v in r.items():
         if key != "review_points" and v and ("|" in v or "\n" in v):
             e.append(f"{where}: {key} must not contain '|' or a line break")
@@ -173,6 +197,7 @@ def validate(r, where, legacy_ok=False):
         e.append(f"{where}: date must be YYYY-MM")
     if r.get("tags") and not re.fullmatch(r"[0-4](;[0-4])*", r["tags"]):
         e.append(f"{where}: tags must be digits 0-4 separated by ;")
+    e.extend(validate_primary(r, where))
     if r.get("R") and not re.match(rf"(R[0-4]|{UNCLEAR})", r["R"]):
         e.append(f"{where}: R must start with R0-R4, or be '{UNCLEAR}'")
     for key, allowed in (("feedback", FEEDBACK), ("criteria", CRITERIA)):
@@ -188,6 +213,21 @@ def validate(r, where, legacy_ok=False):
     if r.get("reading") and r["reading"] not in readings:
         e.append(f"{where}: reading must be one of: {', '.join(READING_NEW)}")
     return e
+
+
+def validate_primary(r, where):
+    """The primary domain is one of the domain tags, and 0 whenever the paper is tagged 0."""
+    p, tags = r.get("primary", ""), [t for t in r.get("tags", "").split(";") if t]
+    if not p:
+        return []
+    if not re.fullmatch(r"[0-4]", p):
+        return [f"{where}: primary must be a single domain digit 0-4"]
+    if tags and p not in tags:
+        return [f"{where}: primary {p} is not one of the domain tags ({r['tags']})"]
+    if "0" in tags and p != "0":
+        return [f"{where}: the paper is tagged 0, so primary must be 0 (the other tags only record "
+                "where it was evaluated)"]
+    return []
 
 
 def validate_confirmation(r, where):
@@ -213,13 +253,14 @@ def render_review(r, errors=(), source=""):
     def v(key):
         return r.get(key) or "—"
     tags = "; ".join(f"{t} {DOMAINS[t]}" for t in r.get("tags", "").split(";") if t in DOMAINS) or "—"
+    primary = f"{r['primary']} {DOMAINS[r['primary']]}" if r.get("primary") in DOMAINS else v("primary")
     link = f"[{r.get('title', '')}]({r['url']})" if r.get("url") else r.get("title", "")
     lines = [f"### Annotation awaiting confirmation: {link}", ""]
     if source:
         lines += [source, ""]
     lines += ["| Field | Value |", "| --- | --- |",
               f"| First released / publication status | {v('date')} / {v('venue')} |",
-              f"| Domain tags | {tags} |"]
+              f"| Domain tags | {tags} |", f"| Primary domain | {primary} |"]
     for key in ["subclass", "task", "criteria", "object", "R", "r_evidence", "feedback", "loop",
                 "accumulation", "rounds", "cost", "reversibility", "claim", "evidence", "result",
                 "limits", "reading", "confidence", "notes"]:

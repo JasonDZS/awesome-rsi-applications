@@ -473,7 +473,7 @@ footer code { font-family: var(--font-data); }
     thead.append(th);
   });
 
-  const DETAIL = ["title", "url", "date", "venue", "tags", "subclass", "task", "criteria", "object", "R",
+  const DETAIL = ["title", "url", "date", "venue", "tags", "primary", "subclass", "task", "criteria", "object", "R",
     "r_evidence", "feedback", "loop", "accumulation", "rounds", "cost", "reversibility", "claim", "evidence",
     "result", "limits", "reading", "confidence", "notes"];
   const detailRow = p => {
@@ -482,6 +482,7 @@ footer code { font-family: var(--font-data); }
       let v = p[k];
       if (!v) return;
       if (k === "tags") v = p.tags.map(d => cfg.domains[d]).join("; ");
+      if (k === "primary") v = cfg.domains[v] || v;
       const dd = k === "url" ? el("dd", {}, el("a", { href: v, target: "_blank", rel: "noopener" }, v)) : el("dd", {}, v);
       dl.append(el("dt", {}, cfg.labels[k] || k), dd);
     });

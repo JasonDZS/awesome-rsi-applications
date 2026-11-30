@@ -23,7 +23,8 @@ cfg = {
     "labels": pl.LABELS, "domains": pl.DOMAINS, "subfields": pl.SUBFIELDS, "levels": pl.LEVELS,
     "feedback": pl.FEEDBACK, "criteria": pl.CRITERIA, "enums": pl.ENUMS, "claims": pl.CLAIMS,
     "reading": pl.READING_NEW,
-    "papers": [{k: r[k] for k in ("id", "title", "url", "tags", "subclass", "R", "feedback", "evidence", "claim")}
+    "papers": [{k: r[k] for k in ("id", "title", "url", "tags", "primary", "subclass", "R", "feedback", "evidence",
+                                  "claim")}
                for r in rows],
     "rules": (ROOT / ".agents/skills/paper-reading/references/annotation-rules.md").read_text(encoding="utf-8"),
 }

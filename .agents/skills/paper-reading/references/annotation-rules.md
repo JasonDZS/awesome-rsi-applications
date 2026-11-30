@@ -24,6 +24,17 @@ One or more, written like `0;2`.
 
 Domain 0 and domains 1–4 are not mutually exclusive. A self-improving coding agent is tagged `0;1`. A self-evolving biomedical agent is tagged `2` only: how it improves itself is recorded in the self-reference depth and the improved object, not in the domain tag. Subfields of domain 0 are used only on papers tagged 0. Tag 1–4 by the domain of the experimental tasks; a paper with experiments in three domains gets three tags.
 
+## Primary domain (primary)
+
+Exactly one domain, written as a single digit, e.g. `2`. The survey has one chapter per domain: a paper is discussed in full only in the chapter of its primary domain, and the chapters of its other tags cite it in a sentence. The tables in the README stay grouped by domain tag.
+
+- The primary domain must be one of the paper's domain tags.
+- **One tag:** the primary domain is that tag.
+- **Tagged 0:** the primary domain is `0`, whatever the other tags. Tag 0 means that what is improved is a general-purpose agent or model; the other tags only record the domains of the tasks it was evaluated on.
+- **Several of domains 1–4 and no 0:** choose by the main purpose of the experiments, i.e. which domain the results are meant to advance. For example, a system that runs chemistry or biology experiments on a robotic laboratory platform is `2` (natural sciences), not `3`: the robot is the instrument, the scientific result is the goal. If the paper does not make the main purpose clear, put your recommendation in the field and the alternatives in the points to check.
+
+In an annotation file the field may be left empty when the tags settle it (one tag, or a tag 0); the scripts fill it in. With several of domains 1–4 and no 0 it must be filled in.
+
 ## Subfield (subclass)
 
 Use these names; several are separated by `; `.
