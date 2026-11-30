@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #64. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-Improving Embodied Foundation Models
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2509.15155
+
+# First released, YYYY-MM
+date: 2025-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: NeurIPS 2025
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition; Automated reward and curriculum design
+
+# Task: what the system does in the experiments
+task: A fleet of robots autonomously practices downstream manipulation tasks via online RL (LanguageTable block pushing, simulated Aloha bimanual peg insertion, and the novel BananaTable pushing task) using self-predicted rewards and success detection.
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The EFM policy's weights, fine-tuned by online RL (REINFORCE); the reward function and success detector are derived from the model's own steps-to-go predictions (a separate frozen Stage 1 checkpoint).
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 2.2 'Stage 2: Self-Improvement' and Algorithm 1: "we can perform online RL fine-tuning of the EFM on desired downstream tasks ... Perform N policy updates using REINFORCE loss"; the policy is initialized from a Stage 1 checkpoint and its weights are updated each iteration (R3). The RL procedure and reward definition are fixed; the reward/success signals come from a frozen EFM checkpoint, so nothing above R3 is changed.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On real-world LanguageTable, Stage 2 Self-Improvement raised Block2Block success from ~62-63% to ~87-88% with ~3% extra episodes; on simulated LanguageTable 45%->75% with ~10% extra robot time (vs 45%->60% from 8x more imitation data); on the novel BananaTable task ~63%->~85% in ~8 hours.
+
+# Failures and limitations: as reported in the paper
+limits: Pushing Self-Improvement beyond its performance peak degrades success rates (over-optimization of the shaped reward); reward models struggle on OOD failure states that lack recovery trajectories; on-policy REINFORCE with no data reuse forgoes off-policy data efficiency; Scratch (non-pretrained) reward models give high-variance, poor improvement; the real-world Aloha Self-Improvement experiment was not completed (time constraints); demonstrated on short-horizon tasks (long-horizon left to future work).
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: feedback: self-evaluation (Sec 2.2, reward/success derived from the EFM's own steps-to-go predictions, frozen Stage 1 checkpoint); loop: semi-automatic (Sec 4.1.2, one operator resets stations / terminates episodes). accumulation: multi-generation single lineage (Algorithm 1 outer loop). rounds: not reported as discrete iterations; ~20h real LanguageTable, ~8h BananaTable, <2%/~3% extra episodes, Aloha +2.5K episodes. cost: hours (real-robot runs ~8-20h). reversibility: retryable at a cost (physical robots, wear, resets). evidence: in-task (Self-Improvement run and evaluated on the same tasks; cross-instruction transfer only preliminary, Sec 6). Base model: PaLI 3B VLM, RT-2 policy parameterization; Stage 1 = BC + steps-to-go; Stage 2 = online REINFORCE (gamma=0.9, c=5e-2). Aloha real-world Self-Improvement not completed (Appendix J). First robotics/embodied (domain 3) entry in the list, so classification sets precedent.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does this paper belong in the list, i.e. does self-predicted-reward online RL on a robot count as self-reference/self-improvement rather than ordinary RL?** (affects: inclusion; see Sec 2.2 (reward derived from the EFM itself), Abstract, Algorithm 1)
+     - Option A: include. Evidence: The reward function and success detector are a function of the EFM itself (Sec 2.2: "derived from d(o,g), which is a function of the EFM itself"), and the model's own weights are improved by optimizing that self-generated signal across iterations -- closed loop, self-reference and accumulation are all met.
+     - Option B: include as R0 borderline case. Evidence: One could argue the RL procedure and reward definition are fixed and only a policy for one task domain is trained, so it is closer to a standard RL recipe than to system self-modification.
+     - Option C: exclude. Evidence: If self-predicted reward is judged to be ordinary reward shaping rather than genuine self-reference, this is just online RL fine-tuning.
+     - **Recommendation: A.** Include: the reward/success signals come from the model itself and the model's own weights improve by optimizing them, so all three criteria hold. Choose R0-borderline only if the maintainers decide a self-predicted reward is not real self-reference; exclude only if it is deemed plain RL.
+     - Annotator's choice: A (include).
+
+  2. **What is the self-reference depth -- R3 (weights updated) or R0 (a fixed optimizer improving an artifact)?** (affects: self-reference depth; see Sec 2.2, Algorithm 1, Appendix J)
+     - Option A: R3. Evidence: The EFM policy's weights are updated by online RL each iteration (Sec 2.2 "online RL fine-tuning of the EFM"; Appendix J broadcasts "updated model weights"), exactly as STaR (P001) is R3 for updating weights under a fixed procedure.
+     - Option B: R0. Evidence: annotation-rules: "an optimizer iteratively optimizes ... and the optimizer itself does not change -> R0" -- the RL algorithm and reward definition here are fixed.
+     - **Recommendation: A.** R3: the R0 'fixed optimizer' rule is for optimizers that improve external artifacts; here the optimizer improves the model's own weights, which is self-reference at the weight level. P001 (STaR) sets the precedent of R3 for a fixed procedure that updates weights.
+     - Annotator's choice: A (R3).
+
+  3. **What is the feedback source inside the loop -- self-evaluation only, or should simulation and real-world experiment be added because the loop runs through robots?** (affects: feedback source; see Sec 2.2, Appendix J; Sec 4.1.3 (sim Aloha success bonus))
+     - Option A: self-evaluation. Evidence: The reward (Eq.2) and success detector (Eq.3) are entirely the model's own steps-to-go predictions; there is no ground-truth environment reward in the loop (Sec 2.2).
+     - Option B: self-evaluation; simulation; real-world experiment. Evidence: Improvement data is gathered by executing on physical robots and in simulation (Sec 4.1-4.3, Appendix J); the sim Aloha run adds a small ground-truth success bonus (Sec 4.1.3).
+     - **Recommendation: A.** Self-evaluation: the signal that actually scores trajectories and drives the gradient is self-predicted, which also explains the reported over-optimization failure. Add simulation/real-world experiment if the maintainers treat the physical/sim rollout environment itself as a feedback source rather than just the scoring signal.
+     - Annotator's choice: A (self-evaluation).
+
+  4. **Is failure reversibility 'retryable at a cost' (physical robots) or 'fully reversible' (weights roll back)?** (affects: failure reversibility; see Sec 2.2 / 4.1.2 (bad configurations, resets), Appendix J)
+     - Option A: retryable at a cost. Evidence: The loop runs on real robots that can enter bad configurations needing resets (Sec 4.1.2) and consume robot time/wear; failed practice is retryable but not free.
+     - Option B: fully reversible. Evidence: The improvement object is model weights, which are checkpointed and can be rolled back (frozen Stage 1 checkpoints are retained).
+     - **Recommendation: A.** Retryable at a cost: unlike the purely-digital weight papers (P001, P006 = fully reversible), this loop acts through physical robots with real wear and resets. Choose fully reversible only if reversibility is annotated for the weight artifact rather than the physical loop.
+     - Annotator's choice: A (retryable at a cost).
+
+  5. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see Sec 4.1.2 (~20h runs), Sec 4.3.2 (~8h), Sec 2.2 (self-predicted reward))
+     - Option A: hours. Evidence: Real-world Self-Improvement runs took ~8-20 hours of robot practice; measuring a trustworthy success rate requires real/sim robot rollouts on this timescale.
+     - Option B: seconds to minutes. Evidence: The in-loop reward/success signal is a single model forward pass (steps-to-go prediction), effectively instantaneous.
+     - Option C: not reported. Evidence: The paper reports wall-clock run durations but never a per-evaluation verification cost explicitly.
+     - **Recommendation: A.** Hours: the trustworthy signal (real policy success) comes from robot rollouts over hours, matching the reported ~8-20h runs. Pick seconds-to-minutes if cost is read as the cheap self-predicted reward; pick not reported if only an explicit per-evaluation figure counts.
+     - Annotator's choice: A (hours).
+
+  6. **Which domain-3 subfield(s) fit -- both Robot skill acquisition and Automated reward and curriculum design, or just one?** (affects: subfield; see Sec 2 (data-driven reward), Sec 4.3.2 (novel skill acquisition))
+     - Option A: Robot skill acquisition; Automated reward and curriculum design. Evidence: Central contributions are both autonomously acquiring novel skills (Sec 4.3.2) and deriving a reward function/success detector without ground truth (Sec 2).
+     - Option B: Robot skill acquisition. Evidence: The headline result is autonomous acquisition of new robot skills; the reward design is a means to that end.
+     - **Recommendation: A.** Both: the self-derived reward function is a first-class contribution (it is what the title's 'Self-Improvement' names), alongside skill acquisition. Drop to Robot skill acquisition alone if the maintainers prefer a single primary subfield.
+     - Annotator's choice: A (Robot skill acquisition; Automated reward and curriculum design).
+
+  **Comparison with the existing list:** Most similar listed paper: P001 STaR (R3, feedback automated evaluation, multi-generation single lineage, fully automatic) -- both improve model weights under a fixed procedure using the model's own generations (so both R3, multi-generation single lineage). Differences: STaR filters self-generated rationales against ground-truth answers (automated evaluation, fully automatic, fully reversible, purely digital), whereas this paper scores with a self-predicted reward (self-evaluation) on a physical/sim robot loop (semi-automatic, retryable at a cost). No existing paper is in domain 3; P004 Gödel Agent and P006 DGM are self-modifying coding agents (R2-R4) and not comparable on the physical/embodied axis. The annotation is consistent with P001's treatment of a fixed procedure that updates weights as R3.
+
+  **Signals useful for the survey:** Claim-vs-evidence: the paper claims "self-improvement" but the loop is online RL optimizing a self-predicted reward (no "recursive" claim), and gains are in-task only, with cross-instruction transfer called merely "preliminary"; useful as a weak-end self-improvement case. Reported failure: "pushing Self-Improvement beyond its performance peak can degrade success rates" -- an explicit over-optimization/reward-gaming failure of a self-generated reward, a counterexample worth citing. Also the real-world Aloha experiment was never completed (Appendix J), so one embodiment's real-world results are simulation-only.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
