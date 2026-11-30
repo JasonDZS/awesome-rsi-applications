@@ -1,0 +1,51 @@
+# Builds the paper browser (tools/paper-browser/) from data/papers.tsv and publishes it to GitHub Pages.
+# The /confirm workflow pushes with GITHUB_TOKEN, which does not trigger `push` events, so this also
+# runs after every paper-confirm run.
+name: pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/papers.tsv
+      - scripts/paperlib.py
+      - tools/paper-browser/**
+      - .github/workflows/pages.yml
+  workflow_run:
+    workflows: [paper-confirm]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the page
+        run: |
+          python3 scripts/check_data.py
+          mkdir -p _site
+          python3 tools/paper-browser/build.py > _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
