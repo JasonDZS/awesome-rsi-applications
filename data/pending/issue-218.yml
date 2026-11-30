@@ -1,0 +1,123 @@
+# Annotation for the paper recommended in issue #218. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Governed Self-Evolution for Autonomous Investing: A Multi-Agent LLM System with an Invariant Core
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2610.30557
+
+# First released, YYYY-MM
+date: 2026-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Economics and finance
+
+# Task: what the system does in the experiments
+task: Nine role-specialised LLM agents trade a US equity portfolio on live Web data through a brokerage paper account; code grades every decision nightly and a quarterly reflector proposes gated prompt edits around an invariant core
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: prompts (the appended 'Learnings' sections of six editable agents) and the code-assembled shared memory
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: §4.3 'The evolvable periphery. What can change is the memory, rewritten daily by code, and the prompts of the four analysts, the Portfolio Manager and the Evening Analyst ... a marked Learnings section that the gate of §4.5 may append to. The Risk Manager and the Position Reviewer ... are absent from the Literal type of the proposal schema, so no self-edit can name them, and every rule above lives in code that no prompt reaches. A learning can change what an agent proposes; it cannot change how a proposal becomes an order, or relax a constraint.' §4.5: PromptLearning operation is Literal['append','retract'] to prompt text only.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; real-world experiment
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 98 nightly grading rounds and 2 quarterly self-evolution cycles (Q2 stage-only/withheld, Q3 applied live) over 102 trading days
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: days to weeks
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: irreversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (bounds self-evolution to a periphery; the loop cannot reach its core or the improvement process by type-level construction; does not use the word 'recursive')
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Over a five-month live paper-account deployment (102 trading days, 1,632 LLM calls, $455 API cost) the live book returned +5.0% vs SPY +12.4% at beta 0.16 and held a 24.6% sector drawdown to a 0.3% loss; the one applied quarterly learning produced its prescribed behaviour in 5/20 trigger replays vs 0/20 baseline and 0/20 controls, 99.9% of cited numbers were grounded, and no injected instruction was followed (0/10 across 3 payloads)
+
+# Failures and limitations: as reported in the paper
+limits: One configuration on a paper account (simulated fills, market impact ignored) over one rising window; overlapping forward horizons; only two quarterly cycles with one applied; replays of 14-20 inputs cannot rank variants by return; alpha not identifiable over 102 days; the Evening Analyst's own grades were optimistic (rated 134/163 sells correct, masking opportunity cost that only code-scoring exposed); 3 candidate number fabrications; a syntactic gate cannot tell whether a learning changes a decision
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R=§4.3 (evolvable periphery); feedback=§4.4 code grading of trades/forecasts + §3 R2 (signals computed from outcomes by code), outcomes are live real market prices in a paper account; loop=§5.1 (no human in trading) + §4.5 stage-only vs live-apply gate + §5.4 operators revised prompts/universe before Q3; accumulation=§4.5 append-only FIFO cap 10, reads previous quarter's reflection; rounds=§5.1/§5.4; cost=§4.6 'tens of dollars per experiment', §5.1 $455 total, but a trustworthy market outcome needs 5-20 day forward returns; reversibility=abstract 'every action is irreversible' vs §4.5 self-edits 'revert in one step'/git revert; evidence=§5.3-§5.4 replay on own recorded inputs, authors only, §6 'cannot rank variants by return'. CAUTION: the paper's own R1-R5 label its governed-self-evolution requirements (typed record, outcome grading, typed proposals, gated application, verification), NOT this repo's R-depth taxonomy. Open source: https://github.com/yebof/quant-agent
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does Steward belong in the list, and at what self-reference depth?** (affects: inclusion; see §4.3 (evolvable periphery) and §4.5 (PromptLearning type); §3 for the closed loop)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (grade->reflect->gate->verify, §3/§4.4-§4.6), self-reference (edits its own agents' prompts via appended Learnings, §4.3), accumulation (append-only, FIFO cap 10, carried across quarters, §4.5); R1 because only prompts/memory change.
+     - Option B: include as R0 borderline case. Evidence: If one judges that appending LLM-proposed learnings is applied so conservatively (one learning applied in one cycle) that there is effectively no self-referential improvement, only a closed loop.
+     - Option C: exclude. Evidence: No reading supports exclusion; the system clearly edits part of itself and reuses the edits.
+     - **Recommendation: A.** All three inclusion criteria are clearly met and the system edits its own prompts (R1), so include. R0-borderline would only apply if the self-edits did not count as self-reference, which they do (the Learnings sections are read by the agents in later rounds).
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be tagged finance only (4), or also AI R&D itself (0) because the contribution is a self-evolution mechanism?** (affects: domain tags; see Abstract, §1, §4 (the governed-self-evolution mechanism) vs §5 (all experiments are equity trading))
+     - Option A: 4. Evidence: All experimental tasks are US equity trading; the self-evolution improves the trading agents' prompts, tightly tied to one application domain. The annotation rule says tag 0 is for 'general-purpose AI that improves itself, not tied to one application domain', and treats single-domain policy improvement as not 0.
+     - Option B: 0;4. Evidence: The headline contribution (C3, 'Governed self-evolution') is a general, domain-agnostic mechanism for an agent to edit its own prompts under a gate, i.e. agent self-improvement (a domain-0 subfield), demonstrated in finance.
+     - **Recommendation: A.** The self-evolution is entirely in service of the finance task and the edited prompts are the trading agents', so by the 'not tied to one application domain' test it reads as a single-domain application (tag 4). Choose 0;4 if maintainers judge the governed-self-evolution mechanism itself to be a general agent-self-improvement contribution worth surfacing under domain 0.
+     - Choice: A (4). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is failure reversibility 'irreversible' (the trading framing) or 'fully reversible' (the self-evolution edits)?** (affects: failure reversibility; see Abstract/§1 vs §3/§4.5)
+     - Option A: irreversible. Evidence: Abstract/§1: 'every action is irreversible and scored daily in money'; a filled trade cannot be undone.
+     - Option B: fully reversible. Evidence: §3/§4.5: the self-evolution edits (the RSI loop's output) 'can revert in one step' and 'one git revert undoes a quarter of evolution'; and the deployment was a paper account, so 'no capital was at risk'.
+     - Option C: retryable at a cost. Evidence: A bad trade loses (paper) money but the system keeps trading; losses are small and recoverable over time, matching 'small losses of real money'.
+     - **Recommendation: A.** The paper's central framing is that trading actions are irreversible, which is why it makes the self-evolution reversible; the consequential actions are the trades. Choose 'fully reversible' if the field is meant to capture only the improvement-loop's edits (which are reversible by design), or 'retryable at a cost' to reflect the paper account.
+     - Choice: A (irreversible). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the loop's feedback 'automated evaluation' only, or also 'real-world experiment' because outcomes are live market prices?** (affects: feedback source; see §4.4 (code grades against realised outcomes), §3 (R2), §5.1 (live deployment, paper account))
+     - Option A: automated evaluation; real-world experiment. Evidence: Grades are computed by code (automated) from realised outcomes that are live real-time market prices in a forward deployment (§5.1 'real-time Web data ... recorded before its outcome existed').
+     - Option B: automated evaluation. Evidence: The signal is code comparing decisions to market returns; it is a paper account with simulated fills and no market impact, so arguably not a true real-market experiment.
+     - **Recommendation: A.** The outcomes driving evolution are genuinely real, live market prices (not a backtest), computed into grades by code, so both labels fit. Drop 'real-world experiment' if maintainers treat a paper account (simulated fills, no capital/market impact) as not a real-market experiment, leaving automated evaluation.
+     - Choice: A (automated evaluation; real-world experiment). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the self-evolution loop 'semi-automatic' or 'fully automatic'?** (affects: loop automation; see §5.1, §4.5, §5.4)
+     - Option A: semi-automatic. Evidence: The gate has a stage-only lane 'written to a file for human review' (§4.5), Q2 ran stage-only/withheld, and 'the operators had also revised other prompts and the universe before the [Q3] cycle' (§5.4).
+     - Option B: fully automatic. Evidence: No human intervened in trading (§5.1); the Q3 gate applied a learning live as a one-file commit with no human in that apply step (§5.4).
+     - **Recommendation: A.** The evolution loop supports and used human review (Q2 stage-only) and operators revised prompts/universe around cycles, so overall it is semi-automatic. Choose 'fully automatic' if the loop is judged only on the live-apply path actually exercised in Q3.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see §4.6, §5.1, §5.2-§5.3)
+     - Option A: days to weeks. Evidence: A trustworthy grade of a trade/forecast needs forward market returns at 5/10/20 trading days, and the quarterly reflector digests 90 days (§5.2-§5.3, §4.5).
+     - Option B: seconds to minutes. Evidence: The paper reports replay experiments at 'tens of dollars per experiment' running in minutes (§4.6, §5.4), and session wall-clock of ~10 min (Appendix D).
+     - Option C: not reported. Evidence: The paper reports compute/dollar cost but never frames a 'time to a trustworthy evaluation' directly.
+     - **Recommendation: A.** A trustworthy market outcome inherently requires days-to-weeks of forward prices, which is what the grades and the quarterly digest use; the 'tens of dollars / minutes' figures are replay compute cost, not the time for a real outcome. Choose seconds-to-minutes if the field is meant to capture only the replay-verification compute.
+     - Choice: A (days to weeks). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No finance/economics paper is in the list yet, so Steward would be the first domain-4 entry. Closest by mechanism: P005 (A Self-Improving Coding Agent, R2) and P004 (Gödel Agent, R4) both have an agent editing parts of itself in a closed, accumulating loop, and P003 (AI Scientist) is a comparable governed/automated pipeline — but all three are domain-0 AI R&D. Steward is deliberately shallower at R1 (prompt/Learnings edits only) because its design forbids the loop from touching its code or the improvement process, consistent with the annotation rule that a growing prompt/memory periphery is R1. Feedback (automated evaluation) matches P001-P006; its loop is semi-automatic (vs fully automatic for P002-P006) and accumulation is multi-generation single lineage (like P001/P004), not the open-ended archive of P002/P003/P005/P006.
+
+  **Signals useful for the survey:** Useful for the survey as a deliberately bounded, anti-recursive "self-evolution": the type system makes the invariant core and the improvement process itself unreachable by any self-edit, the opposite design choice to R4 systems. Claim-vs-evidence gaps the authors themselves flag: the one applied learning's effect on returns could not be measured (replays 'cannot rank variants by return'), alpha is 'not identifiable over 102 days', and the LLM's own self-grades were optimistic (Evening Analyst rated 134/163 sells correct, hiding opportunity cost that only code-scoring exposed) — a concrete instance of the self-grading failure mode (F1) the paper designs against. Also a clean safety result: 0/10 prompt-injection payloads followed across three attack types, and a syntactic gate shown insufficient without a semantic (replay) check.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
