@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #268. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-Evolving Time-Series Forecasting Agents with Episodic Memory and Online Policy Learning
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.32689
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Forecasting
+
+# Task: what the system does in the experiments
+task: Online time-series point forecasting: for each forecasting instance a frozen LLM controller selects one of six forecasting tools (Seasonal Naive plus five time-series foundation models) to produce the forecast, replayed over 29 GIFT-Eval configurations
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Episodic memory of completed forecasting instances and an online tool-ranking policy (a lightweight MLP) that supply retrieved evidence and ranking guidance to the frozen LLM; LLM parameters are not updated
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Abstract: "continually self-evolve through feedback from completed forecasting instances without updating the parameters of the LLM"; Section 3.2 builds episodic memory from completed instances; Section 3.3: "FASE implements this policy state using a lightweight predictor g_theta, which is updated online"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 500-5,000 forecasting instances per configuration (29 configs); episodic memory updated every instance, online policy first fit at 100 instances then updated every 25 instances
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Over 29 GIFT-Eval configs FASE gives the lowest normalised MASE 0.679 / MAE 0.622 / RMSE 0.643, cutting MAE 9.1% vs best foundation model TiRex-2 and 10.8% vs Uniform Ensemble; cumulative MASE gain over a memory/policy-free Base Agent rises from 3.8% at 25 instances to 8.6% at 500
+
+# Failures and limitations: as reported in the paper
+limits: Probabilistic (CRPS) gains inconsistent - FASE second to TiRex-2 (0.497 vs 0.489) and below Uniform Ensemble by CRPS rank because feedback prioritises point error; memory and policy each still yield worse actions on about 20-24% of instances (degradation 2.2%); CRPS does not lead on long horizons; memory and policy are reinitialised for every configuration
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: LLM controller is Qwen3.8-27B-FP8, frozen (Section 4.2, Table 6). feedback=automated evaluation: forecast errors computed against revealed ground-truth targets (Appendix B), no human or learned judge. loop=fully automatic replay (Appendix B). accumulation: recent (100) and long-term (900) memory pools with retention-based promotion/eviction (Section 3.2), persisting across series within a configuration but "reinitialised for every new configuration" (Appendix B); the online policy MLP is a single evolving lineage. rounds: Section 4.2 / Table 6, Appendix A. cost: no timing reported. evidence in-task: adaptation and evaluation on the same per-configuration stream (Sections 5.1-5.2). R open question: the online policy is a neural MLP retrained on new data with AdamW (Section 4.2), which a strict reading could call R3; recommended R1 because the LLM is frozen and the ranker only supplies advisory textual guidance. tags open question: P035 ForeDreamer (a sibling self-evolving forecasting agent) is tagged 0;4.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does training the online MLP ranker on completed instances make this R3, or is it R1 (memory plus a tool-selection policy)?** (affects: self-reference depth; see Section 3.3 (policy predictor), Section 4.2 and Table 6 (training details); Abstract)
+     - Option A: R1. Evidence: The LLM controller is frozen (Abstract: "without updating the parameters of the LLM"); the improved state the agent consults is episodic memory plus a tool ranking rendered as text, and the LLM still freely selects the tool - an experience/tool-policy library, the R1 family (rules: "A growing tool, skill or experience library -> R1").
+     - Option B: R3. Evidence: The online policy is a neural MLP (2(8H)->2048->128->6) retrained on new data with AdamW, uniform minibatch sampling and periodic updates (Section 4.2); the rules state "Only retraining on new data is R3", and the Policy-Only ablation shows this trained ranker alone improves MASE from 0.758 to 0.687 (Table 3).
+     - **Recommendation: A.** The core agent (the LLM) is frozen and the ranker's output is advisory guidance the LLM may override, so the self-reference sits at the memory/tool-policy level. Choose R3 if the maintainer counts the online-trained auxiliary ranker's weights as the system updating weights of part of itself.
+     - Annotator's choice: A (R1).
+
+  2. **Tag domain 0 (AI R&D itself) in addition to 4, or domain 4 only?** (affects: domain tags; see Section 2.3 "Self-Evolving LLM Agents"; Section 3; taxonomy carve-out in annotation-rules)
+     - Option A: 4. Evidence: FASE accumulates memory and trains a tool-selection policy for one application domain (forecasting); the rule says "Work that only trains a policy for one application domain ... is not tagged 0." Subfield Forecasting (domain 4).
+     - Option B: 0;4. Evidence: The paper is framed as a self-evolving agent (Section 2.3); the sibling entry P035 ForeDreamer, also a self-evolving forecasting agent, is tagged 0;4 with subfield "Agent self-improvement; Forecasting".
+     - **Recommendation: A.** Unlike P035 (which evolves procedural subagent workflows and executable MemTools = agent scaffolding), FASE only accumulates episodic memory and a forecasting-tool ranking, matching the "policy for one application domain" carve-out. Pick 0;4 (and add subfield "Agent self-improvement") if the maintainer prefers to treat any self-evolving agent as domain 0 for consistency with P035.
+     - Annotator's choice: A (4).
+
+  3. **Is accumulation best described as an open-ended archive or a single evolving lineage?** (affects: accumulation; see Section 3.2 (memory pools); Appendix B (persistence and reset))
+     - Option A: open-ended population or archive. Evidence: Episodic memory maintains a recent pool (100) and long-term pool (900) of past-case entries with retention-based promotion and eviction, queried by similarity retrieval (Section 3.2) - the same label used for P035's memory archive.
+     - Option B: multi-generation single lineage. Evidence: The online policy is a single MLP successively re-fit over updates, and memory accumulates as one growing experience store that is reset per configuration (Appendix B).
+     - **Recommendation: A.** The dominant persistent structure is a bounded experience archive queried by retrieval. Choose single lineage if the maintainer weights the single evolving policy MLP over the memory archive; note both are reinitialised per configuration.
+     - Annotator's choice: A (open-ended population or archive).
+
+  4. **Is the improvement in-task or cross-task?** (affects: evidence strength; see Sections 5.1-5.2; Appendix B)
+     - Option A: in-task. Evidence: Self-evolution and gains are measured on later instances of the same configuration the agent adapts on, and memory/policy are reset per configuration (Appendix B); held-out time periods of the same task count as in-task.
+     - Option B: cross-task. Evidence: Aggregate gains span 29 heterogeneous configurations across 7 domains that were not used to tune any shared parameters.
+     - **Recommendation: A.** Each configuration's memory and policy are learned and evaluated on that same stream (reset per config), so improvement is within-task rather than transfer to tasks unseen during adaptation.
+     - Annotator's choice: A (in-task).
+
+  5. **Does the paper belong in the list?** (affects: inclusion; see Abstract; Section 3; Section 5.2)
+     - Option A: include. Evidence: Closed loop (forecast -> error feedback when target revealed -> state update), self-reference (improves the agent's own episodic memory and tool-selection policy), and accumulation (state persists and shapes later instances) are all met, and self-evolution is demonstrated (Section 5.2).
+     - Option B: include as R0 borderline case. Evidence: If the improved memory/policy were judged to be purely external artifacts rather than part of the system, only the closed loop would clearly hold.
+     - **Recommendation: A.** All three inclusion criteria are clearly met and the agent demonstrably self-evolves within each stream; the memory and policy are consulted by the agent itself, so they are not external artifacts.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar is P035 ForeDreamer (self-evolving forecasting agent, R1, automated evaluation, fully automatic, in-task). FASE is consistent with it on R1, automated evaluation, fully automatic loop, and in-task evidence. The main divergence is tags: P035 is tagged 0;4 because it evolves procedural subagent workflows and executable MemTools (agent scaffolding), whereas FASE only accumulates episodic memory and a forecasting-tool-selection policy, so I recommend domain 4 only and flag the inconsistency for the maintainer. Both treat an accumulating retrieval memory as "open-ended population or archive".
+
+  **Signals useful for the survey:** The "self-evolving" claim is modest and honestly reported: net MASE gain ~9.7% with 2.2% degradation, worse actions on ~20-24% of instances, and no probabilistic (CRPS) improvement (FASE second to TiRex-2). Self-evolution is shown only within each configuration's stream (memory and policy reset per configuration), so there is no cross-task transfer. The frozen-LLM-plus-online-trained-auxiliary-ranker design is a clean test case for the R1/R3 boundary in the survey.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
