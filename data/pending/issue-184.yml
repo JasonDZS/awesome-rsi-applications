@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #184. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-Harness: Harnesses That Improve Themselves
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2606.09498
+
+# First released, YYYY-MM
+date: 2026-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Software engineering
+
+# Task: what the system does in the experiments
+task: A fixed LLM iteratively improves its own operating harness (instructions, tools, runtime policies, subagents/middleware) from clustered execution-trace failures, validated by regression tests; run with MiniMax M2.5, Qwen3.5-35B-A3B and GLM-5 on Terminal-Bench-2.0, SWE-bench Verified and AppWorld
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's own operating harness: system prompt/instructions, tools, memory, runtime-control policies, verification rules, subagents and middleware (the non-parametric scaffold around a fixed model)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.1 & 4.1: harness is "the non-parametric scaffolding that governs how a fixed language model is deployed" and Self-Harness "can only change the harness definition file that configures how DeepAgent is instantiated and controlled"; retained edits include "subagent-based decomposition and middleware creation" and runtime-control policies (Section 1, Appendix B), while "the model weights and evaluator remain fixed; only the surrounding harness is modified" (Figure 2 caption). The fixed improvement loop (weakness mining, acceptance rule, Algorithm 1) is not modified, so not R4.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: T (rounds) and proposal width K not reported numerically; representative evolution trajectories span up to ~15-20 candidate evaluations per run (Figure 4)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (states it studies bounded harness edits, not open-ended self-improvement)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: All nine model-benchmark combos improve on both splits; overall pass e.g. GLM-5 on AppWorld 44.4%->85.0% (+40.6 pts), Qwen3.5-35B-A3B on AppWorld 22.5%->52.2% (+132% rel.), Terminal-Bench-2.0 Qwen3.5 18.0%->36.7%, SWE-bench Verified Qwen3.5 19.5%->41.5%, with no promoted harness degrading either split
+
+# Failures and limitations: as reported in the paper
+limits: Studies bounded edits under fixed benchmarks, not open-ended self-improvement; accepted edits may reflect benchmark-specific failure patterns; depends on quality of verifier outcomes and trace records; pass-rate non-regression alone is a weak gate for higher-stakes changes; multimodal and unstable-network tasks excluded from the Terminal-Bench set
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R: Section 3.1/4.1 and Fig 3 editable interface (subagents, runtime policy, middleware) => scaffold/code = R2; improvement loop (Algorithm 1) fixed, so not R4; same fixed model operating under current harness is the proposer (self-reference), unlike ADAS/P002 where the meta-agent designs external agents (R0). Feedback: automated evaluation via benchmark official verifiers and pass-count non-regression rule (Section 3.4, Algorithm 1). Loop: fully automatic, "automatic promotion gate" (Section 4.1). Accumulation: single evolving active harness lineage h0,h1,... with rejected candidates only logged (Section 3.1, Algorithm 1) -> multi-generation single lineage, unlike DGM/SICA archives. Rounds/cost: T and K not given; per-task timeouts in Appendix A.2 but no total wall-clock -> cost not reported. Evidence: held-in/held-out are splits of the same benchmark (in-task per repo rule); authors' own evaluations. Models: MiniMax M2.5, Qwen3.5-35B-A3B, GLM-5 (Section 4.1). Open: whether AppWorld warrants a domain-4 tag; whether retained edits are mostly scaffold (R2) or prompt/tool additions (R1).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Are the retained harness edits scaffold/control-flow code (R2) or essentially prompts, instructions and tool additions (R1)?** (affects: self-reference depth; see Section 3.1 (harness definition), Figure 3 (editable interface), Section 4.3 and Appendix B (retained edits))
+     - Option A: R2. Evidence: Retained edits include "subagent-based decomposition and middleware creation" (Section 1), an enabled runtime-control policy with tool-message limits, tool-error-triggered middleware, and patch-verifier/state-auditor subagents (Appendix B.2, B.3); Self-Harness "can only change the harness definition file that configures how DeepAgent is instantiated and controlled" (Section 4.1). The paper insists "improving them requires changing more than prompt text" (Section 2).
+     - Option B: R1. Evidence: Many editable surfaces are instructions/prompts (build_system_prompt, build_execution_instruction, build_verification_instruction) and tool configs (Figure 3); some retained edits are purely prompt-level guards, e.g. Qwen3.5 on AppWorld keeps "two prompt-level guards" (Appendix B.3).
+     - **Recommendation: A.** The harness is defined as the agent's scaffold and the edits modify control structure (runtime policies, subagents, middleware, orchestration) in a code definition file, matching how DGM (P006) and SICA (P005) were annotated R2. Choose R1 only if the confirmer judges that, across the promoted harnesses actually reported, the edits reduce to prompt text and tool additions rather than changes to control flow.
+     - Choice: A (R2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Does the never-shown held-out split make this cross-task evidence, or is it in-task because it is a held-out portion of the same benchmark?** (affects: evidence strength; see Section 4.1 (splits), Section 4.2 (main results))
+     - Option A: in-task. Evidence: Held-in and held-out are both splits of the same benchmarks used for tuning (Terminal-Bench-2.0, SWE-bench Verified, AppWorld); the annotation rule says "held-out test sets of the same benchmark ... count as in-task"; no transfer to a different benchmark/domain is reported and all evaluations are the authors' own.
+     - Option B: cross-task. Evidence: The held-out split's traces are "never used as inputs to the evaluation system" and "never shown to the proposer" (Section 3.4, 4.1), and held-out relative gains sometimes exceed held-in gains (Section 4.2), which the authors frame as transfer to unseen tasks.
+     - **Recommendation: A.** By this repo's explicit rule, a held-out split of the same benchmark is in-task; the held-out gate is a regression test, not a new task/domain. Choose cross-task only if the confirmer treats the proposer-hidden held-out split as a genuinely different task distribution.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is accumulation a single evolving harness lineage or an open-ended population/archive?** (affects: accumulation; see Section 3.1 (lineage), Algorithm 1 (merge/reject))
+     - Option A: multi-generation single lineage. Evidence: Section 3.1: "operates over a lineage of harnesses h0, h1, ..."; Algorithm 1 merges accepted edits into h_{t+1} and rejected candidates are "logged but do not change the active harness" (no branchable archive of past harnesses).
+     - Option B: open-ended population or archive. Evidence: Each round generates K parallel candidate branches and logs all audited candidates (Section 3.3, 3.4), which resembles maintaining an archive of explored edits.
+     - **Recommendation: A.** There is one active harness that advances h_t -> h_{t+1}; rejected branches are only logged for audit and are not re-selected as parents, unlike the branchable archives in DGM (P006) and SICA (P005). Choose population/archive only if the confirmer finds the logged candidates are later used as alternative starting points.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should AppWorld (consumer-app API workflows) add a domain-4 (deployed service agents) tag, or stay within 0;1?** (affects: domain tags; see Section 4.1 (AppWorld description), Appendix B.3 (Venmo/Spotify cases))
+     - Option A: 0;1. Evidence: All three benchmarks are digital agentic coding/tool-use benchmarks run in sandboxes (Terminal-Bench containers, SWE-bench Docker, AppWorld simulated apps); domain 1's definition is "the loop runs only through digital environments".
+     - Option B: 0;1;4. Evidence: AppWorld tasks interact with consumer-app APIs (Venmo payments, Spotify, shopping) resembling a deployed personal-assistant/service agent, which maps to domain 4 "Deployed service agents".
+     - **Recommendation: A.** AppWorld is a simulated coding/tool-use benchmark, not a deployed service, and the loop runs purely through digital environments, so 0;1 is the cleaner fit. Choose 0;1;4 if the maintainers treat AppWorld-style assistant tasks as the deployed-service-agents subfield.
+     - Choice: A (0;1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Does the paper belong in the list, and is it a full entry or an R0 borderline case?** (affects: inclusion; see Section 3 (loop), Section 3.1 (self-reference to own scaffold))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (propose->regression-test->accept->next round), self-reference (the same fixed model edits the scaffold it then operates under), and accumulation (edits merged into the harness lineage).
+     - Option B: include as R0 borderline case. Evidence: If the modified harness is viewed as an external artifact the model produces (like a generated program) rather than part of the system itself, only the closed loop would clearly hold.
+     - **Recommendation: A.** The proposer runs under the current harness and edits the scaffold governing its own future behaviour, which is genuine self-reference (the paper's explicit framing vs ADAS's external agent design), so this is a full R2 entry, not an R0 borderline case.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P006 Darwin Gödel Machine (R2, automated evaluation, fully automatic, cross-task, open-ended archive) and P005 SICA / A Self-Improving Coding Agent (R2, automated evaluation, fully automatic, in-task, archive); both edit the agent's own code/scaffold while holding a fixed improvement loop, exactly as Self-Harness does, so R2 and automated-evaluation are consistent. Two differences are deliberate: (1) accumulation is a single evolving harness lineage here (rejected candidates only logged) rather than a branchable archive, so I annotate multi-generation single lineage, unlike DGM/SICA; (2) evidence is in-task (held-in/held-out are splits of the same benchmark, authors' own eval), matching SICA rather than DGM's cross-task. Contrast with P002 ADAS (R0): ADAS's meta-agent designs external agents and does not change itself, whereas Self-Harness's fixed model edits the scaffold it then runs under, giving self-reference and R2.
+
+  **Signals useful for the survey:** Useful for the survey: (1) an explicit claim-vs-scope gap — the model is the sole optimizer yet the acceptance signal is purely benchmark pass-count non-regression, and the authors stress it is "bounded harness edits ... not open-ended self-improvement"; (2) a conservative promotion rule (improve one split, never degrade the other) that guards against single-split overfitting, a cleaner gate than many archive methods; (3) authors note accepted edits "may still reflect benchmark-specific failure patterns" and that pass-rate non-regression alone is insufficient for higher-stakes changes — a self-reported reliability limitation; (4) single-lineage, fully reversible, auditable edits make it a comparatively low-risk point in the RSI design space. Caveat: models (MiniMax M2.5, Qwen3.5-35B-A3B, GLM-5) and cited works are dated 2026 and could not be independently cross-checked.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
