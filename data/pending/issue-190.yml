@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #190. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Eco3S: Complex Socio-Economic System Simulation via Agent-Based Models
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2607.26588
+
+# First released, YYYY-MM
+date: 2026-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Social simulation; Economics and finance
+
+# Task: what the system does in the experiments
+task: From a natural-language research request, automatically designs, implements and iteratively refines an LLM agent-based simulation of a socio-economic scenario (canal decay/rebellion, origins of governance, information propagation, financial herding, Schelling segregation) and auto-analyses the results
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The generated simulation artifacts: simulation design, Python simulator scripts, runtime configurations and the simulated agents' prompt templates
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Auto-simulation, Results Analysis and Configuration Optimization: "The ProjectMasterAgent then instructs the CodeArchitectAgent to adjust the relevant parameters or logic before triggering a new iteration." The adjusted objects are the generated simulator code/config/prompts, not the SAR agents themselves.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation; automated evaluation; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: up to 10 refinement iterations (converged within 5 in experiments)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Reproduces established economic findings: canal-adjacent towns show a 125% higher rebellion rate vs a 117% empirical benchmark (Cao & Chen 2022), within 8 percentage points of the reported effect; under broadcasting, common knowledge cuts conversation volume 64.6% vs the 63% field-study decrease; SAR converges within 5 refinement iterations
+
+# Failures and limitations: as reported in the paper
+limits: Black-box LLM reasoning limits transparency/validation; physical environment is simplified; evaluating validity without historical benchmarks remains challenging; outcomes depend on base-model reasoning capacity (Qwen3-8B gave inconsistent trajectories)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources — date: arXiv:2607.26588v1, 29 Jul 2026. venue: AAAI-2027 copyright template on p.1 but no acceptance stated; recommend arXiv preprint. tags/subclass: all experiments are socio-economic simulations (Experiments section), so domain 4 only — not domain 0, because what is refined is the generated simulation code, not the agents' own scaffold. feedback: ResearchAnalystAgent scores against self-generated KPIs/design doc (self-evaluation); stack-trace-driven code repair (automated evaluation); optional researcher intervention (human review); the historical benchmarks (Cao & Chen 2022, etc.) appear in final validation, not clearly inside the loop. loop: framework is 'Auto-simulation With Human Feedback' with optional fixed-point intervention, but reported auto-simulation runs converged from a prompt. accumulation/rounds: K ≤ 10, converged within 5. cost: only big-O complexity reported, no time. reversibility: pure-software loop. claim: SAR called 'self-corrective', no RSI/self-improvement claim in title/abstract. evidence: same framework across 7 distinct scenarios + 5 LLMs, authors' own evaluation. Open questions in review_points.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does Eco3S belong in the list, and at what self-reference depth? The SAR loop refines the generated simulation (code/config/prompts), not the four SAR agents themselves — does anything in the system improve itself?** (affects: inclusion; see Auto-simulation section (SAR: 'adjust the relevant parameters or logic before triggering a new iteration'); Configuration Generation (what CodeArchitectAgent produces))
+     - Option A: include as R0 borderline case. Evidence: Closed loop (generate→analyze→refine) plus accumulation, but the improved object is the external simulation artifact; the SAR agents' own prompts/code are fixed. Same shape as listed P002 (ADAS) and P003 (The AI Scientist), both R0.
+     - Option B: exclude. Evidence: If one reads SAR as mere code-repair/parameter-tuning of a one-off product with no self-referential component, it could be seen as outside the list's scope.
+     - **Recommendation: A.** The loop clearly meets closed-loop + accumulation and matches how ADAS/The AI Scientist were included as R0; exclude only if maintainers decide a pure external-artifact optimizer with no self-reference should not be listed at all.
+     - Choice: A (include as R0 borderline case). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the SAR improvement loop fully automatic, semi-automatic, or human-in-the-loop?** (affects: loop automation; see Auto-simulation (Human Feedback Control: 'Researchers can intervene at critical stages') and Auto-simulation experiments ('initiated from high-level research prompts ... All cases converge within the prescribed iteration limits'))
+     - Option A: semi-automatic. Evidence: Framework is titled 'Auto-simulation With Human Feedback'; researchers may intervene at fixed checkpoints (post-design, post-code-generation), but the analyze→refine loop runs on its own.
+     - Option B: fully automatic. Evidence: The four reported auto-simulation phenomena were generated from high-level prompts and 'converge within the prescribed iteration limits' with no described human step.
+     - Option C: human-in-the-loop. Evidence: The paper repeatedly frames the system as 'human-in-the-loop' and integrates researcher feedback into the refinement.
+     - **Recommendation: A.** Human involvement is presented as optional intervention at fixed stages while the loop can run autonomously, which fits semi-automatic. Choose fully automatic if the human role is judged purely optional; choose human-in-the-loop if the maintainers treat the advertised human feedback as continuous and part of the signal.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the signal inside the refinement loop — is it self-evaluation only, and should automated evaluation and human review also be listed? Are the historical benchmarks part of the loop?** (affects: feedback source; see Auto-simulation (Simulation Execution: stack-trace repair; Results Analysis: analyst evaluates against KPIs/design doc; Human Feedback Control))
+     - Option A: self-evaluation; automated evaluation; human review. Evidence: Analyst (a system LLM) scores against self-generated KPIs (self-evaluation); execution failures trigger code repair (automated evaluation); researchers may intervene (human review).
+     - Option B: self-evaluation; automated evaluation. Evidence: If optional human intervention is not counted as an in-loop signal, only the analyst's self-judgement and the run/fail code check remain.
+     - Option C: self-evaluation. Evidence: If stack-trace repair is seen as plumbing rather than an evaluation signal, the sole decision signal is the analyst judging plausibility against the design document.
+     - **Recommendation: A.** All three signals appear in the SAR description; drop human review if the human role is deemed non-essential, and note that the external historical benchmarks (Cao & Chen etc.) seem used for final validation, not inside the loop.
+     - Choice: A (self-evaluation; automated evaluation; human review). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Experiments, Comparison with Baseline, and Auto-simulation (four auto-generated phenomena))
+     - Option A: cross-task. Evidence: The same framework replicates three distinct established studies and auto-generates four further phenomena (financial herding, asset bubbles, Schelling segregation) it was not built for, across five LLM backends.
+     - Option B: in-task. Evidence: Each simulation is refined specifically to match the target scenario's expected trends, so per-scenario the 'improvement' is shown on the very objective it was tuned to.
+     - **Recommendation: A.** The framework generalises across many scenarios/domains and backends, which reads as cross-task; prefer in-task if the confirmer judges that SAR merely fits each simulation to its own pre-specified target. No independent third-party evaluation, so 'independently verified' does not apply.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **How should the authors' claim be recorded given SAR is called a 'self-corrective mechanism'?** (affects: authors' claim; see Abstract: '(3) Simulation-Analysis-Refinement Paradigm, a self-corrective mechanism that iteratively refines experimental designs')
+     - Option A: not claimed. Evidence: Neither title nor abstract uses 'self-improvement' or 'recursive self-improvement'; 'self-corrective' refers to correcting the generated simulation design.
+     - Option B: self-improvement (describes SAR as a 'self-corrective mechanism that iteratively refines experimental designs'). Evidence: 'self-corrective ... iteratively refines' is adjacent to self-improvement phrasing, if read loosely.
+     - **Recommendation: A.** The repository judges the claim by title/abstract wording of 'self-improving/self-evolving'; 'self-corrective' of an external artifact falls short of that, so 'not claimed' is the better fit, with the alternative recorded for the survey.
+     - Choice: A (not claimed). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P002 ADAS (R0; closed loop; accumulation; automated evaluation; cross-task) — a meta-agent that designs other agents (external artifacts) without changing itself, the same R0 shape as Eco3S's SAR generating/refining simulations. P003 The AI Scientist (R0; closed loop; accumulation; automated evaluation; self-evaluation; fully automatic) — an end-to-end automated-research pipeline that produces external artifacts, very close to Eco3S's auto-research workflow, and it also mixes automated and self-evaluation signals. My draft is consistent with both: R0, 'closed loop; accumulation', and an evaluation signal dominated by self-evaluation. Eco3S differs from P002/P003 in domain (social-science/economic simulation, tag 4, vs AI R&D) and in its optional human-in-the-loop checkpoints, which is why I set loop to semi-automatic rather than P003's fully automatic.
+
+  **Signals useful for the survey:** Useful for the survey: (1) a claim–evidence gap — SAR uses a 'diagnostic-guided satisficing' signal (an LLM analyst judging plausibility against self-generated KPIs), i.e. a self-evaluation loop with no in-loop ground truth, which the authors themselves flag: 'Evaluating simulation validity without historical benchmarks remains challenging.' (2) Robustness ceiling: outcomes 'remain contingent on the reasoning capacity of the base model' (Qwen3-8B produced inconsistent trajectories), a failure mode for self-evaluated improvement loops. (3) The authors propose, but do not implement, adversarial-critic and cross-configuration-convergence checks — relevant to how such loops could be made trustworthy. (4) A clean example of an R0 'optimizer of external artifacts' in the social sciences, a domain currently absent from the list.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
