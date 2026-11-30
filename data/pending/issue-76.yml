@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #76. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ForeDreamer: A Self-Evolving Dual-Agent Memory Architecture for Future Event Prediction
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2608.20920
+
+# First released, YYYY-MM
+date: 2026-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Forecasting
+
+# Task: what the system does in the experiments
+task: Open-web future event prediction: given a forecasting question and a temporal cutoff, search the web and output a probability distribution or a discrete answer
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Experiential memory: the textual Experience Bank (forecasting experience) plus procedural MemGuides (evidence-processing workflows) and executable MemTools (operations)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2: "Procedural evidence-processing experience consists of MemGuides, which specify subagent workflows, and MemTools, which provide executable evidence-processing operations"; Section 3.1 stores textual forecasting experience in an Experience Bank. The main agent, the subagent orchestration and the evolution loop are not modified. (Borderline R2: MemTools are generated, syntactically-validated executable code that organizes evidence into memory — Appendix B.4.)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 60 update iterations per evolution run
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On Prophet Arena (Qwen3.5-Flash) ForeDreamer reaches average Brier 0.1471 vs 0.2059 Full Text and 0.1761 for the best memory baseline (LightMem); on FutureX accuracy 0.4108 vs 0.3298 Full Text (Tables 1-2)
+
+# Failures and limitations: as reported in the paper
+limits: Resolved forecasting feedback is scarce, so evolution/validation uses a small pool, raising validation-set-overfitting concerns (addressed by held-out evaluation); vanilla procedural evolution produces redundant MemTools and over-concentrated exploration (motivating the two optimizations); factual-memory processing is restricted to item-level
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: date: v2 header "24 Aug 2026". feedback: validation gate uses benchmark metrics against resolved ground truth (Section 3, Appendix B.6) = automated evaluation; no learned judge or human in the loop. loop: fully automatic, 60 update iterations alternating procedural and declarative evolution (Appendix C.3). accumulation: procedural MemGuide tree is a population/archive, textual Experience Bank is single-lineage versions. rounds: 60 update iterations per run (Appendix C.3); evolution pool = 5 examples/category (Prophet Arena) or 20 (FutureX), rest held out. cost: not reported (no timing). reversibility: digital, validation-gated. evidence: held-out examples of the same benchmark = in-task; data-leakage/no-information checks in Table 6; backbones Qwen3.5-Flash and GPT-5.4-Nano. R borderline R1/R2: generated executable MemTools are validated code (Appendix B.4) but the orchestration and evolution process are fixed. Open question: whether domain 0 applies given the forecasting-specific application (see review points).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R1 (growing tool/skill/experience library) or R2 (editing the agent's own scaffold/code)?** (affects: self-reference depth; see Section 3.2 (MemGuides and MemTools), Appendix B.3-B.4 and B.7)
+     - Option A: R1. Evidence: Section 3.2: procedural experience is "MemGuides, which specify subagent workflows, and MemTools, which provide executable evidence-processing operations" — a growing workflow+tool library the subagent calls, plus a textual Experience Bank; the two agents' orchestration and the evolution loop are explicitly fixed. The repo rule maps a growing tool/skill/experience library to R1.
+     - Option B: R2. Evidence: Appendix B.4: MemTools are generated executable code, validated for "syntactic correctness, interface consistency, and compatibility with the tool-calling schema" and sandboxed (Appendix B.7); the repo rule "code that organizes memory -> R2" fits, since MemTools are the code converting raw evidence into factual memory.
+     - **Recommendation: A.** Recommend R1: the system grows a tool/skill/experience library (MemTools, MemGuides, Experience Bank) that fixed agents call, and neither the agents' orchestration nor the evolution process is modified — matching the repo's R1 and distinct from P005/P006 which edit their own orchestration/codebase. Choose R2 if the confirmer counts the generated, validated MemTool code as the subagent's own scaffold/evidence-organizing code.
+     - Annotator's choice: A (R1).
+
+  2. **Should the paper be tagged domain 0 (AI R&D / agent self-improvement) in addition to domain 4 (forecasting), or domain 4 only?** (affects: domain tags; see Section 2 (framework), Section 3 (what evolves), Section 2.1 (task))
+     - Option A: 0;4. Evidence: The contribution is a general self-evolving agent-memory architecture; what changes is the agent's own experiential memory, tool library and processing workflow (Section 3), which the repo flags for domain 0; the application is forecasting (domain 4).
+     - Option B: 4. Evidence: Everything is evolved specifically for open-web forecasting (forecasting experience, forecasting-metric validation, per-benchmark/per-category evolution, Appendix C.3); like a policy trained for one application domain, which the repo says is not tagged 0.
+     - **Recommendation: A.** Recommend 0;4: the mechanism self-improves the agent's own memory/tools/workflow and is framed as a general agent-memory architecture, mirroring how P001/P004 are tagged 0 despite narrow tasks. Choose 4 only if the confirmer sees the evolution as a forecasting-specific policy rather than general self-improvement machinery.
+     - Annotator's choice: A (0;4).
+
+  3. **Is accumulation an open-ended population/archive or a multi-generation single lineage?** (affects: accumulation; see Section 3.1 (Experience Bank versions) and Section 3.2.1 (MemGuide tree), Appendix C.3)
+     - Option A: open-ended population or archive. Evidence: Section 3.2.1: procedural experience is a MemGuide tree of validated nodes with provenance; diversity-guided exploration deliberately keeps multiple pipeline archetypes; Appendix C.3 retains the top five candidates.
+     - Option B: multi-generation single lineage. Evidence: Section 3.1: the textual Experience Bank evolves as a single versioned lineage B(v)->B(v+1), accepting an edit only when validation improves.
+     - **Recommendation: A.** Recommend open-ended population or archive: the dominant, novel structure is the MemGuide tree with multiple retained archetypes and candidate selection. Choose multi-generation single lineage if the confirmer weights the textual Experience Bank (single lineage) as the primary accumulation.
+     - Annotator's choice: A (open-ended population or archive).
+
+  4. **Is the evidence strength in-task or cross-task?** (affects: evidence strength; see Appendix C.3 (dataset splits / evolution protocol), Section 4.2)
+     - Option A: in-task. Evidence: Appendix C.3: evolution uses 5 examples/category (Prophet Arena) or 20 (FutureX); results are reported on the remaining held-out examples of the same benchmark/category — the repo counts same-benchmark held-out sets as in-task.
+     - Option B: cross-task. Evidence: Results span two different benchmarks (Prophet Arena and FutureX) and eight Prophet Arena categories; one might read performance across them as cross-task generalization.
+     - **Recommendation: A.** Recommend in-task: ForeDreamer is evolved independently per benchmark (and per category), then tested on held-out examples of that same benchmark, and all evaluations are the authors' own (not independently verified). Choose cross-task only if the confirmer treats transfer across the two benchmarks/categories as evidence on untuned tasks.
+     - Annotator's choice: A (in-task).
+
+  5. **Should the paper be included in the list?** (affects: inclusion; see Sections 2.4 and 3 (self-evolution loop), Section 4 (results))
+     - Option A: include. Evidence: Meets all three criteria: a closed generate-validate-admit loop (Section 3), self-reference to the agent's own experiential memory/tools (Section 2.4), and accumulation across rounds (Experience Bank versions and MemGuide tree, Section 3.2.1).
+     - Option B: include as R0 borderline case. Evidence: Only relevant if the confirmer decides the evolved MemGuides/MemTools/Experience Bank are external artifacts rather than part of the system, in which case only the closed loop would be met.
+     - **Recommendation: A.** Recommend include: the evolved memory, workflows and tools are consumed by the system's own agents in later rounds, so self-reference and accumulation clearly hold alongside the closed loop. R0-borderline would apply only under the unlikely reading that these are external artifacts.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar listed papers are P005 (SICA, R2) and P006 (Darwin Godel Machine, R2), both self-improving agents that edit their own codebase/orchestration, and P003 (The AI Scientist) for the archive style. ForeDreamer differs: it does not modify its agents' orchestration or the evolution process — it grows an experience/tool/workflow library — so it is more naturally R1 than those R2 papers. Its feedback (automated evaluation against resolved ground truth), fully-automatic loop, fully-reversible digital artifacts, and population/archive accumulation are consistent with P002/P003/P005/P006. Its evidence is weaker: in-task held-out examples of the same benchmarks, authors' own evaluation (like P005), whereas P006 reaches cross-task. No existing row covers forecasting, so this would be the first domain-4 Forecasting entry.
+
+  **Signals useful for the survey:** Claim-vs-evidence: titled "self-evolving" (self-improvement, not recursive) with in-task, authors-only evaluation on small evolution pools; the authors themselves flag validation-set-overfitting risk (Limitations). Reported failure modes useful for the survey: vanilla procedural evolution regenerates near-duplicate MemTools (201 tools collapse to 98 clusters, 48.8% cluster ratio, Figure 4) and over-concentrates on one pipeline archetype (Figure 5), i.e. evolution budget wasted and exploration collapse — the two optimizations (compositional tool reuse, diversity-guided exploration) are patches for self-evolution pathologies. Data-leakage / no-information checks (Table 6) argue gains are not from backbone memorization.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
