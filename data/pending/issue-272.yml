@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #272. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: A Self-Evolving AI Agent System for Climate Science
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2507.17311
+
+# First released, YYYY-MM
+date: 2025-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Physics and earth sciences
+
+# Task: what the system does in the experiments
+task: Automate the climate-science research workflow: plan experiments, generate and debug analysis code, run diagnostics on CMIP6/observational data, and synthesize reports; also open-ended discovery (Atlantic Nino precursors)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Knowledge Library and Tool Library (reusable diagnostic plans, scripts and methods the agent retrieves later)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Methods 4.1.1 (Scientific Diagnostic Module): "All successful plans and scripts are stored back into the Knowledge and Tool Libraries after being verified by experts, thereby achieving knowledge accumulation and continual improvement of system capacity." Sec 2.3: Round 2 "operated with updated internal knowledge and tool libraries derived from previous successful runs."
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 2
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: After one self-evolution cycle (Round 2 vs Round 1, GPT-5) debug rounds shifted markedly lower and average per-task time dropped substantially (especially on harder tasks); on 36 expert-scored tasks EarthLink reached junior-researcher level (rubric score 4) in multiple cases, and on open Atlantic Nino forecasting it reached TCC 0.46 vs the 0.39 baseline (0.5 target not reached)
+
+# Failures and limitations: as reported in the paper
+limits: Reasoning is interpolative (cannot build new theories from first principles); proficiency tied to knowledge-base quality and prompt clarity; risk of "plausibly wrong" outputs (code runs but is scientifically incorrect); only one evolution cycle shown and level-4 open tasks excluded from it; forecast-skill target 0.5 not reached (0.46)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R: Methods 4.1.1 + Sec 2.3 (library accumulation, R1). feedback: Methods 4.1.1 Result/Image Feedback Agents (self-evaluation) + expert verification gate (human review). loop: Methods 4.1.1 "verified by experts", optional human-in-the-loop in planning (Eq.1); semi-automatic. accumulation/rounds: Sec 2.3 one cycle, Round 1 vs Round 2. cost: human expert review gates accumulation (Sec 2.1/2.3); automated per-script cap ~1h (A.3.2). evidence: Sec 2.3 same 36 tasks, author-run (in-task). claim: title/abstract "self-evolving". Open question: whether the inner debug convergence criterion V (A.3.2 success thresholds) should count as automated evaluation alongside self-evaluation.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does EarthLink reach — only a growing library (R1) or just external artifacts (R0)?** (affects: self-reference depth; see Methods 4.1.1 (Scientific Diagnostic Module) and Sec 2.3 (self-evolving mechanism))
+     - Option A: R1. Evidence: Methods 4.1.1: "All successful plans and scripts are stored back into the Knowledge and Tool Libraries ... thereby achieving knowledge accumulation"; Sec 2.3: Round 2 uses "updated internal knowledge and tool libraries derived from previous successful runs." The agent retrieves these libraries in later runs.
+     - Option B: R0. Evidence: If one reads the stored scripts/plans as external products the agent merely produces (outputs), not components it calls back on itself, the system would be R0. But the paper clearly states the libraries are reused by the planning and coding agents in subsequent runs.
+     - **Recommendation: A.** The improved artifacts (Knowledge/Tool libraries) are explicitly retrieved and reused by the agent in later rounds, which is the definition of R1 (growing tool/skill library). Choose R0 only if the confirmer judges the stored scripts are never actually re-consulted by the agent.
+     - Annotator's choice: A (R1).
+
+  2. **Should the paper carry domain tag 0 (Agent self-improvement) in addition to 2 (Natural sciences)?** (affects: domain tags; see Abstract/Title ("self-evolving AI agent system") and Sec 2.3)
+     - Option A: 0;2. Evidence: The agent improves itself by accumulating its own Knowledge/Tool library; the list already tags analogous self-evolving science agents this way (P018 STELLA 0;2 R1, P024 SwarmRSI 0;2, P026 MolRSI 0;2).
+     - Option B: 2. Evidence: Tag 0 is for general-purpose AI improving itself; what changes here is a domain library (R1), not the scaffold/code or improvement process, and the system is tightly bound to climate science.
+     - **Recommendation: A.** Consistency with existing R1 self-evolving science agents (STELLA, SwarmRSI, MolRSI) favours 0;2. Choose 2 only if the maintainers decide a mere growing domain library should not earn tag 0.
+     - Annotator's choice: A (0;2).
+
+  3. **Is the self-evolving loop semi-automatic or fully automatic?** (affects: loop automation; see Methods 4.1.1 ("verified by experts"), Eq. 1 (A/H), Sec 2.2 (human guidance), Sec 2.4 (open task "without any human involvement"))
+     - Option A: semi-automatic. Evidence: Plans/scripts enter the libraries only "after being verified by experts"; planning has optional human-in-the-loop; Round1/Round2 results "were validated by human experts." People gate accumulation at a fixed point.
+     - Option B: fully automatic. Evidence: The Atlantic Nino discovery task was run "without any human involvement," and the inner debug/validation loop (Result Checking, Image Feedback, convergence criterion) runs autonomously.
+     - **Recommendation: A.** The accumulation that defines the self-evolving loop is gated by expert verification, so semi-automatic. Choose fully automatic only if the confirmer treats the inner autonomous debug loop, not library accumulation, as the loop of record.
+     - Annotator's choice: A (semi-automatic).
+
+  4. **What is the feedback signal inside the loop that decides what is kept?** (affects: feedback source; see Methods 4.1.1 (Result Checking Agent, Image Feedback Agent, criteria verifier V; "verified by experts") and A.3.2)
+     - Option A: self-evaluation; human review. Evidence: The debug loop is driven by the Result Checking and Image Feedback Agents (same GPT-5 model judging its own outputs = self-evaluation); accumulation into the libraries requires expert verification (human review).
+     - Option B: automated evaluation; human review. Evidence: A.3.2/Eq. 2 define a convergence criterion V with "task-specific success thresholds"; if these are objective checks against ground truth rather than LLM judgement, the inner signal is automated evaluation.
+     - Option C: self-evaluation; automated evaluation; human review. Evidence: Both an LLM-agent checker and threshold-based convergence criteria operate in the debug loop, plus expert sign-off for accumulation.
+     - **Recommendation: A.** The described checkers are LLM agents inspecting outputs (self-evaluation) and the accumulation gate is explicitly expert verification (human review). Add/switch to automated evaluation if the confirmer finds the convergence criterion V compares against ground-truth answers rather than LLM judgement.
+     - Annotator's choice: A (self-evaluation; human review).
+
+  5. **What verification cost should be recorded?** (affects: verification cost; see Sec 2.1 (five expert scorers), Sec 2.3 (expert-validated rounds), Discussion (plausibly-wrong risk), A.3.2 (max 1h per script))
+     - Option A: months or longer, or requires humans. Evidence: A trustworthy evaluation relies on expert climate scientists (5-expert scoring; Round1/Round2 "validated by human experts"); the paper stresses outputs can be "plausibly wrong" and need a human expert.
+     - Option B: hours. Evidence: A.3.2 caps a single script at one hour of execution and reports per-task time cost in the automated runs.
+     - Option C: not reported. Evidence: The paper gives automated runtimes but never states the cost of obtaining one trustworthy (expert-verified) evaluation as a duration.
+     - **Recommendation: A.** Because the reliable signal that gates accumulation is human expert review, "requires humans" fits. Choose hours if the confirmer takes the automated per-task runtime as the verification cost, or not reported if they want only an explicitly stated figure.
+     - Annotator's choice: A (months or longer, or requires humans).
+
+  **Comparison with the existing list:** Most similar listed papers are P018 STELLA (Self-Evolving LLM Agent for Biomedical Research: 0;2, R1, self-evaluation, fully automatic, in-task), P024 SwarmRSI and P026 MolRSI (both 0;2, R1). EarthLink matches them on tags (0;2), subclass pattern (Agent self-improvement + domain), R1 (growing library) and in-task evidence. It differs in two ways worth noting: its accumulation is gated by expert verification (so feedback adds human review and loop is semi-automatic, unlike STELLA's fully-automatic self-evaluation), and it reports only a single evolution cycle (Round 1 vs Round 2) rather than an open-ended archive. P019 LLM-AutoSciLab (Physics and earth sciences, R0) is a nearby earth-science entry but lacks the reused library, so EarthLink sits one level above it at R1.
+
+  **Signals useful for the survey:** Useful survey signals: (1) a clear claim/evidence gap — the title claims "self-evolving" but the evidence is a single Round-1-vs-Round-2 efficiency comparison (fewer debug rounds, less time) on the same tasks, with no held-out or independent evaluation of the evolution gain; (2) the authors' own named failure mode — "plausibly wrong" outputs (code that runs but is scientifically incorrect), which they say requires a human expert partner, a candidate example of an unreliable automated verifier; (3) the open-ended Atlantic Nino task fell short of its own target (TCC 0.46 vs 0.5 goal); (4) level-4 open-ended tasks were excluded from the evolution experiment, so accumulation is demonstrated only on more verifiable lower-level tasks.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
