@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #172. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Learning while Deploying: Fleet-Scale Reinforcement Learning for Generalist Robot Policies
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2605.00416
+
+# First released, YYYY-MM
+date: 2026-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Continual offline-to-online RL post-training of one shared generalist VLA manipulation policy across a fleet of 16 real robots on eight manipulation tasks (grocery restocking + long-horizon tea/juice/cocktail/shoe-packing)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Weights of a shared generalist flow-based VLA policy (action expert) together with its value and critic networks
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec IV-C: 'we keep f_beta fixed ... and optimize f_theta throughout both offline and online training'; Sec IV-D: 'In the offline RL stage, both the actor and the value/critic networks are fully fine-tuned ... During online QAM updates ... only the action expert is updated'; Abstract: 'continual post-training of generalist Vision-Language-Action (VLA) policies'
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported as discrete rounds; one offline stage then continuous online updates, policy re-synced to the fleet every 50 training steps over a ~4-hour online budget (~60 robot-hours)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On eight real-world manipulation tasks LWD (Online) reaches 0.95 average success (vs SFT reference 0.76, LWD-Offline 0.88, RECAP 0.85, HG-DAgger 0.85), with long-horizon step-wise score rising to 0.91 from SFT's 0.68
+
+# Failures and limitations: as reported in the paper
+limits: Authors report: (1) the straightforward real-time update schedule may be suboptimal at larger scale / for long-term continual improvement; (2) long-horizon tasks use a single short language instruction, so complex task decomposition / finer prompts are unaddressed; (3) no explicit execution-safety modeling; also grocery tasks are near-saturated leaving little headroom
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R3 source: Sec IV-C/IV-D (action expert + value/critic weights updated via RL). Feedback source: Sec III-A/IV sparse binary real-world task reward (real-world experiment); human interventions (Algorithm 1 lines 13-14) add corrective transitions and humans score the success metric (Sec V-A rubric), so 'human review' is a candidate second source. Loop: semi-automatic — human interventions + human scoring, RL updates/redeployment automatic. Accumulation: single shared policy lineage continually updated (Sec IV). Rounds: continuous online updates, re-sync every 50 steps, ~4h/~60 robot-hours (Sec V-A). Cost: one 3-5 min rollout gives the reward (Sec V-A) but success metric is human-scored. Evidence: in-task, authors' own evaluation (Sec V). Claim: title/abstract avoid 'self-improvement'; body says 'autonomously improve a shared VLA policy'. Baselines RECAP[15], HG-DAgger[7], SFT (Table I). Temp files .paper_378c.pdf/.txt left at repo root (cleanup blocked by hook).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does this paper belong in the RSI list, and if so at what depth?** (affects: inclusion; see Sec I/IV (data flywheel), Sec IV-C/D (what is updated))
+     - Option A: include. Evidence: The deployed policy generates its own training experience (autonomous rollouts) and that experience updates the policy's own weights, which are then redeployed — closed loop + self-reference + accumulation, with the improved object being the system's own weights (R3). Directly analogous to the already-listed P001 STaR (R3).
+     - Option B: include as R0 borderline case. Evidence: One could argue this is standard offline-to-online RL where an external RL algorithm optimizes a policy that is 'just the artifact', with no change to the learning machinery itself — meeting only the closed-loop criterion.
+     - Option C: exclude. Evidence: If the maintainers hold that routine continual/online RL weight updates are not 'self-improvement' in this list's sense, it would be out of scope.
+     - **Recommendation: A.** The policy improves from experience it itself collects while deployed, and the improved object is its own weights fed back into the next round — this satisfies closed loop, self-reference and accumulation, matching how STaR (R3) is treated. Choose R0/exclude only if maintainers decide self-collected-data online RL on a policy's own weights does not count as self-reference.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the in-loop feedback source only the real-world task reward, or should human review also be listed?** (affects: feedback source; see Sec III-A (sparse binary reward), Algorithm 1 lines 13-18 (interventions + reward), Sec V-A (human-scored metric))
+     - Option A: real-world experiment. Evidence: The RL learning signal is the sparse binary task success from real-robot rollouts: 'r = 1 only when an episode terminates successfully'; value/critic learning is driven by this reward.
+     - Option B: real-world experiment; human review. Evidence: Humans intervene during rollouts to supply corrective actions ('when a rollout requires correction, as judged by human, the operator may intervene'), which are stored as training transitions, and the reported success scores are assigned by human evaluators against a rubric.
+     - **Recommendation: A.** The decisive signal that drives the weight updates is the real-world task reward, so 'real-world experiment' is primary; human interventions are better captured by the semi-automatic loop setting. Add 'human review' if you judge that human corrections and human success-labeling function as a feedback signal inside the loop rather than just a data source / final metric.
+     - Choice: A (real-world experiment). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see Sec V-A (episode length, 4-hour budget, human scoring))
+     - Option A: seconds to minutes. Evidence: A single real-robot rollout producing the sparse reward takes 3-5 minutes for long-horizon tasks and less for grocery tasks.
+     - Option B: months or longer, or requires humans. Evidence: The headline success metric is scored by trained human evaluators against a rubric, and success detection / interventions require human operators, so a trustworthy policy evaluation needs humans.
+     - Option C: hours. Evidence: A full online improvement/evaluation phase is allocated a 4-hour wall-clock budget (~60 robot-hours of data) before a trustworthy performance comparison is obtained.
+     - **Recommendation: A.** The per-episode reward that drives the loop arrives in minutes of real-robot time, so 'seconds to minutes' best matches the in-loop signal. Choose 'requires humans' if you weight the human-scored success metric as the unit of trustworthy evaluation, or 'hours' if you mean the full online phase.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **How do the authors frame the work in the title and abstract?** (affects: authors' claim; see Title, Abstract, Sec I contributions, Sec VI conclusion)
+     - Option A: not claimed. Evidence: Title/abstract use 'Fleet-Scale Reinforcement Learning', 'continual post-training', 'a single generalist policy improves as fleet experience accumulates' — no 'self-improvement' or 'recursive' terminology.
+     - Option B: self-improvement. Evidence: The body frames it as a 'data flywheel' that lets robots 'autonomously improve a shared VLA policy' and describes 'continuously improving robot systems', which is self-improvement-adjacent wording.
+     - **Recommendation: A.** The claim field is judged from title+abstract wording, which avoids the term and presents the work as continual RL. Choose 'self-improvement' only if you count the body's 'autonomously improve'/'data flywheel' framing; even then it never says 'recursive'.
+     - Choice: A (not claimed). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the loop semi-automatic or fully automatic?** (affects: loop automation; see Algorithm 1 lines 8-31, Sec IV-C)
+     - Option A: semi-automatic. Evidence: Human operators intervene during rollouts when correction is needed, and humans score the success metric; otherwise rollout collection, RL updates and redeployment are automatic.
+     - Option B: fully automatic. Evidence: Interventions are described as 'optional'; the autonomous rollout → learner update → redeploy cycle itself runs without a human in it, and many episodes are fully autonomous.
+     - **Recommendation: A.** Humans step in at fixed points (corrective interventions, success scoring), which is the definition of semi-automatic. Choose fully automatic only if you treat the optional interventions as outside the core loop and assume automated success detection.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed paper: P001 STaR (R3, automated evaluation, multi-generation single lineage, in-task) — both are R3 weight-update loops where the system generates its own training data from the current model and retrains, driving the next round. LWD is consistent with STaR's R3 classification; the key differences are that LWD's feedback is real-world experiment (not automated evaluation), its loop is semi-automatic (human interventions) rather than fully automatic, and it runs in the physical world (domain 3, retryable-at-a-cost) rather than on a benchmark (domain 0/2, fully reversible). No existing entry is domain 3 / robotics, so this would be the first embodied R3 case; its single-lineage continual-update accumulation also matches STaR rather than the archive-based P002/P003/P005/P006.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the paper demonstrates in-task improvement only (same eight tasks that supply the training data, authors' own evaluation) while framing the data flywheel as a general path to 'continuously improving robot systems' — no cross-task transfer or independent verification. Self-reported failures useful for the survey: HG-DAgger-style human-correction training can degrade long-horizon performance; grocery tasks saturate near ceiling; the real-time update schedule is acknowledged as possibly suboptimal for long-term continual improvement; no safety modeling, so unconstrained online weight updates on physical robots are a risk. It is also a near-miss on the 'self-improvement' claim — a real-world RSI-adjacent system that deliberately avoids the term.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
