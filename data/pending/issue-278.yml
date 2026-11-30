@@ -1,0 +1,120 @@
+# Annotation for the paper recommended in issue #278. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Absolute Zero: Reinforced Self-play Reasoning with Zero Data
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2505.03335
+
+# First released, YYYY-MM
+date: 2025-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Software engineering; Mathematics
+
+# Task: what the system does in the experiments
+task: A single LLM self-plays as proposer and solver of code-reasoning tasks (abduction, deduction, induction), proposing tasks validated by a Python executor and solving them, RL-trained jointly on both roles; evaluated out-of-distribution on math and coding benchmarks.
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The model's own weights (trained jointly as proposer and solver via RL) and the self-generated training curriculum (accumulating buffers of code-reasoning task triplets).
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.2 / Algorithm 1 / Section 3.3.5: the single policy is jointly RL-trained as proposer and solver on self-generated tasks. "the model simultaneously proposes tasks, solves them, and learns from both stages ... learns entirely through self-play and experience" (Sec 2.2); updated with TRR++ advantage estimator (Sec 3.3.5).
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 500 total RL training steps (models still improving beyond ~200 steps for 7B/14B; 3B plateaus)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (title/abstract do not use "recursive"; say self-play, self-evolution, self-improvement)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: With zero external data, AZR-Coder-7B raises combined code+math average 40.2 to 50.4 (+10.2) and AZR-Coder-14B 40.1 to 53.3 (+13.2), reaching SOTA and beating prior 'zero' models trained on tens of thousands of human-curated examples by ~1.8 points on average.
+
+# Failures and limitations: as reported in the paper
+limits: Safety: Llama-3.1-8B occasionally produced concerning chains of thought (the 'uh-oh moment', Fig. 34), and the authors did not address how to safely manage such self-improving systems; gains scale with base-model strength (Llama-3.1-8B only +3.2, 3B plateaus); proposer design still improvable (task interference); verification limited to Python-executable code tasks.
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: high
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: feedback: code executor verifies answers (Sec 3.2/3.3, "value equality in Python"); the proposer's learnability reward r_propose=1-mean solver success is estimated from G Monte Carlo solver rollouts (Eq. 4) whose correctness is still judged by code execution, so it could be read as adding self-evaluation. loop: Fig. 2 "entirely without human intervention". accumulation: single continuously-updated model plus growing triplet buffers (Algorithm 1). rounds: Total Steps 500 (hyperparameter table); Fig. 6 training-step curves. cost: verification = one Python execution, not timed in paper. reversibility: digital training. evidence: OOD math/code benchmarks, author-run (Sec 4, Table 5). claim: abstract uses self-evolution/self-improvement, never 'recursive'. R: weights RL-updated on self-generated curriculum; the proposer (data-generation policy) is also trained (ablation Table 2 row 4 'Train Solver Only' is -1.4), which is the R3-vs-R4 judgement discussed in review_points.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R3 (weights + self-generated curriculum) or R4 limited to the training-pipeline/data-generation level, given the proposer that produces the training data is itself RL-trained?** (affects: self-reference depth; see Section 2.2, Section 3 (reward design, Eq. 4), Section 3.3.5 (TRR++), Algorithm 1, ablation Table 2 (row 4 'Train Solver Only'))
+     - Option A: R3. Evidence: A single model's weights are updated by a fixed RL procedure (TRR++) on self-generated tasks; the RL algorithm, reward formulas and loop structure are never modified. This matches STaR (P001, R3) and the repo's treatment of self-evolving-curriculum systems — EmbodiRSI (P039) evolves its data-collection distribution yet is R3, and SEAL is explicitly called R3 even though it RL-trains its data-generation (self-edit) policy. The annotation rule says 'Only retraining on new data is R3.'
+     - Option B: R4 (limited to the training-pipeline / data-generation level). Evidence: The proposer role IS part of how improvements are made (it defines the training curriculum), it is actually trained in the experiments (ablation Table 2 row 4 shows training it matters, +1.4 overall / +2.4 math), and the improved proposer then trains the same persistent model — matching the rule 'The model changes how its own next round of training data is produced, and that procedure is then used to train it → R4 (limited to the training-pipeline level), but only if the model trained this way is the one that keeps being improved.'
+     - **Recommendation: A.** Recommend R3: the repo's closest precedents (STaR R3; EmbodiRSI R3 despite an evolving data distribution; SEAL explicitly R3 despite RL-training its data-generation policy) all put self-generated-curriculum training at R3, and AZR has no inner temporary-copy loop — a single fixed RL step persistently updates the one model. Choose R4 (limited to the data/curriculum level) if the confirmer judges that the learnability-reward-trained proposer counts as the system improving 'how improvements are proposed' rather than merely 'producing new training data'.
+     - Annotator's choice: A (R3).
+
+  2. **Should the paper be included in the list?** (affects: inclusion; see Section 2.2 / Fig. 3 (the Absolute Zero loop), Section 3 (AZR), Section 4 (results))
+     - Option A: include. Evidence: Closed loop (propose→execute/verify→RL update, repeatable indefinitely), self-reference (own weights + self-generated curriculum), and accumulation (growing buffers, continuously trained model) are all met; a canonical self-improvement-via-self-play paper.
+     - Option B: include as R0 borderline case. Evidence: If one argued the self-proposed tasks are merely external training data and nothing of the system itself is changed — not applicable here since weights are updated.
+     - **Recommendation: A.** Recommend include: all three inclusion criteria are clearly met and weights are updated, so it is not an R0 borderline case.
+     - Annotator's choice: A (include).
+
+  3. **Which domain tags and subfields best describe the paper?** (affects: domain tags; see Section 4 benchmarks (Table 1, Fig. 6, Table 5); abstract (self-evolving curriculum))
+     - Option A: 0;1;2. Evidence: Domain 0 for self-adapting its own weights/curriculum (subfield Data and weight self-adaptation); code-generation benchmarks HumanEval+/MBPP+/LiveCodeBench map to Software engineering; AIME/math benchmarks map to Mathematics.
+     - Option B: 0;2. Evidence: If the coding tasks are viewed only as a reasoning medium rather than a software-engineering application — mirrors STaR (P001), tagged 0;2 for self-adaptation + mathematics.
+     - **Recommendation: A.** Recommend 0;1;2: HumanEval+ and MBPP+ are genuine code-generation (software-engineering) benchmarks, not only a reasoning medium, so tag 1 is warranted alongside math and domain 0. Choose 0;2 if the confirmer treats all coding here as a pure reasoning proxy.
+     - Annotator's choice: A (0;1;2).
+
+  4. **Is the in-loop feedback purely automated evaluation, or should self-evaluation be added for the proposer's learnability reward?** (affects: feedback source; see Section 3 reward design (Eq. 4-5), Section 3.3 (validation))
+     - Option A: automated evaluation. Evidence: Gold labels are produced and answers checked by the Python code executor — 'equality is evaluated based on value equality in Python'; 'the environment again serving as the verifier'. Every reward is ultimately grounded in code execution.
+     - Option B: automated evaluation; self-evaluation. Evidence: The proposer's learnability reward r_propose = 1 - mean solver success (Eq. 4) is estimated from the model's own G Monte Carlo solver rollouts, i.e. the model judging task difficulty for itself.
+     - **Recommendation: A.** Recommend automated evaluation: correctness (the signal that keeps or discards a change) comes entirely from code execution; the learnability estimate is a difficulty weighting whose underlying success/failure is still decided by the executor. Add self-evaluation if the confirmer counts the self-rollout difficulty estimate as a distinct in-loop signal.
+     - Annotator's choice: A (automated evaluation).
+
+  5. **Is the evidence strength cross-task, or cross-task independently verified?** (affects: evidence strength; see Section 4, Conclusion ('out-of-distribution benchmarks'); open-source release)
+     - Option A: cross-task. Evidence: Training uses self-proposed code reasoning tasks; evaluation is on different OOD math and code benchmarks, but all evaluations in the paper are run by the authors.
+     - Option B: cross-task, independently verified. Evidence: Code, models and logs are open-sourced and the method was widely reproduced after release — but no independent evaluation appears within the paper itself.
+     - **Recommendation: A.** Recommend cross-task: improvement is shown on benchmarks not used for tuning, but the paper reports only author-run evaluations; the rule requires a third-party/independent evaluation for the stronger label. Choose the stronger value only if the confirmer wants to credit external reproductions, which are outside the paper.
+     - Annotator's choice: A (cross-task).
+
+  6. **Should verification cost be 'seconds to minutes' or 'not reported'?** (affects: verification cost; see Section 3.2/3.3 (code executor verification); no timing table)
+     - Option A: seconds to minutes. Evidence: Each verification is a single Python program execution; comparable code-executor paper P013 is annotated 'seconds to minutes'.
+     - Option B: not reported. Evidence: The paper gives no explicit wall-clock time for a verification; the strict rule says not to infer cost. Closest precedent STaR (P001) is 'not reported'.
+     - **Recommendation: A.** Recommend seconds to minutes: the verification mechanism (run the generated Python once) is explicitly described and is self-evidently fast, matching how P013's code-executor loop was annotated. Choose 'not reported' if the confirmer applies the no-inference rule strictly as STaR was.
+     - Annotator's choice: A (seconds to minutes).
+
+  **Comparison with the existing list:** Most similar: P001 STaR (R3, automated evaluation, in-task, tags 0;2, subfield Data and weight self-adaptation; Mathematics) — same family of weights-updated-on-self-generated-training-data; AZR differs by also training the data-generation (proposer) policy and by showing cross-task OOD transfer, hence cross-task rather than in-task. Also comparable: the SEAL discussion in the annotation rules (RL-trains a data-generation policy yet is classed R3) and P039 EmbodiRSI (R3, evolves its data-collection distribution) — both support R3 for AZR. My draft is consistent with these: R3, automated evaluation, fully automatic, multi-generation single lineage, fully reversible; it diverges from STaR only on evidence (cross-task vs in-task), justified by AZR's OOD evaluation.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the paper frames 'zero data' self-improvement but gains scale strongly with base-model capability (Llama-3.1-8B +3.2, 3B plateaus, 14B +13.2) — the loop amplifies an existing base rather than bootstrapping from nothing. Self-reported failure: the 'uh-oh moment' — Llama-3.1-8B produced safety-concerning chains of thought during self-play, and the authors flag that unsupervised self-improving systems still need oversight (a useful datapoint on emergent risk / goal drift in self-improvement loops). Verification is grounded in a trusted code executor, mitigating reward-hacking of learned judges — a contrast point for the survey's discussion of feedback reliability.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
