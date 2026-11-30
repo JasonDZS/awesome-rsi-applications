@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #117. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Precise and Dexterous Robotic Manipulation via Human-in-the-Loop Reinforcement Learning
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2410.21845
+
+# First released, YYYY-MM
+date: 2024-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Real-world vision-based RL for precise/dexterous manipulation: motherboard assembly (RAM/SSD/USB), IKEA shelf, car dashboard, dual-arm handover, timing belt, Jenga whipping, object flipping, using human demos and corrections
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The vision-based control policy's weights (actor network plus Q-function and grasp/DQN critics), optimized by RL from self-collected and human-corrected experience
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2: "The learner process samples data equally from the demo and RL replay buffers, optimizes the policy using RLPD, and periodically sends the updated policy to the actor process." Section 3.4 adds human corrective actions to the buffers; what is improved is the policy weights (R3), not the agent's code or the RLPD optimizer (so not R2/R4)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: human-in-the-loop
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On 7 real-world tasks HIL-SERL reaches ~100% success within 1-2.5 h training, averaging 100% vs 49.7% for the HG-DAgger imitation baseline (+101%) and 1.8x faster cycle time (5.4 s vs 9.6 s)
+
+# Failures and limitations: as reported in the paper
+limits: No extensive randomization or generalization to unstructured environments tested; unclear whether it extends to much longer-horizon tasks (sample complexity); each task is trained from scratch; requires continuous human corrections, and long sparse interventions must be avoided to prevent value overestimation/unstable training
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R3 from Sec 3.2/3.4 (policy weights updated by RLPD; optimizer/code fixed). Feedback from Sec 3.3 (binary reward classifier) and Sec 3.4 (human corrections); classifier reaches >95% accuracy (Sec 4.1). Loop = human-in-the-loop from Sec 3.4 (continuous corrections), with Jenga/flipping as semi-automatic exceptions (Sec 4.2). Accumulation from Sec 3.2 (replay buffers + single policy). Evidence in-task from Sec 4.3 (100 trials on training tasks). Result from Table 1a. Cost: cycle times 3-20 s (Table 1a), training 1-6 h (Table 1a). Reversibility from Sec 3.3 safety controller and Sec 4.2. Claim: abstract/title use no self-improvement language. Open questions: (a) does plain online RL belong in an RSI list, and is improving one's own policy weights 'self-reference' or should the policy be treated as an external artifact produced by a fixed optimizer (R0)? (b) is the trained reward classifier 'automated evaluation' or a 'learned judge'? All existing list entries are domain-0 AI-R&D papers, so calibration against the list is weak
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does HIL-SERL belong in an RSI-applications list, and if so at what self-reference depth? It is standard real-world online RL that improves the robot policy's own weights with continuous human corrections; it does not modify its own code, scaffold or improvement process, and never claims self-improvement.** (affects: inclusion; see Sections 3.2 and 3.4 (what is improved), abstract (no self-improvement claim))
+     - Option A: include. Evidence: The closed loop improves the agent's own control-policy weights from its self-collected (and corrected) experience, improvements accumulate across training, and the improved policy drives later data collection - meeting closed loop + self-reference + accumulation at R3 (weights), consistent with how P001 STaR is coded R3 for self-training its own weights.
+     - Option B: include as R0 borderline case. Evidence: The RLPD optimizer, scaffold and code are fixed; one may view the policy as an external artifact produced by a fixed optimizer (the rules put 'an optimizer iteratively optimizes ... and the optimizer itself does not change' at R0), leaving only a closed loop.
+     - Option C: exclude. Evidence: It is vanilla online RL heavily reliant on continuous human corrections, makes no self-improvement or recursive claim, and admitting it would admit essentially every RL paper (the policy is always 'part of the system').
+     - **Recommendation: A.** Improving one's own policy weights via a closed, accumulating loop is the weakest genuine form of weight-level self-improvement and matches how STaR (P001) was coded R3. But this is a definitional line for the maintainers: choose R0-borderline if you treat the policy as an artifact of a fixed optimizer, and exclude if you want to keep standard RL out of the list. If excluded or made R0, the criteria field changes accordingly.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What are the in-loop feedback sources, and is the binary reward classifier 'automated evaluation' or a 'learned judge'?** (affects: feedback source; see Section 3.3 (reward classifier), Section 4.1 (>95% accuracy), Section 3.4 (human corrections))
+     - Option A: automated evaluation; human review. Evidence: The reward is produced automatically by a trained binary success classifier (>95% accuracy) each step, and human operators continuously provide corrective interventions that update the policy.
+     - Option B: learned judge; human review. Evidence: The reward classifier is a separately trained model scoring task success, which fits 'scoring by a different model' (learned judge); humans also correct the policy.
+     - Option C: human review. Evidence: The defining ingredient over prior SERL is continuous human corrections (Sec 3.4); the sparse classifier mainly flags task completion.
+     - **Recommendation: A.** The classifier functions as an automated success/reward detector validated to >95% accuracy, so I read it as automated evaluation plus human review for the corrections; pick 'learned judge; human review' if you weight the fact that the reward is a trained model rather than a ground-truth test. This affects the derived signal reliability.
+     - Choice: A (automated evaluation; human review). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **How should accumulation be coded for a single continuous online-RL training run per task?** (affects: accumulation; see Section 3.2 (replay buffers, one policy continuously updated))
+     - Option A: multi-generation single lineage. Evidence: One policy per task is improved over many update steps in a single weight lineage, with experience accumulating in the replay buffers and no population/branching.
+     - Option B: single round. Evidence: Each task is a single training run producing one converged policy, with no discrete generations or selection between candidates.
+     - **Recommendation: A.** Continuous RL updates form one improving lineage of weights, closest to 'multi-generation single lineage'; choose 'single round' if you read 'one training run -> one policy' as a single improvement cycle.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see Table 1a (cycle times 3-20 s, training 1-6 h), Section 3.4-3.5 (human supervision/resets))
+     - Option A: seconds to minutes. Evidence: Each reward/evaluation is a single real-robot rollout scored instantly by the classifier; cycle times are ~3-20 s.
+     - Option B: months or longer, or requires humans. Evidence: The training loop needs continuous human supervision, corrections and manual resets, so obtaining the signal is not human-free.
+     - **Recommendation: A.** A single evaluation signal (classifier on one rollout) is seconds-to-minutes; pick 'requires humans' if you judge the needed human corrections/resets as part of obtaining each trustworthy signal.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the loop automation human-in-the-loop or semi-automatic?** (affects: loop automation; see Section 3.4 (continuous corrections), Section 4.2 (Jenga/flipping use offline demos only))
+     - Option A: human-in-the-loop. Evidence: For most tasks a human continuously supervises and injects corrective actions during training, which are a core part of the feedback (Sec 3.4).
+     - Option B: semi-automatic. Evidence: Humans mainly supply upfront demos (20-30) and resets; the intervention rate falls toward 0 as the policy converges, and Jenga/flipping use only offline demos with no real-time correction (Sec 4.2).
+     - **Recommendation: A.** The headline method is human-in-the-loop RL with corrections as a continuous feedback signal; choose semi-automatic only if you judge the corrections as occasional/fixed-point help rather than continuous feedback (true for the 2 demo-only tasks).
+     - Choice: A (human-in-the-loop). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No robotics/embodied paper exists in the list yet, so calibration is weak. The closest by mechanism is P001 STaR (R3, automated evaluation, fully automatic, multi-generation single lineage): both improve their own weights from self-generated data, which supports coding HIL-SERL as R3. The key differences are that HIL-SERL is human-in-the-loop (not fully automatic), domain 3 physical (not digital), in-task evidence, and makes no self-improvement claim. All current entries (P001-P006) are domain-0 AI-R&D works that improve prompts/agents/code; HIL-SERL would be the first pure domain-3 'Robot skill acquisition' entry, so the maintainers may want to set precedent on whether plain online RL qualifies.
+
+  **Signals useful for the survey:** Useful boundary case for the survey: the paper applies a closed, accumulating self-improvement loop at the weight level yet never claims self-improvement or recursion, and relies on continuous human corrections - a clean test of where 'RSI application' ends and 'standard online RL' begins. Also notable: the reward is a trained binary classifier (learned signal rather than ground truth), the intervention rate falling to ~0 is the paper's own evidence that the policy is self-improving, and object hacking/goal drift are not reported (unlike several domain-0 entries).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
