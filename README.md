@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 53 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 54 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 53 / 53.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 54 / 54.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 53 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 54 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -26,7 +26,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0. AI R&D itself | 5 | 7 | 11 | 7 | 4 | 0 | 34 |
 | 1. Engineering | 2 | 2 | 7 | 1 | 2 | 0 | 14 |
-| 2. Natural sciences | 6 | 5 | 3 | 3 | 3 | 0 | 20 |
+| 2. Natural sciences | 7 | 5 | 3 | 3 | 3 | 0 | 21 |
 | 3. Physical and embodied systems | 3 | 5 | 3 | 5 | 0 | 0 | 16 |
 | 4. Social sciences | 0 | 5 | 0 | 1 | 0 | 0 | 6 |
 
@@ -130,7 +130,7 @@ Software engineering, algorithm discovery, chip design and systems optimization.
 | P013 | [Evaluation-Free Recursive Self-Improvement for Coding Agents](https://arxiv.org/abs/2611.21056) (also 0) | 2026-11 | Agent self-improvement; Software engineering | The agent's own scaffold source-code repository: tools, prompts, utilities and control logic | R2 | formal verification; self-evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 | P027 | [SciMARS: Multi-Agent Recursive Self-Improvement for Closed-Loop Scientific Discovery](https://arxiv.org/abs/2611.12552) (also 0, 2) | 2026-11 | Agent self-improvement; Cross-subfield | Role procedures (prompts), coordination contracts (handoffs/routing), and memory policy (recording/retrieval/subscriptions) of the multi-agent execution harness; the meta-level optimizer stays fixed | R1 | automated evaluation; simulation | fully automatic | in-task | RSI (states the meta-level optimizer does not rewrite itself) | full text | ✅ @JasonDZS |
 
-### 2. Natural sciences (20)
+### 2. Natural sciences (21)
 
 Mathematics, chemistry and materials, biology and medicine, physics and earth sciences.
 
@@ -141,6 +141,7 @@ Mathematics, chemistry and materials, biology and medicine, physics and earth sc
 | P048 | [Large Language Models as Optimizers](https://arxiv.org/abs/2309.03409) (also 0) | 2023-09 | Automated ML research; Mathematics | Natural-language prompts (optimized instructions) in the main application, and candidate solutions (regression coefficients, TSP tours) in the case studies; the optimizer LLM itself is not modified | R0 | automated evaluation | fully automatic | cross-task | not claimed | full text | ✅ @JasonDZS |
 | P049 | [Promptbreeder: Self-Referential Self-Improvement via Prompt Evolution](https://arxiv.org/abs/2309.16797) (also 0) | 2023-09 | Agent self-improvement; Mathematics | Prompts: task-prompts, the mutation-prompts that generate them, and few-shot context examples | R4 (limited to the prompt level) | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P050 | [DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines](https://arxiv.org/abs/2310.03714) (also 0) | 2023-10 | Data and weight self-adaptation; Mathematics | The DSPy program's few-shot demonstrations (bootstrapped prompts) per module; optionally instructions/field prefixes, candidate selection and ensembling (control flow), and via BootstrapFinetune the weights of a small target LM (T5-Large) | R0 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
+| P054 | [Autonomous self-evolving research on biomedical data: the DREAM paradigm](https://arxiv.org/abs/2407.13637) | 2024-07 | Biology and medicine | The research questions it raises, deepened across evolution rounds; within a single question, the analysis code, repaired across debugging cycles | R0 | self-evaluation; automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P002 | [ADAS: Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435) (also 0) | 2024-08 | Agent self-improvement; Mathematics | External artifacts only: the meta agent designs new agents in code (their forward function); the meta agent itself does not change | R0 | automated evaluation | fully automatic | cross-task | not claimed (Section 6 lists self-improvement of the meta agent as future work) | partial text | ✅ @JasonDZS |
 | P004 | [Gödel Agent: A Self-Referential Agent Framework for Recursively Self-Improvement](https://arxiv.org/abs/2410.04444) (also 0) | 2024-10 | Agent self-improvement; Mathematics | The agent's own running code, changed by monkey patching: the task policy (solver) and, in the case study, the self-improvement logic itself | R4 (changes to the improvement logic shown only qualitatively, in the Game of 24 case study) | automated evaluation | fully automatic | in-task | RSI | full text | ✅ @JasonDZS |
 | P005 | [A Self-Improving Coding Agent](https://arxiv.org/abs/2504.15228) (also 0, 1) | 2025-04 | Agent self-improvement; Software engineering; Mathematics | The agent's own Python codebase: tools, sub-agents, prompts and orchestration logic. The best agent so far is also the meta-agent that makes the next change, so the edited code takes part in later improvement steps | R2 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
