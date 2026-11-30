@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #54. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: SwarmRSI: Recursive Self-Improvement through Evolving Scientific Agent Swarm
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2610.20431
+
+# First released, YYYY-MM
+date: 2026-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Biology and medicine
+
+# Task: what the system does in the experiments
+task: A swarm of scientific agents evolves a shared graph of inheritable research states (hypotheses, programs, experimental evidence, unresolved needs) to solve scientific-coding and ML-engineering tasks, evaluated on OpenProblems (6 single-cell tasks), NatureBench (90 nature-paper reproduction tasks across six domains) and MLE-Bench Lite (22 ML competitions), with DeepSeek-V4-Pro and Gemini 3.1 Pro Preview backbones
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The inheritable research states in a shared graph: hypotheses (research directions), programs (task solutions and reusable components), experimental evidence and unresolved implementation needs that later agents assemble into their context
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.2 explicitly contrasts: "These methods improve the agent's code, policy, workflow, or proposals. SwarmRSI instead evolves the research states that agents inherit" — so the agents' own code/prompts/backbone do not change; what accumulates is the shared research-state graph (memory + experimental evidence + reusable program components) the fixed agents call later, i.e. a growing experience/skill library → R1. Section 3.1: "a scientific agent is a research policy" that "assembles this state from relevant records in the shared graph Gt"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Per-task search runs to a time budget, not a fixed count; one DeepSeek-V4-Pro seed over 90 NatureBench tasks ran 1,948 search attempts (426 new-best candidates); cross-task transfer uses 3 generations
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Reaches SOTA with 74.2 (DeepSeek) / 76.2 (Gemini) average on OpenProblems vs 67.1 for TusoAI, 44.4% NatureBench Match-SOTA vs 36.7% for Arbor (+7.8 pp, 95% CI [2.2,13.3], McNemar p=0.016) and +16.7 pp over AIDE, and 81.8% Any-Medal on MLE-Bench Lite; ~77% of final NatureBench best programs descend from inherited states, and after 3 generations inherited state raises held-out mean g from 12.01 to 21.89 (Match-SOTA 41.7%→86.1%)
+
+# Failures and limitations: as reported in the paper
+limits: Human analysis of 644 failed attempts (Section 5.4): 93.3% are faithful interventions without gains, 6.7% implementation/execution problems; valid scores can hide problems (task 00838 downstream code overwrites the proposed substitution so it is never tested; task 02316 runs but collapses all clusters, ARI 0). Overall new-best rate declines with search (diminishing returns, Section C.1). CytoCommunity case study (Section 5.5/E.2): the evolved program raises g but protein follow-up shows no consistent marker shift and the B220 effect changes sign — a higher score without a confirmed biological signal
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback (Section 3.4, 4.4, A.2): automated evaluation — candidates executed and scored by each benchmark's official evaluator/grader (OpenProblems evaluator; NatureBench validity judge then direction-adjusted g vs published SOTA; MLE-Bench official grader on private test split); automated code/scientific audits gate hypothesis credit but selection is by improvement-per-token-cost (Eq.6-8). Loop (A.2, Algorithm 1, B.4): fully automatic; the 2-PhD annotation of 644 failures (Cohen's kappa 0.92) and biologist reproduction are offline. Accumulation (3.1, 3.4): shared graph/archive with hypothesis and program frontiers, retains failed/no-gain attempts, rebase+crossover reuse across agents. R (2.2, 3.1): agents are fixed research policies; only the inherited research state changes — recommended R1 (memory/experience + reusable-component library); the alternative R0 (programs as optimized external artifacts, optimizer unchanged) is the main open question. Evidence (C.2): cross-task transfer on 12 held-out tasks; main-benchmark SOTA is per-task optimization (in-task). Cost (B.4, B.6): only whole-search per-task budgets (hours) and token counts reported, not per-evaluation time. Rounds (C.1, C.2): bounded by time budget; ~1,948 attempts/90 tasks in one seed; 3 generations for transfer. Open questions: R0 vs R1; whether to add tag 1 (Engineering) for the coding/ML-engineering nature; subclass Biology vs Cross-subfield vs Automated ML research.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is SwarmRSI's self-reference depth R1 (the shared research-state graph is a memory/experience + reusable-component library the agents call later) or R0 (the programs are external artifacts optimized by an unchanging optimizer)? This also decides whether the self-reference criterion is met.** (affects: self-reference depth; see Section 2.2 (contrast with code/policy/workflow methods); Section 3.1 (agent = fixed research policy that assembles st from graph Gt); Section 3.3 and C.2 (cross-agent and cross-task reuse of programs/hypotheses))
+     - Option A: R1. Evidence: Section 2.2: "SwarmRSI instead evolves the research states that agents inherit" — the agents' own code/prompts/backbone are fixed; what accumulates is experimental evidence, unresolved needs (memory) and reusable hypotheses/program components the agents call later, i.e. a growing experience/skill library (R1 per the rules). Cross-task transfer (C.2, Table 12) shows the inherited state improving research on held-out tasks.
+     - Option B: R0. Evidence: By analogy to P002 ADAS and P003 AI Scientist, an evolving archive of candidate artifacts consulted later was annotated R0; here the primary evolved objects are programs that are the task deliverables, and the optimizer/agents themselves never change (optimizer-that-optimizes-code-but-does-not-change-itself rule → R0).
+     - **Recommendation: A.** The paper explicitly distinguishes itself from methods that change the agent's own code/policy and instead evolves inherited research states; the experimental evidence and unresolved needs are clearly memory, and programs/hypotheses are reused as building blocks across agents and across tasks, matching the experience/skill-library definition of R1. Choose R0 if the confirmer judges the graph to be merely a pool of candidate task outputs (like the ADAS/AI-Scientist archives) rather than an experience library the agents depend on — in which case self-reference is not met and the paper becomes an R0 borderline inclusion.
+     - Annotator's choice: A (R1).
+
+  2. **Should the paper be included in the list?** (affects: inclusion; see Abstract and Section 3 (closed loop + accumulation); Section 2.2/3.1 (self-reference reading))
+     - Option A: include. Evidence: Closed loop (Section 3.4) and accumulation (shared graph, Section 3.1) are clearly met; on the recommended R1 reading self-reference is also met, so it is a full inclusion.
+     - Option B: include as R0 borderline case. Evidence: If the R0 reading is chosen (programs are external artifacts, optimizer unchanged), only closed loop + accumulation are met, which the rules make an R0 borderline inclusion.
+     - **Recommendation: A.** Either way the paper belongs; the only question is full vs R0-borderline, which follows directly from the R0/R1 decision above.
+     - Annotator's choice: A (include).
+
+  3. **Should Engineering (1) be added to the recommended tags 0;2?** (affects: domain tags; see Section 4.2 benchmarks; Section 2.2 framing)
+     - Option A: 0;2. Evidence: 0 for a general self-improving research swarm plus the ML-engineering (MLE-Bench) AI-R&D aspect; 2 for the natural-sciences application tasks (biology, molecular/chemistry, physics).
+     - Option B: 0;1;2. Evidence: The experimental tasks are fundamentally scientific-coding/algorithm-writing tasks run through digital execution, and MLE-Bench Lite is ML engineering — the same reason P005/P006 (coding agents) carry tag 1.
+     - Option C: 0;2;4. Evidence: NatureBench includes a "relational reasoning" domain, but no social-science task is present; included only to show it was considered and rejected.
+     - **Recommendation: A.** The tasks' application domains are predominantly natural sciences, and the self-improving-research + ML-engineering angle is captured by 0; add 1 if the confirmer counts the scientific-coding/algorithm-discovery nature of the tasks as Engineering (defensible, as for the coding-agent papers P005/P006).
+     - Annotator's choice: A (0;2).
+
+  4. **Which subfield(s) best describe the experiments?** (affects: subfield; see Section 4.2 (OpenProblems single-cell; NatureBench six domains; MLE-Bench Lite); Sections 5.5/E (biology case studies))
+     - Option A: Agent self-improvement; Biology and medicine. Evidence: Self-improving research swarm (Section 2.2) + biology-dominant experiments (OpenProblems all single-cell; biological case studies; most NatureBench domains biological).
+     - Option B: Agent self-improvement; Cross-subfield. Evidence: Section 4.2: NatureBench spans protein biology, cellular omics, physical modeling, molecular design, relational reasoning and biomedical modeling, plus MLE-Bench ML engineering — genuinely many subfields.
+     - Option C: Automated ML research; Biology and medicine. Evidence: The AI-scientist-style research-agent framing and MLE-Bench Lite resemble P003 (AI Scientist), annotated "Automated ML research".
+     - **Recommendation: A.** Biology clearly dominates the experiments and case studies, and "Agent self-improvement" matches the paper's own framing; choose Cross-subfield if the physics/chemistry/ML-engineering breadth is judged too wide for a single science subfield, or "Automated ML research" if the research-agent framing is weighted over the biology application.
+     - Annotator's choice: A (Agent self-improvement; Biology and medicine).
+
+  5. **Is the evidence strength cross-task or in-task?** (affects: evidence strength; see Section C.2 / Table 12 (held-out transfer); Tables 1-3 (benchmark SOTA))
+     - Option A: cross-task. Evidence: Section C.2: inherited research state is tested on 12 held-out NatureBench tasks "disjoint from the source tasks", raising mean g 12.01→21.89 and Match-SOTA 41.7%→86.1% — improvement from accumulated experience shown on unseen tasks.
+     - Option B: in-task. Evidence: The headline SOTA results (Tables 1-3) are per-task search where the optimization target is each task's own evaluation metric; the self-improvement is within-task optimization rather than transfer.
+     - **Recommendation: A.** The dedicated transfer experiment (C.2) demonstrates the core RSI claim — accumulated states improving future research — on explicitly held-out tasks, which is cross-task; it is not independently verified since all runs are the authors' own. Choose in-task if the confirmer treats only the main per-task benchmark optimization as the relevant evidence for the system's performance.
+     - Annotator's choice: A (cross-task).
+
+  **Comparison with the existing list:** Most similar listed papers: P003 The AI Scientist (R0; automated evaluation + self-evaluation; open-ended archive) and P002 ADAS (R0; automated evaluation; open-ended archive) — both evolve an archive of candidate research artifacts consulted later and were annotated R0 because the generating pipeline/meta-agent never changes; by that analogy SwarmRSI could be R0, which is the central tension. P006 Darwin Gödel Machine and P005 SICA (both R2) edit the agent's OWN code — SwarmRSI explicitly contrasts itself with such methods (Section 2.2), so it sits clearly below R2. My recommendation (R1) departs from the P002/P003 R0 precedent because SwarmRSI's shared graph is framed and used as inherited research state / experience + reusable-component library (with demonstrated cross-task transfer), matching the rules' "growing experience/skill library → R1" case rather than a pool of external deliverables; feedback (automated evaluation), loop (fully automatic) and accumulation (open-ended archive) are consistent with all four of these neighbours.
+
+  **Signals useful for the survey:** Gap between claim and evidence: titled "Recursive Self-Improvement" but by its own Section 2.2 it does NOT modify the agents' code/policy/weights — only the inherited research states — so whether it is "recursive" self-improvement (vs a strong accumulating search/evolution over research artifacts) is itself a useful borderline datapoint. Reported failures useful for the survey: valid benchmark scores can mask that the intended intervention was never tested (task 00838) or produced a degenerate result (task 02316, ARI 0); 93.3% of failures are faithful-but-no-gain; overall new-best rate declines with search (diminishing returns). Most striking: in the CytoCommunity case study a program that raised the benchmark g showed no consistent biological signal on protein follow-up (B220 effect changed sign) — a concrete example of a metric gain without a real scientific improvement.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
