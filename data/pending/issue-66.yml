@@ -1,0 +1,117 @@
+# Annotation for the paper recommended in issue #66. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: SIMA 2: A Generalist Embodied Agent for Virtual Worlds
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2512.04797
+
+# First released, YYYY-MM
+date: 2025-12
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Open-ended embodied learning
+
+# Task: what the system does in the experiments
+task: Gemini-based embodied agent that follows language instructions, reasons and converses while acting via keyboard-and-mouse from pixels across 3D virtual games; the self-improvement experiments autonomously acquire new skills in held-out environments (ASKA, Genie 3 worlds) by training the agent on self-generated trajectories that a Gemini task setter proposes and a Gemini reward model scores
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's own policy weights (a finetuned Gemini Flash-Lite model), retrained on Gemini-scored self-generated experience
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.5: "By training the agent on this scored self-generated experience, we can drive policy improvement, resulting in higher scores and improved capabilities"; Fig. 16a caption: "By training on this self-generated experience, we improve the agent." Weights are updated; the task setter and reward model (fixed Gemini models with fixed prompts) and the improvement procedure do not change, so not R4.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: In held-out ASKA, self-improvement raised the agent from scoring above the success threshold (Gemini reward-model score >=50) on under a quarter of a fixed task set to all tasks, reaching or exceeding human reference scores (Fig. 15); in Genie 3, scores rose by 25+ points on most urban train tasks and the gains transferred to held-out natural test tasks (Fig. 17)
+
+# Failures and limitations: as reported in the paper
+limits: Self-improvement is described as "initial steps" / "first preliminary working example" and demonstrated only in ASKA and Genie 3; iteration counts and costs are not reported; the agent struggles with very long-horizon multi-step tasks and goal verification, has a short memory (limited context window), and precise low-level keyboard-and-mouse control and robust 3D visual understanding remain open; combat skills remain weak; released only as a limited research preview
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R3 source: Section 4.5 / Fig. 16a (weights retrained on self-generated experience). Feedback source: Section 4.5 Gemini reward model (learned judge, a separate Gemini from the improved Flash-Lite agent). Loop source: Section 4.5 fully automatic for the full task-setter+reward-model setup; fixed-set ASKA uses human-provided tasks; game-progression evaluated by manual instruction. Accumulation: single lineage over successive training iterations (Fig. 15); no archive. Evidence: Genie 3 urban (train) -> natural (test) transfer is cross-task (Section 4.5.2); ASKA fixed-set is in-task; all scoring by the authors' Gemini reward model, not independent. Rounds: not stated numerically (Fig. 15). Cost/time: not reported. Distinction: the base SIMA 2 also uses RL from verifiable rewards on human-curated tasks (Section 3.3.3), but the RSI loop demonstrated here is the self-improvement of Section 4.5 driven by the Gemini task setter and reward model. Reward rubric was calibrated to human preference pairs offline (Section 4.5), which is setup, not in-loop human feedback.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should SIMA 2 be included, and at what self-reference depth?** (affects: inclusion; see Section 4.5 Self-Improvement and Figure 16a)
+     - Option A: R3. Evidence: Section 4.5: "By training the agent on this scored self-generated experience, we can drive policy improvement"; the improved agent's own weights are updated on self-generated data over iterations, meeting closed loop + self-reference + accumulation
+     - Option B: R0. Evidence: If one reads the loop as only producing an external experience dataset rather than improving the system itself; but the dataset is used to retrain the agent's own weights, so this under-reads it
+     - Option C: exclude. Evidence: Self-improvement is only ~one section of a broader capabilities paper and is described as "initial steps"; however, the abstract foregrounds it and it is a complete closed loop, so exclusion is hard to justify
+     - **Recommendation: A.** The agent's own weights are retrained on self-generated, reward-model-scored experience across iterations — a textbook R3 loop (structurally like STaR, P001). Choose R0 only if the confirmer judges the weight update is not really part of the demonstrated system; choose exclude only if the self-improvement is deemed too preliminary to count.
+     - Annotator's choice: A (R3).
+
+  2. **Which domain tag(s) apply?** (affects: domain tags; see Sections 3.1 (environments) and 4.5 (self-improvement))
+     - Option A: 3. Evidence: The loop runs through game/simulation environments and trains an embodied acting policy for one domain; rules say a policy for one application domain is not tagged 0
+     - Option B: 0;3. Evidence: SIMA 2 is a "generalist" agent that improves itself; but what changes is embodied policy weights, not the agent's scaffold/code/improvement process, so tag 0 is not warranted under the rules
+     - **Recommendation: A.** Domain 3 fits because the loop runs through simulated 3D worlds and the improved object is a domain-specific embodied policy. Pick 0;3 only if the confirmer treats SIMA 2's generality as making it AI-R&D-itself, which the taxonomy's policy-for-one-domain carve-out argues against.
+     - Annotator's choice: A (3).
+
+  3. **Which domain-3 subfield best describes the self-improvement?** (affects: subfield; see Section 4.5 (Gemini task setter + reward model))
+     - Option A: Open-ended embodied learning. Evidence: The paper repeatedly frames the loop as "open-ended self-improvement" that acquires new skills in new environments (Sections 1, 4.5, 4.5.2)
+     - Option B: Automated reward and curriculum design. Evidence: The mechanism is a Gemini task setter (curriculum) plus a Gemini universal reward model, which steer the agent toward weak skills (Section 4.5)
+     - Option C: Open-ended embodied learning; Automated reward and curriculum design. Evidence: Both apply: the goal is open-ended skill acquisition, achieved via automated task/reward generation
+     - **Recommendation: A.** "Open-ended embodied learning" matches the paper's own framing and its emphasis on acquiring new embodied skills. Add "Automated reward and curriculum design" if the confirmer wants the automated task-setter/reward mechanism captured as a second subfield.
+     - Annotator's choice: A (Open-ended embodied learning).
+
+  4. **What is the in-loop feedback source for the self-improvement?** (affects: feedback source; see Section 4.5 Gemini-Based Reward Model)
+     - Option A: learned judge. Evidence: "Gemini provides a rating for each trajectory (video), using a rubric to assign a score between 0 and 100"; the reward model is a separate Gemini, not the finetuned SIMA 2 agent being improved
+     - Option B: self-evaluation. Evidence: Both the agent and the reward model are Gemini-based; if the confirmer judges they are the same model, scoring would be self-evaluation
+     - Option C: learned judge; simulation. Evidence: The environment is a game/Genie 3 simulation, but success is decided by the Gemini score, not by ground-truth simulator state (which is unavailable for commercial/held-out games)
+     - **Recommendation: A.** The reward is produced by a separate Gemini reward model scoring videos, i.e. a different model from the improved Flash-Lite agent -> learned judge. Choose self-evaluation only if the reward model is in fact the same checkpoint being improved (the paper implies it is not); add simulation only if the environment's own signal is considered part of the reward.
+     - Annotator's choice: A (learned judge).
+
+  5. **Is the improvement in-task or cross-task?** (affects: evidence strength; see Sections 4.5.1 (ASKA fixed set) and 4.5.2 (Genie 3 train/test split))
+     - Option A: cross-task. Evidence: Genie 3: trained on urban environments, "these improvements also extend to the test tasks in entirely different environments" (held-out natural environments)
+     - Option B: in-task. Evidence: The ASKA fixed-set result (Fig. 15) and the fact that all scoring uses the same Gemini reward model that drives training could be read as in-task improvement
+     - **Recommendation: A.** The Genie 3 experiment explicitly holds out natural environments from training and shows transfer, which is cross-task. Choose in-task if the confirmer discounts the Genie 3 transfer (small/qualitative, same reward model) and weights the fixed-set ASKA result instead.
+     - Annotator's choice: A (cross-task).
+
+  **Comparison with the existing list:** Most similar listed paper: P001 STaR (R3; feedback = automated evaluation; multi-generation single lineage). SIMA 2 shares the core structure — retrain the model's own weights on self-generated experience over successive iterations — so R3 and multi-generation single lineage are consistent with STaR. It differs in feedback source (SIMA 2 uses a Gemini learned-judge reward model rather than ground-truth-answer filtering) and in domain (embodied virtual worlds vs math/commonsense). It is unlike the coding/agent-scaffold papers P002-P006 (ADAS, AI Scientist, Gödel Agent, SICA, Darwin Gödel Machine), which are R0-R2 scaffold/code loops in domain 0/1; SIMA 2 is the list's first domain-3 embodied/simulation paper and its first R3 weight-level loop since STaR.
+
+  **Signals useful for the survey:** Gap between framing and evidence: the paper claims "open-ended self-improvement" but reports only a small number of iterations (count not stated), two environments, no acceleration or open-endedness over long horizons, and calls it "initial steps" / a "preliminary working example." The in-loop reward is a Gemini learned judge whose rubric was calibrated to human preferences — a potential source of reward hacking, though no objective-hacking is reported (unlike P006's detector-gaming). The reward model and the improved agent are both Gemini-based, so the learned-judge-vs-self-evaluation boundary is worth watching. Useful as an embodied/simulation R3 counterpart to the mostly-coding RSI literature, and as an example where RSI drives weights (policy) rather than scaffold/prompts.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
