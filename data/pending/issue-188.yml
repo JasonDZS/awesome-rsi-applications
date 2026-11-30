@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #188. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ASPIRE: Agentic Skills Discovery for Robotics
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2607.00272
+
+# First released, YYYY-MM
+date: 2026-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Autonomously write, execute and iteratively debug code-as-policy robot control programs and accumulate a reusable skill library, on LIBERO-Pro, Robosuite and BEHAVIOR-1K simulation manipulation and on a real bimanual robot (soda can, bowl-on-plate, drawer, Rubik's Cube)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: A growing skill library of validated repair knowledge (in-context guidance) plus the per-task code-as-policy robot programs; the underlying LLM weights and the coding-agent scaffold are frozen
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: §2.2 Skill Library: 'ASPIRE maintains a growing skill library that distills validated fixes into reusable, transferable robotic knowledge retrievable as in-context guidance for future tasks'; 'Each skill is stored as compact in-context guidance ... This representation lets future actors reuse validated repairs'; §5 confirms the LLM is frozen and the robot API predefined
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; real-world experiment
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Evolutionary search up to ~5 iterations per task (Fig. 7c); skill library accumulated across 150+ simulation tasks; real-robot Rubik's Cube over 3 sequential episodes
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: With Claude Opus 4.6 ASPIRE raises LIBERO-Pro macro-average success from 14% (no engine/evo) to 62% with the execution engine and 72% with evolutionary search, beating prior coding agent CaP-Agent0 by up to 77%; with Claude Opus 5.5 it reaches 99% average across all 80 LIBERO-Pro tasks and 100% on representative Robosuite and BEHAVIOR-1K tasks; skills from LIBERO-90 transfer zero-shot to LIBERO-Pro Long at 31% vs 4% for prior coding agents
+
+# Failures and limitations: as reported in the paper
+limits: Not yet a fully autonomous real-world learner (a human still gives task guidance, scrambles and resets the scene in the Rubik's Cube study); performance depends on the frozen LLM (weaker models reach only 15-59% on LIBERO-Pro Goal); the predefined robot API bounds expressible behaviors; the skill library is validated only at admission and not re-validated, so stale or misleading skills can hurt zero-shot transfer; the debugging and search loop is compute-intensive; one task (pos/9 mug-to-microwave) stays at 0% even after backward transfer
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Title/acronym from p.1 header and abstract. Models used (§3.1): Claude Code with Claude Opus 4.6 (1M context) for main sim results; model ablation over Opus 4.6/5/5.5, Sonnet 5.5, Haiku 5.5, Fable 5.1, GPT-6 variants, Kimi K3, Qwen 3.8 Max; real robot uses Codex with GPT-5.5 and GPT-6 Astra. Feedback detail: in the loop the robot execution engine returns score r and trace bundle Z (Algorithm 1); skill admission uses an independent verifier actor that reproduces success on source-task seeds and a coordinator API-policy check (§2.2) -- the admission decision is reproduced success (simulation), not the model's opinion, which is why self-evaluation is not listed by default. Loop: the simulation coordinator-actor loop is fully automatic (§2.4); the real-robot online learning requires human resets/guidance (§5, §3.7). Accumulation: a growing shared skill library across 150+ tasks plus a per-round population of K programs. Cost: real-robot episodes 39-77 min (§3.7); per-task API $12-60 (§3.8, Fig. 8); single simulation evaluation wall-clock not reported. Reversibility: sim fully reversible, real-robot physical with resets. Claim: 'self-improving' (§1), not 'recursive'. Evidence: in-task held-out seeds (§3.4) + cross-task zero-shot (§3.5) + sim-to-real cross-embodiment (§3.6); authors' own evaluations. Reading: main text in full, appendices not read.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R1 (a reusable skill library the agent itself later retrieves) or R0 (the programs and skills are just external task artifacts)?** (affects: self-reference depth; see §2.2 Skill Library; §2 open-ended learning loop; §5 (LLM and robot API are frozen))
+     - Option A: R1. Evidence: §2.2: the skill library 'distills validated fixes into reusable, transferable robotic knowledge retrievable as in-context guidance for future tasks', and 'future actors reuse validated repairs' -- this is a skill/experience library the agent calls later, which annotation-rules classify as R1.
+     - Option B: R0. Evidence: One could argue the robot programs and the skills are external artifacts for the robot task (like a meta-agent producing artifacts), and that nothing in the agent's own scaffold, code or weights changes (§5 'relies on a frozen LLM' and a 'predefined robot API').
+     - **Recommendation: A.** The annotation rules explicitly treat a growing skill/tool/experience library as R1 because the agent itself retrieves and reuses it in later rounds; this is the ASPIRE skill library. Choose R0 only if the confirmer judges the library to be inert external output rather than something the same system calls back; note the agent does not edit its own scaffold or the LLM, so R2+ is not reached.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should loop automation be 'fully automatic' (the simulation self-improvement loop) or 'semi-automatic' (the real-robot experiments need human resets)?** (affects: loop automation; see §2.4 coordinator-actor loop; §3.7 online real-robot learning; §5 Limitations)
+     - Option A: fully automatic. Evidence: §2.4 and §3.1-3.5: the coordinator-actor loop over 150+ simulation tasks runs with no human in the loop; people only build and start it. This covers the bulk of the self-improvement results.
+     - Option B: semi-automatic. Evidence: §5: 'not yet a fully autonomous real-world lifelong learner ... a human operator still provides the initial task guidance, scrambles the cube, and resets the scene between episodes' (§3.7); real-world needs reset and success detection.
+     - **Recommendation: A.** The headline self-improvement loop (closed-loop debugging + evolutionary search + skill accumulation) is fully automatic in simulation, which is where the paper's main claims live. Choose semi-automatic if the confirmer wants the annotation to reflect the whole system including the human-reset real-robot demos, which the paper itself flags as not fully autonomous.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What are the feedback sources that decide which program/skill is kept inside the loop?** (affects: feedback source; see §2.1 execution engine; §2.2 skill admission; §2.3 Algorithm 1; §3.6-3.7 real robot)
+     - Option A: simulation; real-world experiment. Evidence: Candidates are scored by task success/reward from the robot execution engine (a physics simulator) in sim (§2.1, Algorithm 1 Execute returns r), and by real-robot execution in §3.6-3.7.
+     - Option B: simulation; real-world experiment; self-evaluation. Evidence: Skill admission uses a 'fresh verifier actor' (another instance of the same model) that attempts the task and records entries as sound/defective (§2.2); if one reads that as the model judging itself, self-evaluation applies.
+     - Option C: simulation; real-world experiment; automated evaluation. Evidence: Search selects by a numeric success threshold theta on debug seeds (Algorithm 1, lines 12-13), a programmatic benchmark-style score, which could be labelled automated evaluation.
+     - **Recommendation: A.** The decisive signal everywhere is reproduced task success from executing the program in the simulator (or on the real robot); the verifier actor's role is only to re-run and confirm that success, not to score by opinion, so simulation + real-world experiment is the cleanest reading. Add self-evaluation if the confirmer counts the verifier actor's judgement as model self-scoring; add automated evaluation if the simulator's success check is treated as benchmark-style scoring rather than simulation.
+     - Choice: A (simulation; real-world experiment). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What verification cost should be recorded given the paper reports real-robot episode times but no simulation evaluation wall-clock?** (affects: verification cost; see §3.7 (episode times); §3.8 (per-task $); §5 ('compute-intensive'))
+     - Option A: hours. Evidence: §3.7 real-robot episodes take 39 min to 77 min each (first attempt 50 min 54 s) and §5 calls the loop 'compute-intensive'; one trustworthy real-robot evaluation is tens of minutes to over an hour.
+     - Option B: not reported. Evidence: The paper gives per-task dollar cost ($12-60, §3.8) and real-robot episode times but never states the wall-clock time to obtain one trustworthy simulation evaluation (success over 50-100 held-out seeds).
+     - **Recommendation: A.** Real-robot episode times (39-77 min) are the only directly reported per-evaluation wall-clock and fall in the hours bucket. Choose 'not reported' if the confirmer wants the cost field to reflect only a cleanly reported single-evaluation time, since the simulation side is reported in dollars rather than time.
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should the subfield be 'Robot skill acquisition' alone, or also include 'Open-ended embodied learning'?** (affects: subfield; see §2 open-ended learning loop; §2.2 skill library; abstract)
+     - Option A: Robot skill acquisition. Evidence: The central contribution is discovering and accumulating reusable robot skills from debugging (§2.2, abstract 'automated discovery of reusable skills').
+     - Option B: Robot skill acquisition; Open-ended embodied learning. Evidence: The paper repeatedly frames itself as 'an open-ended learning loop' with a continually expanding library and curriculum (§2, §2.4), which matches the Open-ended embodied learning subfield.
+     - **Recommendation: A.** Robot skill acquisition captures the core result most precisely. Add Open-ended embodied learning if the confirmer wants to emphasise the open-ended, lifelong framing the paper leans on; both are allowed domain-3 subfields so no taxonomy change is needed.
+     - Choice: A (Robot skill acquisition). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see §2.1-2.2 (loop, skill library); §2 (accumulation))
+     - Option A: include. Evidence: All three inclusion criteria are met: closed loop (execute-diagnose-repair, §2.1), self-reference (growing skill library the agent retrieves, §2.2), and accumulation (library grows and later tasks inherit repairs, §2).
+     - Option B: include as R0 borderline case. Evidence: If the confirmer reads the skill library as external artifacts (see the R question), only the closed loop clearly holds, which would make it an R0 borderline inclusion.
+     - **Recommendation: A.** The skill library is retrieved and reused by the agent across tasks, satisfying self-reference and accumulation on top of the closed loop, so it is a full (not borderline) inclusion. Downgrade to R0 borderline only if the R question resolves to R0.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Closest by mechanism are P005 (SICA, self-improving coding agent) and P006 (Darwin Godel Machine), but both edit their own codebase and are R2; ASPIRE's self-reference is a growing in-context skill library, so it is R1 -- closer to Voyager-style skill accumulation, which is not yet in the list. For accumulation, its open-ended growing archive matches P002/P003/P005/P006. It differs from every listed paper on feedback: P001-P006 all use automated evaluation, whereas ASPIRE's loop is driven by simulation (robot execution engine) plus real-world experiment. It would be the list's first domain-3 (physical/embodied) paper and its first R1 skill-library entry. Its evidence (cross-task zero-shot + sim-to-real transfer) is stronger than the mostly in-task evidence of P001/P003/P004/P005 and comparable to P006's cross-task claim.
+
+  **Signals useful for the survey:** Useful gap for the survey between the 'self-improving' framing and the mechanism: the LLM weights and the agent scaffold are frozen (§5), so improvement comes from an accumulated skill library plus a stronger base model, not from the agent improving itself -- performance is largely a function of frontier-model capability (Fig. 8: 15% with GPT-6 Luna to 99% with Opus 5.5). Reported failures relevant to the survey: skill-library staleness can hurt zero-shot transfer because entries are never re-validated (§5); one task stays at 0% even after backward transfer (Table 2, pos/9); the paper explicitly disclaims full real-world autonomy. A good counter-example for discussing what 'self-improvement' means when the model and scaffold are fixed and only an external-facing skill library grows (borderline R1 vs R0).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
