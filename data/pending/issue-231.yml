@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #231. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ExpeL: LLM Agents Are Experiential Learners
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2308.10144
+
+# First released, YYYY-MM
+date: 2023-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: AAAI 2024
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement
+
+# Task: what the system does in the experiments
+task: Autonomously gathers experiences over training tasks via Reflexion retries, extracts natural-language insights and stores successful trajectories, then recalls insights and similar trajectories at inference on held-out tasks; evaluated on HotpotQA, ALFWorld, WebShop and transfer to FEVER
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: A library of natural-language insights (maintained by ADD/EDIT/UPVOTE/DOWNVOTE) and an experience pool of successful trajectories, both retrieved into the agent prompt at inference; no model weights are updated
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.2: "we give the agent's instruction-following LLMinsights several operators to apply on an existing set of insights ... ADD a new insight, EDIT ..., DOWNVOTE ... or UPVOTE"; Section 4.3: task specifications are "augmented with the concatenation of the full list of extracted insights ... and the top-k trajectories"; Abstract: "learning from agent experiences without requiring parametric updates" (hence not R2/R3)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: single round
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Single training pass; up to 3 Reflexion retries per training task (Z=3); one insight-extraction pass over the experience pool
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Over ReAct, HotpotQA 28.0%->39.0% and ALFWorld 40.0%->59.0% success rate (Table 3), WebShop reward 0.665->0.701 (Table 5); HotpotQA->FEVER transfer reaches 70% vs ReAct 63% (Table 1)
+
+# Failures and limitations: as reported in the paper
+limits: Textual observations only (no images); evaluated only with closed-source API LLMs; insights currently fit the context window but lifelong learning may need extra retrieval; prompting lacks theoretical grounding; adding reflections to insight extraction hurt performance due to hallucinations, and random trajectory retrieval dropped performance (Table 3)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R1: insights (natural language) and the experience pool are retrieved into the agent prompt at inference (Sections 4.2-4.3); no scaffold/code change, no weight update (Abstract). Feedback: automated evaluation via environment success rate (Section 5.1) labels success trajectories; the insight library is curated by the agent's own LLM via ADD/EDIT/UPVOTE/DOWNVOTE and an importance count (Section 4.2) - note the curating LLM is gpt-4-0613 while the policy is gpt-3.5-turbo-0613 (Appendix E), so the insight signal could also be read as a learned judge. Loop: fully automatic; humans provide manual fewshot examples Fmanual and start the run (Alg. 1, Appendix D.2). Accumulation: single training pass; experience pool is a Faiss vectorstore archive but there is no generational selection. Rounds: Z=3 Reflexion retries per task (Appendix E); one insight-extraction pass. Cost: not reported (only hardware and experiment dates given). Evidence: main results on held-out splits of the training benchmarks (in-task); FEVER transfer (Section 5.4) is the only out-of-benchmark result and is marginal without target fewshots. Claim: experiential/autonomous learning; paper labels Reflexion, not itself, as self-improvement. Venue: AAAI 2024 (copyright notice p.1); arXiv v1 Aug 2023. Open question: whether the iterative insight refinement counts as multi-generation single lineage and whether to add domain tags 3 (ALFWorld) / 4 (WebShop).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the demonstrated improvement in-task or cross-task?** (affects: evidence strength; see Section 5.1 and Appendix D.1 (main results, held-out splits); Section 5.4 and Table 1 (HotpotQA->FEVER transfer))
+     - Option A: in-task. Evidence: Main results (Fig. 5, Table 3) train on one half of each dataset and evaluate on the held-out half of the SAME benchmark (four-fold). The only cross-benchmark result (FEVER) either re-tunes insights on FEVER fewshots (70%) or, without them, gives 65% vs ReAct 63% - within the reported error bars.
+     - Option B: cross-task. Evidence: Section 5.4 shows insights extracted from HotpotQA transferred to FEVER (a benchmark whose experiences were not gathered): ExpeL Transfer 70% and ExpeL Transfer w/o Task Demos 65% vs ReAct 63%, Act 58% (Table 1).
+     - **Recommendation: A.** The strong, clear gains are all on held-out splits of the training benchmarks (in-task). The only out-of-benchmark result is marginal without target fewshots (65 vs 63, within noise) or adapts insights using target fewshots (70%), which is tuning on the target. Choose cross-task if the FEVER transfer is accepted as a genuine cross-task gain, consistent with how P002 ADAS was credited for its (cleaner, larger) transfer.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Which feedback sources operate inside the loop, and is the insight curation self-evaluation or a learned judge?** (affects: feedback source; see Section 5.1 (success-rate metric) and Section 4.2 (insight operators / importance count); Appendix E (model assignment))
+     - Option A: automated evaluation. Evidence: Section 5.1: success rate is the metric (exact match, task completion, attribute match); environment success determines which trajectories become success examples and drives Reflexion retries.
+     - Option B: automated evaluation; self-evaluation. Evidence: In addition, insights are added/edited/kept/removed by the agent's own LLM via ADD/EDIT/UPVOTE/DOWNVOTE and an importance count (Section 4.2), i.e. the agent judging its own experiences.
+     - Option C: automated evaluation; learned judge. Evidence: The insight-curating model is gpt-4-0613 while the executing policy is gpt-3.5-turbo-0613 (Appendix E); scoring by a different model is a learned judge by the repo's definition.
+     - **Recommendation: B.** Environment success (automated evaluation) is the clear primary in-loop signal; the R1 artifact (the insight library) is curated by the agent's own LLM judgments, which reads as self-evaluation. Prefer the learned-judge option if the different model (gpt-4 curator vs gpt-3.5 policy) is considered decisive; prefer automated-evaluation-only if the insight voting is seen as a generation mechanism rather than a kept/discarded gate.
+     - Choice: B (automated evaluation; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which domain tags apply, and do the embodied/web benchmarks need their own tags?** (affects: domain tags; see Section 5.1 (HotpotQA, ALFWorld, WebShop, FEVER))
+     - Option A: 0. Evidence: The contribution is a domain-agnostic self-improving agent; benchmarks are diverse eval environments. ALFWorld and WebShop do not map cleanly to a domain-3/4 subfield (the domain-3 subfields are robot skill acquisition / reward-curriculum design / open-ended embodied learning, none describing ALFWorld task-following).
+     - Option B: 0;3. Evidence: ALFWorld is an embodied household simulation; the repo tags experimental-task domains (e.g. P002 added 2 for math benchmarks), so the embodied benchmark would add tag 3.
+     - Option C: 0;3;4. Evidence: ALFWorld adds 3 (embodied simulation) and WebShop (online shopping website agent) could add 4 (deployed service agents / economics).
+     - **Recommendation: A.** The paper's contribution is agent self-improvement (domain 0), and the embodied/web benchmarks do not fit any existing domain-3/4 subfield, so forcing those tags would require a subfield that does not fit. This is a taxonomy-friction point for the maintainers: if they want to tag benchmark domains, 0;3 (ALFWorld) is the next choice, but a suitable domain-3 subfield for ALFWorld is missing.
+     - Choice: A (0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Do the title and abstract claim self-improvement?** (affects: authors' claim; see Title, Abstract, and Introduction (contrast with Reflexion))
+     - Option A: not claimed. Evidence: Title/Abstract use "experiential learners" / "learning from agent experiences"; the intro reserves self-improvement for other methods: "Unlike self-improvement methods like Reflexion ... our approach emphasizes ... retaining experiences across multiple tasks."
+     - Option B: self-improvement. Evidence: The agent autonomously improves its own performance as it accumulates experience (Abstract: "consistent enhancement in its performance as it accumulates experiences"; Section 4.5 lists "continuous improvement" as a strength), which is self-improvement in substance.
+     - **Recommendation: A.** Judged strictly by title/abstract wording, the paper frames itself as experiential/autonomous learning and labels Reflexion (not itself) as self-improvement. Choose self-improvement if substance over wording is preferred, since ExpeL is in effect a self-improving memory agent.
+     - Choice: A (not claimed). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is accumulation a single round or a multi-generation single lineage?** (affects: accumulation; see Section 4 and Algorithms 1-2; Fig. 6 (effect of amount of experience))
+     - Option A: single round. Evidence: One training stage: experiences gathered once, insights extracted in a single pass, then evaluation; improved insights are not fed back to re-gather experiences.
+     - Option B: multi-generation single lineage. Evidence: The insight set is modified step by step over many fail/success chunks (Alg. 2), each operating on the prior set - a single lineage of successive modifications.
+     - **Recommendation: A.** At the system level it is one improvement pass (no generational re-gathering using improved insights), so single round is most accurate. Choose multi-generation single lineage if the iterative within-pass refinement of the insight list is counted as successive generations.
+     - Choice: A (single round). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Should the paper be included, and at what self-reference depth?** (affects: inclusion; see Sections 4.2-4.3 (what is improved) and Abstract (no parametric updates))
+     - Option A: include. Evidence: Meets self-reference (insights/memory are part of the agent reused later - the rule says a growing experience library is R1) and accumulation (kept and reused), plus a closed loop via Reflexion-driven retries. R1.
+     - Option B: include as R0 borderline case. Evidence: If one argues the extracted insights are external artifacts rather than part of the system, only the closed loop would be met, giving R0.
+     - **Recommendation: A.** Insights and successful trajectories are retrieved into the agent's own prompt and reused on later tasks, which the annotation rules classify as an R1 skill/experience library, so this is a full inclusion (first R1 paper in the list). R0 would only apply if the memory were deemed external to the agent, which contradicts Section 4.3.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** ExpeL would be the first R1 (memory/insight-library) paper in the list. The closest existing entries are the agent self-improvement papers: P002 ADAS (R0, meta-agent designs agents into an archive), P005 SICA (R2, edits its own code), and P006 DGM (R2, evolves an archive of self-modifying coding agents). All share the "Agent self-improvement" subfield and "automated evaluation"/"fully automatic" annotations, which match ExpeL - but they modify code or an agent population, whereas ExpeL only grows a natural-language insight/experience library and never touches weights or code, so it sits one rung lower on the R ladder (R1). Unlike P006 (cross-task, held-out benchmark) and like P001/P005, ExpeL's main evidence is in-task.
+
+  **Signals useful for the survey:** Useful signals for the survey: (1) The paper explicitly distances itself from "self-improvement methods like Reflexion" yet is itself a self-improving memory agent - a terminology gap worth noting. (2) Claim-vs-evidence gap: headline gains are in-task (held-out splits of the same benchmarks); the only cross-benchmark transfer (HotpotQA->FEVER) is marginal without target fewshots (65% vs ReAct 63%, within error bars) and uses target fewshots to reach 70%. (3) Self-reported failure of the self-improvement signal: adding Reflexion-style reflections into insight extraction HURT performance due to hallucinations (Table 3), and random trajectory retrieval dropped performance - evidence that the insight-curation signal is fragile. (4) No system-level closed improvement loop: improved insights are not fed back to re-gather experiences, so accumulation is a single pass.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
