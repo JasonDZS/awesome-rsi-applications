@@ -1,0 +1,123 @@
+# Annotation for the paper recommended in issue #226. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-Improving Robots: End-to-End Autonomous Visuomotor Reinforcement Learning
+
+# Link; prefer the arXiv abstract page
+url: https://proceedings.mlr.press/v229/sharma23b.html
+
+# First released, YYYY-MM
+date: 2023-11
+
+# Publication status: arXiv preprint, or venue and year
+venue: CoRL 2023
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Autonomous reset-free visuomotor RL on real-robot manipulation (cube grasping, cloth-on-hook, bowl covering, peg insertion) and the simulated EARL benchmark (tabletop organization, Sawyer door closing, Sawyer peg insertion)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Policy weights (forward and backward policy networks, Q-value ensembles and visual encoder) plus the learned VICE/MEDAL reward classifiers, updated by RL from self-collected data
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: R3: the weights improved are the robot's own controller, trained on data the policy itself collects; the training pipeline is fixed
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Not reported as discrete rounds; real robot ~300,000 transitions over 30 h per task; EARL reset every 25,000 steps, evaluated every 10,000 steps
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On four real-robot tasks MEDAL++ improves success over behavioral cloning by ~30-70% (cube-grasp OOD 0.08->0.82, cloth-hanging 0.26->0.62, bowl-covering 0.12->0.46, peg-insertion 0.04->0.52); on simulated EARL it is up to 30% better than prior vision-based autonomous-RL methods
+
+# Failures and limitations: as reported in the paper
+limits: Real-robot data collection is slow (~3.5 Hz), so training takes 30 h/task; the method assumes reversible environments and still needs intermittent human resets; the robot can get stuck in states from poor exploration; BC regularization can hurt final performance when the BC policy is weak; each task needs its own demonstrations
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: First domain-3 (robotics/embodied) paper in the list, so no in-list calibration; closest by mechanism is P001 STaR (R3, self-generated data improving weights). Feedback: within-loop reward on the real robot is a learned VICE classifier (forward) and MEDAL discriminator (backward) grounded in human demos; in simulation (Section 5.1) ground-truth sparse rewards are used ('we use the ground truth reward functions for all the environments'). Loop: human demos (50+50) and intermittent resets make it semi-automatic (Section 5.2). Accumulation: single continuously-trained policy with accumulating replay buffer (Algorithm 1). Cost: 30 h training per real task reported (Section 5.2), but no single-evaluation time → 'not reported' per the never-infer rule. Reversibility: physical robot, environments assumed reversible (Section 6). Evidence: all author-run, same-task (in-task). Date/venue: CoRL 2023 (Nov 2023) from the footer; check whether an earlier OpenReview/arXiv preprint predates this and, if so, adjust date.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does an autonomous RL training run, in which a robot improves its own policy weights from self-collected data, belong in this RSI list?** (affects: inclusion; see Abstract; Section 4-5; Algorithm 1)
+     - Option A: include. Evidence: Closed loop (classifier/ground-truth reward drives policy updates), self-reference (the policy's own rollouts improve its own weights, as in STaR P001), accumulation (replay buffer + continually improved policy). Abstract frames it as 'self-improving robotic systems'.
+     - Option B: include as R0 borderline case. Evidence: It is a single continuous RL run with a fixed RL optimizer; if the policy is read as an external artifact being optimized, only the closed-loop criterion is clearly met.
+     - Option C: exclude. Evidence: Standard autonomous RL (policy improvement via reward) might be judged out of scope for a recursive-self-improvement list.
+     - **Recommendation: A.** It mirrors STaR's treatment: the improved artifact (the policy / its weights) is the robot's own controller and generates the next round's data, which is self-reference rather than a fixed optimizer tuning an external object. Pick 'R0 borderline' only if the maintainers treat the policy as external; 'exclude' if plain autonomous RL is deemed out of scope.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the self-reference depth R3 (own weights improved) or R0 (external artifact optimized by a fixed RL optimizer)?** (affects: self-reference depth; see Section 4; Algorithm 1; Appendix A.1)
+     - Option A: R3. Evidence: Policy, Q-networks, visual encoder and the reward classifiers are updated by gradient descent on self-collected transitions (Section 4, Algorithm 1): weights change.
+     - Option B: R0. Evidence: The RL algorithm/training pipeline itself never changes; if the policy counts as an external artifact tuned by a fixed optimizer, this is R0.
+     - **Recommendation: A.** Weights of the robot's own controller are improved from data the policy itself collects, so self-reference holds and R3 matches how STaR (P001) was annotated. R0 only if the policy is treated as external, which contradicts the paper's self-improving framing.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What feedback source(s) drive the loop?** (affects: feedback source; see Section 4 (reward); Section 5.1 (sim); Section 5.2 (real robot))
+     - Option A: real-world experiment; learned judge. Evidence: The demonstrated self-improving system runs on a physical Franka arm (real-world experiment) with a learned VICE/MEDAL classifier reward (a separate model → learned judge).
+     - Option B: real-world experiment; simulation; learned judge. Evidence: The method is also validated in the EARL physics simulator (Section 5.1), so the loop runs in simulation as well.
+     - Option C: real-world experiment; simulation; automated evaluation; learned judge. Evidence: In the EARL simulation ground-truth sparse rewards are used ('we use the ground truth reward functions'), which is automated evaluation, distinct from the real-robot learned classifier.
+     - **Recommendation: A.** The paper's actual self-improving contribution is the real robot learning from a learned reward with no ground truth. Choose option 2 to also credit the simulated-benchmark loop, or option 3 to separately record the ground-truth reward used only in simulation.
+     - Choice: A (real-world experiment; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What verification cost should be recorded, given only a training time is reported?** (affects: verification cost; see Section 5.2; Section 6)
+     - Option A: not reported. Evidence: The paper reports 30 h training and ~300,000 transitions but never times one trustworthy policy evaluation; the rule forbids inferring it.
+     - Option B: hours. Evidence: A trustworthy success estimate uses 50 physical rollouts (order of an hour of robot time); the in-loop classifier reward is instant.
+     - Option C: days to weeks. Evidence: A full autonomous training run is 30 h per task on the physical robot (Section 5.2), i.e. just over a day.
+     - **Recommendation: A.** The 'never infer' rule points to 'not reported' because no single-evaluation time is given. Choose 'hours' if the 50-trial physical evaluation is taken as the unit of verification, or 'days to weeks' if the whole 30 h self-improvement run is counted as the cost.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is accumulation 'multi-generation single lineage' or 'single round'?** (affects: accumulation; see Algorithm 1; Section 4)
+     - Option A: multi-generation single lineage. Evidence: One policy is improved continuously over a single run on an accumulating replay buffer, with no population or branching.
+     - Option B: single round. Evidence: It is one continuous training run rather than discrete retraining generations.
+     - **Recommendation: A.** Continuous RL improves one policy over many updates on accumulated data, a single evolving lineage (as STaR was labelled), not a one-shot improvement. Pick 'single round' only if 'generations' is read strictly as discrete retraining steps.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Should the subfield be just 'Robot skill acquisition' or also 'Automated reward and curriculum design'?** (affects: subfield; see Section 4 (reward learning); Section 5.2 (tasks))
+     - Option A: Robot skill acquisition. Evidence: The primary contribution is autonomously acquiring manipulation skills (grasping, insertion, cloth handling) on a real robot.
+     - Option B: Robot skill acquisition; Automated reward and curriculum design. Evidence: The system also learns its reward function (VICE/MEDAL classifiers) autonomously, 'eliminating the need for engineered reward functions' (Section 4).
+     - **Recommendation: A.** Skill acquisition is the headline; reward learning is a supporting component. Add the second subfield only if the maintainers consider autonomous reward learning a co-equal contribution worth its own tag.
+     - Choice: A (Robot skill acquisition). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No robotics/embodied (domain 3) paper exists in the current list, so there is no same-subfield calibration. Closest by mechanism is P001 STaR (R3; self-generated data improving weights; automated evaluation; multi-generation single lineage) — MEDAL++ is consistent with that treatment (R3, weights improved from self-collected data, single lineage) but differs in domain (physical robot, not LLM), feedback (learned classifier reward + real-world experiment vs ground-truth answer matching), loop (semi-automatic with human resets vs fully automatic), and claim (self-improvement, not recursive). P005 (A Self-Improving Coding Agent) and P006 (Darwin Gödel Machine) are self-improvement loops too, but they edit code/scaffold (R2) rather than weights, so they are a weaker match.
+
+  **Signals useful for the survey:** Useful signals: (1) a rare non-LLM, physical-world self-improvement data point, where the 'self-improvement' is ordinary autonomous RL policy improvement rather than anything recursive — good for delimiting the RSI concept. (2) Claim-vs-evidence gap: titled 'Self-Improving Robots' but all gains are in-task, author-run, single-run, with no measurement that the improvement process itself accelerates. (3) Reported failure modes relevant to the survey: the robot gets stuck from poor exploration, still needs intermittent human resets, assumes reversible environments, and BC regularization can degrade final performance when the demonstration policy is weak.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
