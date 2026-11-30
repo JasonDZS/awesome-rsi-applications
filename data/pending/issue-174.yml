@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #174. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: DrugSAGE: Self-evolving Agent Experience for Efficient State-of-the-Art Drug Discovery
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2605.15461
+
+# First released, YYYY-MM
+date: 2026-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Biology and medicine
+
+# Task: what the system does in the experiments
+task: Build SOTA molecular-property-prediction models (ADMET, toxicity, binding, solubility, lipophilicity, bioactivity) on 33 TDC and Polaris drug-discovery tasks via memory-enhanced MCTS, with a zero-test-time memory-routing mode (DrugSAGE-Zero)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's executable skill library (methods discovered from literature/GitHub) and its persistent cross-task experience memory (solution, refinement and execution memory); the MCTS/UCB search code is fixed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.1-3.2: "DRUGSAGE automatically builds a skill library by searching the literature and GitHub repositories" and "maintains a persistent memory Z = (R, H, Q) across tasks"; these are skills and memory the agent itself calls in later search, while the MCTS loop, the memory-augmented UCB rule (Eq.1) and the parent sampler (Eq.3) are fixed and not modified by the agent, so R1
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: B = 20 candidate solutions per task at test time; cross-task memory accumulated over 16 experience-pool tasks and evaluated on 17 held-out tasks
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Single-task (22 TDC tasks from scratch): best avg rank 1.95 and 10/22 wins, norm. score 0.929 (Autoresearch 4.82/0.741, Biomni 10.27/0.076); cross-task DrugSAGE-Zero (B=0) reaches 0.935 avg normalized score on 17 held-out tasks (0.90 TDC-ADMET, 0.97 Polaris), beating baselines that use 20 search steps by 10-30%
+
+# Failures and limitations: as reported in the paper
+limits: LD50 is the only held-out target where DrugSAGE-Zero underperforms by a non-trivial margin (0.547 vs 0.502 MAE); skill prioritization relies on prior knowledge (citation/GitHub counts) rather than dataset experiments; evaluated mainly on drug-discovery tasks with generalization to other areas left as future work; the Biomni baseline was provided by the Biomni team and not independently reproduced
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: Section 3.3, selection by validation metric (Eq.1 UCB screening, Eq.3 parent sampling); execution memory Q applies verified fixes to sandbox errors; LLM only proposes edits/rationales (automated evaluation). Loop: Appendix C "NEVER STOP ... until budget exhausted"; humans supply only data, prompt and fixed prepare.py (fully automatic). Accumulation: Section 3.2 persistent Z and growing K plus per-task MCTS forest (archive). Rounds: budget B=20 per task; 16 experience-pool tasks, 17 held-out. Cost: Appendix C 24h/task cap on one L40S GPU; per-candidate time not reported (hours recommended, not reported is the conservative alternative). Reversibility: in-silico sandboxed training (fully reversible). Claim: title/abstract "self-evolving"; no "recursive". Evidence: Section 4.2, 11 Polaris tasks never in Z and 6 TDC held-out tasks; author-computed, not independently verified. Venue: "Preprint." p.1. A prior unconfirmed local draft (P088 in data/local/unconfirmed-papers.tsv) tagged this 2 / Biology and medicine only; this draft adds tag 0 for the self-evolving skill library and memory, see points to check.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should the domain tags be 0;2 (AI R&D itself + Natural sciences) or 2 only (Natural sciences)? The self-improvement here is a skill library and experience memory, but both are drug-discovery-specific.** (affects: domain tags; see Abstract and Sections 3.1-3.2 (what self-evolves) vs Section 4 (application domain))
+     - Option A: 0;2. Evidence: The agent self-evolves its own skill library and cross-task memory that it calls in later search (Section 3.2), and the confirmed list tags self-improving agents with 0 (e.g. P005 SICA 0;1;2); domain 0 is not mutually exclusive with 1-4. Tag 2 covers the drug-property application (Section 4.1).
+     - Option B: 2. Evidence: The rule says domain 0 is "general-purpose AI that improves itself, not tied to one application domain"; DrugSAGE is explicitly tied to drug discovery (Section 5 lists generalization to other areas as future work) and its skills are drug-discovery ML methods. The prior unconfirmed local draft (P088) tagged it 2 only.
+     - **Recommendation: A.** I recommend 0;2 because the paper's defining contribution is the self-evolving skill library and experience memory the agent reuses (R1 self-reference), which is why it is an RSI application at all, and the list tags self-improving agents with 0 alongside their application domain. Choose 2 only if the maintainers hold that domain 0 requires domain-general self-improvement rather than a domain-specific skill/experience library.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Under domain 0, is the subfield "Agent self-improvement" or "Automated ML research", and should domain 2 be "Biology and medicine" or "Chemistry and materials"?** (affects: subfield; see Title and Section 3.2 (mechanism) vs Section 4.1 (ML model building; task chemistry/biology))
+     - Option A: Agent self-improvement; Biology and medicine. Evidence: Title "Self-evolving Agent Experience" and Section 3.2 cross-task experience memory; Section 4.1 ADMET/toxicity/drug tasks are biomedicine.
+     - Option B: Automated ML research; Biology and medicine. Evidence: The task is automatically developing SOTA ML models via search over tools/architectures/training (Abstract, Section 3), which is the "Automated ML research" subfield (as used for P003 AI Scientist).
+     - Option C: Agent self-improvement; Chemistry and materials. Evidence: Many tasks are molecular-property prediction (solubility, lipophilicity, Morgan/RDKit featurization), which is cheminformatics.
+     - **Recommendation: A.** "Agent self-improvement" best matches the self-evolving memory that places the paper in this list, and "Biology and medicine" covers ADMET/drug discovery. Pick "Automated ML research" if you classify by the task (building ML models) rather than the self-improvement mechanism; pick "Chemistry and materials" only if the maintainers treat molecular-property prediction as cheminformatics rather than drug/biomedicine.
+     - Choice: A (Agent self-improvement; Biology and medicine). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the self-reference depth R1 (skill/experience library the agent reuses) or R0 (the library and memory are external artifacts)?** (affects: self-reference depth; see Sections 3.1-3.2 and the annotation rule on growing libraries)
+     - Option A: R1. Evidence: The skill library K and memory Z are read during the agent's own search (Figure 1: "read for routing", "read during search", "write back after execution"); the rules state a growing tool/skill/experience library is R1.
+     - Option B: R0. Evidence: One could argue the skills and solutions are external model artifacts the agent produces, like designed agents in ADAS (P002, R0), with the fixed search code never changing itself.
+     - **Recommendation: A.** R1 is correct because the library and memory are things the agent itself calls in later search, not end-product artifacts handed off; this matches the rule "A growing tool, skill or experience library -> R1." It is not R2 because the MCTS/UCB code is fixed. Choose R0 only if the confirmer judges the skills/solutions to be external deliverables rather than part of the agent.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence strength cross-task or cross-task, independently verified?** (affects: evidence strength; see Section 4.2 held-out evaluation and the public TDC leaderboard comparison)
+     - Option A: cross-task. Evidence: 11 Polaris held-out tasks never enter memory Z and 6 size-split TDC held-out tasks test transfer, but all DrugSAGE scores are computed by the authors (Section 4.2).
+     - Option B: cross-task, independently verified. Evidence: Scores use the official TDC 5-seed splits "directly comparable to public TDC leaderboard entries" (Section 4.1), an external human-curated reference.
+     - **Recommendation: A.** Cross-task is correct: the TDC leaderboard provides an external comparison point, but the DrugSAGE numbers themselves are author-run, and the rules say author-run evaluations are not independent. Choose independently verified only if a third party reproduces the results.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded given only a per-task 24h GPU cap is reported?** (affects: verification cost; see Appendix C computational setup; Section 1 motivation)
+     - Option A: hours. Evidence: Appendix C: per agent per task wall-clock capped at 24h on one L40S GPU for up to 20 candidate trainings; Section 1 says a single training run "takes hours or days".
+     - Option B: not reported. Evidence: The paper gives only the per-task cap, never the time for one candidate evaluation, so the per-evaluation cost is not directly stated.
+     - **Recommendation: A.** I recommend hours: each candidate is a model training run and the per-task budget is 24h for ~20 candidates, placing one evaluation squarely in the hours regime (seconds-to-minutes is implausible for model training). Choose not reported if you apply the "never inferred" rule strictly, since per-candidate time is not itemized.
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Section 3 (loop, self-reference, accumulation))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (Section 3.3), self-reference via a reused skill/experience library (Section 3.2, R1), and accumulation across tasks (Section 3.2).
+     - Option B: include as R0 borderline case. Evidence: If the skill library and memory are judged to be external artifacts, only the closed loop is met, which is an R0 borderline inclusion.
+     - **Recommendation: A.** Include: the skill library and cross-task memory are self-referential (R1) and accumulate, so all three criteria are met. It would drop to the R0 borderline only if the R-level question is resolved as R0.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P003 The AI Scientist (R0, automated evaluation + self-evaluation, open-ended archive) is also an automated-ML/scientific-discovery agent with an idea archive, but its pipeline does not change itself (R0) whereas DrugSAGE grows a skill library and experience memory it reuses (R1). P006 Darwin Godel Machine (R2, automated evaluation, archive, fully automatic) shares the archive + benchmark-feedback + fully-automatic loop structure, but DGM edits its own code (R2) while DrugSAGE only grows a reusable library/memory (R1). P005 SICA (R2, automated evaluation, archive) and P002 ADAS (R0) are agent-design/self-improving agents; DrugSAGE sits between them at R1. Its feedback (automated evaluation), loop (fully automatic) and accumulation (archive) are consistent with these neighbours; the differences are the R1 depth and the biomedicine application tag. Note: an unconfirmed local draft (P088) tagged it 2 / Biology and medicine only, i.e. without domain 0 - the main point to reconcile.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper claims "self-evolving" and shows strong cross-task transfer (DrugSAGE-Zero 0.935 on 17 held-out tasks at B=0), but the "self-improvement" is accumulation and reuse of a skill + experience library (R1), not improvement of the agent's own code or of the improvement process; it does not claim recursion. Partial benchmark overlap: memory is built from TDC tasks and part of the held-out set (6 TDC tasks) comes from the same benchmark family, though the 11 Polaris tasks are fully held out. The UCB regret-bound theorem (Theorem 3.1) is a formal guarantee about the search policy, not about self-improvement capability. Useful to the survey as a clean R1 cross-task-memory example in biomedicine, and as a borderline case for whether a domain-specific skill/experience library warrants the domain-0 tag.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
