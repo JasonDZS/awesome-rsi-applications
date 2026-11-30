@@ -1,0 +1,120 @@
+# Annotation for the paper recommended in issue #93. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Zero2Skill: Bootstrapping Robot Skills through Autonomous Data Collection, Training, and Deployment
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2607.14047
+
+# First released, YYYY-MM
+date: 2026-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Autonomous collection of real-robot manipulation demonstrations for a desktop-clearing (pick-and-place) task on a dual-arm Piper, with language corrections, then fine-tuning a VLA policy (pi0.5) and deploying it
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's Corrective Memory - its own verification prompts, conditioned grasp policies, object sampling priorities and retry limits (text rules reused each round); and, downstream, the VLA policy (pi0.5) fine-tuned once on the certified trajectories
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: R1: Section 3.2 - corrections "are written to Corrective Memory and consulted on every subsequent round", entries "grouped by the component they act on, namely verification prompts, conditioned grasp policies, object priorities, and retry limits" (the agent's own prompts/parameters); Section 3.1 - the persistent corrections "are edits to the prompts the agent authors here". Weights are fine-tuned once downstream (Section 3.4: trajectories "used to fine-tune the underlying VLA policy"), but "we evaluate one complete cycle ... and leave full multi-round flywheel validation to future work", so the weight level is a single downstream product, not a demonstrated self-improvement loop (would be R3 if the flywheel were validated).
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: learned judge; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: One collect-train-deploy cycle; within a session up to 3 accumulated language corrections per run (Table 3) over 50 collection episodes (Table 1)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed (positions itself as human-guided, contrasting with agents that improve themselves)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On real-robot desktop clearing Zero2Skill matches full teleoperation (100.0% episode collection success, 80.0% policy success over 20 blind trials) while cutting human working time 30.0->4.8 min (TpHM 10.42 vs 1.67); language corrections raise average single-attempt collection success 12.5%->47.5% and verifier accuracy in all four settings (e.g. 40%->100%)
+
+# Failures and limitations: as reported in the paper
+limits: Not yet suited to complex dexterous tasks (tooling/camera precision); the multi-round data flywheel is a design capability, not a validated loop (only one cycle evaluated); ambiguous containment cases still challenge the verifier; a stored correction is "guaranteed to be reused, but not guaranteed to help" (carambola single-attempt 20.0%->0.0%, banana-and-chili group regressed 80.00%->76.47%)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Models: VLM verifier Seed1.8, LLM parser DeepSeek-V3.2, policy fine-tuned from pi0.5 (Section 4.1, 4.3). Feedback: in-loop gate is the VLM verifier yes/no verdict (learned judge, Section 3.1); operators supply natural-language corrections at alerts that the LLM parser persists (human review, Section 3.2); the loop runs on a physical robot but the success signal is the VLM verdict plus human correction, not an independent ground-truth detector. Loop (semi-automatic): humans confirm the plan (Section 3) and intervene only when the retry budget is exhausted (Section 1); the paper's goal is to reduce human attention to sparse interventions (16% of teleoperation working time, Table 1). Accumulation: one growing Corrective Memory consulted every round (Section 3.2). R: within a session the system "changes its behavior through text alone" (R1) and between sessions "changes its weights through data alone" (Section 1), but only one collect-train-deploy cycle is run and the data flywheel (trained policy becomes next collector) is future work (Section 3.4). Cost: per-phase verification is a single VLM call; 53.0 min wall-clock for 50 episodes (Table 1). Claim: Section 2.2 explicitly distinguishes Zero2Skill from agents that improve themselves. Reading: full main text; Appendices A-C not read.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does the paper actually achieve: R1 (the accumulating Corrective Memory of prompts/rules the agent consults each round) or R3 (the VLA weights, which ARE fine-tuned on the collected data in the reported cycle)?** (affects: self-reference depth; see Section 3.2 (Corrective Memory), Section 3.1, and Section 3.4 (Policy Learning and the Data Flywheel))
+     - Option A: R1. Evidence: The iterated, accumulating, evaluated self-improvement loop is the Corrective Memory: corrections "are written to Corrective Memory and consulted on every subsequent round" and are edits to "the prompts the agent authors" (Sections 3.1-3.2). The VLA weight fine-tune is a single downstream step and the multi-round flywheel is "left to future work" (Section 3.4), so weights are not improved inside a demonstrated loop.
+     - Option B: R3. Evidence: The system does execute a weight update: "The trajectories that pass verification are consolidated into a dataset and used to fine-tune the underlying VLA policy" (Section 3.4), and the fine-tuned policy is deployed and scored (Table 5). The annotation rule elevates to R3 when weight updates are actually executed (not merely proposed).
+     - **Recommendation: A.** The closed, accumulating, repeatedly evaluated self-improvement in this paper is at the prompt/memory level (R1); the weight fine-tune happens once as a downstream product whose policy does not re-enter the loop, and the authors explicitly defer the multi-round weight flywheel to future work. Choose R3 if the confirmer judges that a single executed, deployed weight update is enough to count as achieving the weight level regardless of whether it iterates.
+     - Annotator's choice: A (R1).
+
+  2. **Does the paper meet self-reference (so include with all three criteria), or is the self-reference weak because the corrections are human-authored (so include as an R0/R1 borderline)?** (affects: inclusion; see Abstract, Section 3.2 (Language Intervention and Corrective Memory))
+     - Option A: include. Evidence: The thing improved is the agent's own operating configuration - its verification prompts, grasp policies, object priorities and retry limits - stored in a growing Corrective Memory the agent consults each round (Section 3.2); the rules say a growing experience/rule library the agent calls later is R1 self-reference, and improvements are kept and reused (accumulation).
+     - Option B: include as R0 borderline case. Evidence: The corrections originate from a human operator in natural language (Section 3.2: "the operator sends a free-form sentence"); one could argue the improvement signal is external, making this closer to a closed loop with human-supplied artifacts than genuine self-reference.
+     - **Recommendation: A.** R is about what is improved (the agent's own prompts/memory), not who supplies the correction, so self-reference is met and all three criteria hold. Pick the R0-borderline reading only if the confirmer holds that human-authored corrections disqualify the loop as self-referential.
+     - Annotator's choice: A (include).
+
+  3. **Is this domain 3 only, or also domain 0 (because the agent improves its own prompts/memory)?** (affects: domain tags; see Section 4.1 (platform/task) and Section 3.2 (what is improved))
+     - Option A: 3. Evidence: The loop runs through a physical robot on a single manipulation task (Section 4.1), and the taxonomy says work that trains a policy for one application domain is not tagged 0; all corrections are domain-specific (grasp depth, object priorities for this task).
+     - Option B: 0;3. Evidence: What changes within a session is the agent's own prompts/memory (Corrective Memory), which is a form of agent self-improvement; domain 0 covers cases "when what changes is the agent's own scaffold, code or improvement process."
+     - **Recommendation: A.** The system is tied entirely to robot manipulation data collection and the self-improvement is domain-specific, so domain 3 alone fits; add 0 only if the confirmer treats the memory-level agent self-improvement as general-purpose rather than application-bound.
+     - Annotator's choice: A (3).
+
+  4. **How should accumulation be coded: multi-generation single lineage, or single round (since only one collect-train-deploy cycle is evaluated)?** (affects: accumulation; see Section 3.2 (Corrective Memory), Section 3.4, Table 3)
+     - Option A: multi-generation single lineage. Evidence: Within a session the Corrective Memory grows across many collection rounds and is "consulted on every subsequent round" (Section 3.2); Table 3 shows corrections accumulating cumulatively over up to 3 interventions - a single growing lineage with no population/archive of variants.
+     - Option B: single round. Evidence: The paper validates only "one complete cycle - collect, correct, consolidate, fine-tune, and deploy" and leaves the multi-round flywheel to future work (Section 3.4), so at the cycle level there is a single round.
+     - **Recommendation: A.** Accumulation here is the within-session Corrective Memory that compounds across rounds (a single lineage), which is the mechanism the inclusion criterion 'accumulation' targets; choose single round only if the confirmer scopes accumulation to the one collect-train-deploy cycle rather than the per-round corrections.
+     - Annotator's choice: A (multi-generation single lineage).
+
+  5. **Should the in-loop feedback include real-world experiment, in addition to the learned judge (VLM verifier) and human review (operator corrections)?** (affects: feedback source; see Section 3.1 (verification), Section 3.2 (language intervention), Section 4.1 (models))
+     - Option A: learned judge; human review. Evidence: The signal gating each phase is a VLM verifier verdict (Seed1.8, a different model; Section 3.1, 4.1) = learned judge; the persistent changes come from operator natural-language corrections (Section 3.2) = human review. The verdicts, not an independent ground-truth measurement, decide what passes.
+     - Option B: real-world experiment; learned judge; human review. Evidence: The loop executes on a physical robot and judgments are made on real-robot outcomes (Section 3.1 verifies "on a fresh image" after real execution); the strongest grounding is the physical execution itself.
+     - **Recommendation: A.** The decision signal inside the loop is the VLM verdict plus human correction; the physical robot is the environment but success is measured by the (fallible) VLM judge, not by an independent real-world detector. Add real-world experiment only if the confirmer counts the physical execution outcome itself as the feedback source.
+     - Annotator's choice: A (learned judge; human review).
+
+  6. **Do the authors claim self-improvement, or not?** (affects: authors' claim; see Title, Abstract, Section 2.2)
+     - Option A: not claimed (positions itself as human-guided, contrasting with agents that improve themselves). Evidence: Section 2.2 explicitly contrasts Zero2Skill with "an agent that improves itself" and says it "complements this line" using human language; title/abstract use "symbiotic" and "bootstrapping", not self-improvement or recursive.
+     - Option B: self-improvement. Evidence: The abstract describes "a human-robot symbiotic agentic system in which the robot improves", a "self-reinforcing loop", and a "data flywheel"; the title says "Bootstrapping Robot Skills."
+     - **Recommendation: A.** The authors deliberately frame the system as human-guided symbiosis and set it apart from self-improving agents, so 'not claimed' with the disclaimer is the honest reading; choose self-improvement if the confirmer weighs the 'bootstrapping / self-reinforcing loop / flywheel' wording as a self-improvement claim.
+     - Annotator's choice: A (not claimed (positions itself as human-guided, contrasting with agents that improve themselves)).
+
+  **Comparison with the existing list:** No existing row is robotics/embodied, so this would be the first domain-3 paper and the first that is semi-automatic / human-in-the-loop (all P001-P006 are fully automatic). Mechanistically closest is the growing-experience-library idea: like P005 SICA and P002 ADAS it accumulates reusable knowledge, but Zero2Skill accumulates human-authored text rules in a Corrective Memory (R1) rather than self-edited code (R2, SICA) or an agent archive (R0, ADAS). Its in-task evidence matches P001 STaR, P004 Godel Agent and P005 SICA. Its feedback sources (learned judge; human review) and semi-automatic loop are new to the list.
+
+  **Signals useful for the survey:** Claim-vs-mechanism gap in the useful direction: the authors explicitly decline the self-improving-agent framing (Section 2.2 contrasts with "an agent that improves itself" and says Zero2Skill "complements this line" with human language), yet the system is a closed, accumulating, self-referential loop - i.e. a human-guided borderline case. True weight-level RSI (the data flywheel where a trained policy becomes the next collector) is explicitly future work; only one collect-train-deploy cycle is validated. Reported failures: a persistent correction is "guaranteed to be reused, but not guaranteed to help" (carambola single-attempt 20%->0%; the banana-and-chili group regressed 80.00%->76.47%); ambiguous containment still defeats the verifier; human effort is reduced but not eliminated.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
