@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #85. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: SOTOPIA-π: Interactive Learning of Socially Intelligent Language Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2403.08715
+
+# First released, YYYY-MM
+date: 2024-03
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Social simulation
+
+# Task: what the system does in the experiments
+task: Fine-tune a 7B LLM (Mistral-7B) to role-play social agents in the SOTOPIA environment, improving goal completion in multi-turn social tasks via behavior cloning and self-reinforcement on filtered interaction data
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights of a 7B agent policy (Mistral-7B), QLoRA-fine-tuned on GPT-4-filtered social-interaction data (expert BC data and the model's own SR data)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: §3 Step 3: "Based on the filtered positive training data, we update our agent's policy with supervised fine-tuning on the agent model." §2.2: self-reinforcement "is an offline reinforcement learning method that generates and evaluates its own interactions for training" — the model is retrained on its own generated interactions (weight-level self-reference)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: single round
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 1
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed (states it is an offline method that cannot improve iteratively)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Mistral-7B trained with behavior cloning then self-reinforcement reaches GPT-4-rated goal completion 5.71 vs GPT-4's 5.89 on hard SOTOPIA tasks and matches the expert on all 90 tasks (overall 3.44 vs GPT-4 3.31), while preserving MMLU (48.57 vs 49.21 base); human-rated best model goal 4.29 vs GPT-4 5.25, and the GPT-4-vs-human goal gap widens 0.36→1.42
+
+# Failures and limitations: as reported in the paper
+limits: As the model optimizes GPT-4 goal scores, the GPT-4-vs-human rating gap widens (0.36→1.42), i.e. the LLM evaluator overestimates models trained on its ratings; it is an offline method that cannot improve iteratively; the best model still produces more toxic words than GPT-4; GPT-4-generated tasks and GPT-4 evaluation may introduce social biases; safety was studied qualitatively on only one social task
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: §3 Step 3, GPT-4 goal-completion ratings filter which turns become training data; judge GPT-4 ≠ improved model Mistral-7B → learned judge. Loop: fully automatic (§1 "Without requiring human involvement"); humans only in final evaluation (§4). Accumulation/rounds: SR "without iterations" (§2.2), BC "a single round" (§3), Conclusion "cannot improve iteratively"; BC+SR = BC then SR on one lineage. Object/R: §4 QLoRA fine-tune of Mistral-7B; SR trains on model's own generated data (§2.2) → R3 self-reference. Evidence: §3 training tasks don't overlap eval tasks but are the same SOTOPIA benchmark → in-task. Reversibility: QLoRA adapter, discardable. Cost: GPT-4 rating time not reported. Result: Table 2 (all 90 tasks GPT-4-rated: Expert 7.62/3.31, Base 5.07/2.33, SR 5.83/2.57, BC 7.27/3.41, BC+SR 7.62/3.44), Table 4 MMLU (Base 49.21, SR 43.46, BC 47.48, BC+SR 48.57), §5 goal gap 0.36→1.42. Survey signal: LLM-judge-in-the-loop overestimates/over-optimizes (evaluator gaming). Venue: PDF shows only arXiv; confirm whether COLM 2024.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does SOTOPIA-π's BC+SR pipeline count as accumulation (multi-generation lineage), or is it a single offline round?** (affects: accumulation; see §2.2 ("SR without iterations"), §3 Step 2 ("a single round of behavior cloning"), Conclusion ("cannot improve iteratively"))
+     - Option A: single round. Evidence: The self-referential part (self-reinforcement) is explicitly "without iterations" (§2.2), BC is "a single round" (§3), and the Conclusion states the method "is an offline training method that cannot improve iteratively." The loop is run once.
+     - Option B: multi-generation single lineage. Evidence: The headline BC+SR model is produced in two sequential steps on one lineage: base → behavior-cloned model → (that model generates data) → self-reinforced model, so one improved model feeds the next step (§3 Step 3: the BC-updated policy "engages in generating interaction data for self-reinforcement").
+     - **Recommendation: A.** The paper itself stresses it cannot improve iteratively and SR has no iterations, so "single round" best reflects the authors' framing; the BC→SR sequence is a training pipeline of two different methods rather than an iterated self-improvement loop. Choose "multi-generation single lineage" if the confirmer judges that base→BC→BC+SR (each model built from the prior) is a genuine two-generation lineage, which would also make the accumulation inclusion criterion met.
+     - Annotator's choice: A (single round).
+
+  2. **Which inclusion criteria does the paper meet — and should it be included at all given it is a single non-iterative round?** (affects: inclusion criteria; see §2.2, §3, Conclusion; compare with STaR (P001))
+     - Option A: closed loop; self-reference. Evidence: Closed loop (generate→GPT-4 rate/filter→fine-tune) plus weight-level self-reference (SR trains the model on its own generated data, §2.2). Accumulation is weak because SR is non-iterative.
+     - Option B: closed loop; self-reference; accumulation. Evidence: If BC+SR counts as a two-generation lineage (the BC model is kept and used to produce the SR model), accumulation is also met.
+     - Option C: closed loop. Evidence: If one holds that a single non-iterative round is not meaningfully self-referential (the model is trained once on its own data and never re-enters the loop), only the closed loop is clearly met → R0 borderline.
+     - **Recommendation: A.** The SR variant trains the model on its own generated data, which is weight-level self-reference regardless of round count (the same basis on which STaR P001 is R3), so it is more than an R0 borderline; but the explicit non-iterative disclaimer keeps accumulation off the recommendation. Pick option 2 if accumulation is accepted, or option 3 (R0, exclude from the non-borderline set) if the confirmer requires iteration for self-reference.
+     - Annotator's choice: A (closed loop; self-reference).
+
+  3. **What do the authors claim in the title/abstract — not claimed, or self-improvement?** (affects: authors' claim; see Title, Abstract, Conclusion)
+     - Option A: not claimed (states it is an offline method that cannot improve iteratively). Evidence: Title/abstract call it an "interactive learning method" using "behavior cloning and self-reinforcement"; they do not say the agent is "self-improving" or "recursive," and the Conclusion explicitly disclaims iterative improvement.
+     - Option B: self-improvement (states it cannot improve iteratively). Evidence: "Self-reinforcement" is central to the method and names the model learning from its own behaviors, which is a self-improvement framing; the abstract says the method lets agents "explore and reinforce the social knowledge of itself."
+     - **Recommendation: A.** The title/abstract frame the contribution as interactive learning and name self-reinforcement only as a known training technique (ReST/RAFT family), not as a claim that the agent self-improves; the explicit non-iterative disclaimer reinforces "not claimed." Choose option 2 if the confirmer treats "self-reinforcement" / "reinforce ... knowledge of itself" as a self-improvement claim.
+     - Annotator's choice: A (not claimed (states it is an offline method that cannot improve iteratively)).
+
+  4. **Is the in-loop feedback a learned judge or self-evaluation?** (affects: feedback source; see §3 Step 3; §4 model choices)
+     - Option A: learned judge. Evidence: GPT-4 rates goal completion and the threshold filters training data (§3 Step 3); the model being improved is Mistral-7B, a different model → learned judge.
+     - Option B: self-evaluation. Evidence: The method is named "self-reinforcement" and the agent generates its own interactions (§2.2), which could be read as the model judging itself.
+     - **Recommendation: A.** Per the repo rule, the distinction is whether the judge is the model being improved; here the judge is GPT-4 and the improved model is Mistral-7B, so it is a learned judge even though data generation is 'self'. Only choose self-evaluation if the confirmer finds the rating is done by the trained model itself (it is not).
+     - Annotator's choice: A (learned judge).
+
+  5. **Is the improvement in-task or cross-task?** (affects: evidence strength; see §3 (train/eval split), §5-6 (SOTOPIA, MMLU))
+     - Option A: in-task. Evidence: Training tasks are synthesized and "guaranteed to not overlap with the social tasks used for evaluation" (§3), but evaluation is on the same SOTOPIA benchmark — a held-out set of the same task → in-task by the rules.
+     - Option B: cross-task. Evidence: Training social tasks are GPT-4-generated and distinct from the 90 fixed SOTOPIA evaluation tasks, and MMLU (a different benchmark) is also reported.
+     - **Recommendation: A.** Held-out tasks of the same SOTOPIA benchmark count as in-task; MMLU is only a knowledge-preservation check (scores roughly unchanged), not a demonstrated transfer of the improvement. Choose cross-task only if the confirmer counts the non-overlapping synthesized training distribution as a genuinely different task from the evaluation tasks.
+     - Annotator's choice: A (in-task).
+
+  **Comparison with the existing list:** Most similar is P001 STaR (R3, automated evaluation, multi-generation single lineage, in-task): both fine-tune a model's weights on its own filtered, self-generated data (a self-training closed loop). SOTOPIA-π differs on two axes that I annotated differently and consistently: feedback is a learned judge (GPT-4 ratings) rather than ground-truth-based automated evaluation (STaR filters on correct answers), because social tasks have no ground truth; and accumulation is single round / rounds=1 rather than STaR's 16-36 iterations, since the authors state the method "cannot improve iteratively." Both are R3 and in-task, which is consistent. It is a weaker, single-round, learned-judge relative of STaR. Less similar: P003/P004/P005/P006 are agent-scaffold/code self-improvement (R0-R4) in AI R&D / software engineering; SOTOPIA-π instead changes weights for a social-simulation application domain (tag 4), so a different domain and object.
+
+  **Signals useful for the survey:** Two useful survey signals. (1) Evaluator gaming with an LLM judge in the loop: as the 7B model optimizes GPT-4 goal-completion ratings, the GPT-4-vs-human rating gap widens from 0.36 to 1.42 (§5) — the paper concludes "LLM-based evaluators overestimate the abilities of the language agents trained specifically for social interaction," a concrete caution for learned-judge feedback. (2) Explicit non-recursion disclaimer: the Conclusion states "SOTOPIA-π is an offline training method that cannot improve iteratively," a clean boundary case of a self-training ("self-reinforcement") method that is deliberately single-round rather than recursive.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
