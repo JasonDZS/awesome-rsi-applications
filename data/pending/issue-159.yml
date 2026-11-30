@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #159. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: MineEvolve: Self-Evolution with Accumulated Knowledge for Long-Horizon Embodied Minecraft Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2603.13131
+
+# First released, YYYY-MM
+date: 2026-03
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Open-ended embodied learning
+
+# Task: what the system does in the experiments
+task: Long-horizon Minecraft tasks (crafting tools, redstone, diamond and armor equipment) on a 70-task MCU tech-tree suite; an LLM planner emits subgoals and STEVE-1 executes them while MineEvolve accumulates skills/remedies
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: An external behavioral-knowledge bank of skills (from successful executions) and remedies (from failed/stagnant executions), retrieved to condition planning and repair plans; language-model parameters are not updated
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.1: "Its goal is to help an agent accumulate and use external behavioral knowledge through interaction, without updating the parameters of the language model"; Conclusion: "MineEvolve improves agents not by updating language-model parameters, but by continually converting execution feedback into actionable behavioral knowledge." Retrieved skills/remedies are injected into the planner prompt (Appendix E, Planner user prompt), i.e. a memory/skill library -> R1
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: up to 400 interaction episodes (knowledge-accumulation checkpoints at 0, 50, 100, 200, 400)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On the 70-task MCU suite MineEvolve gives the best weighted Overall SR across all 5 planner backbones (e.g. GPT-5.5 Overall 54.93% and Hard-Avg 40.23% vs Optimus-2's 51.66%/35.70%); in the accumulation study Hard-Avg rises 25.13%->35.02% over 0->400 episodes
+
+# Failures and limitations: as reported in the paper
+limits: Evaluated only in Minecraft and relies on environment-specific signals (inventory changes, GUI states, crafting progress, failure types), so transferring to other embodied domains may require redesigning feedback fields and verification rules; gains over Optimus-2 are modest and on GLM-4.7 MineEvolve trails Optimus-2 on Easy-Avg (72.97% vs 73.28%); Diamond stays the hardest group
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R1: Section 3.1 + Conclusion (external knowledge bank, no weight updates); the four modules Monitor/Inducer/Curator/Adaptor are fixed (not modified by the system). Feedback: Monitor reads environment success/inventory/progress (Section 3.2, Eqs 1-3) = simulation; LLM Curator/Inducer validate and filter candidate knowledge (Eq 6, Appendix E prompts) = self-evaluation; final success-rate metric (Section 4.2) is end-of-run evaluation, not the in-loop signal. Loop: Algorithm 1 (Appendix C.1) fully autonomous; humans only build the framework and start it. Accumulation: external knowledge store K grows and is curated across episodes (Section 3.3, Table 7 shows 0->143 skills / 0->191 remedies over 0->400 eps). Rounds: Table 6 checkpoints 0/50/100/200/400 episodes. Evidence: held-out hard-task accumulation study (D.4) and lower-tier->Diamond transfer (D.5, Table 9) support cross-task; main Table 1 is arguably in-task; all evaluations are the authors' own (not independent). Cost: not reported (only retrieval latency and LLM-call counts, Table 7). Baselines: DEPS, JARVIS-1, Optimus-1, Optimus-2, all with STEVE-1 low-level policy except Optimus-2 (GOAP). Open question: whether to also tag domain 0 and whether the Curator's LLM validation should count as an in-loop feedback source.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R1 (a growing skill/memory library the agent reuses) or R0 (external artifacts only)?** (affects: self-reference depth; see Section 3.1, Section 3.3, Conclusion, Appendix E (Planner user prompt injecting retrieved skills/remedies))
+     - Option A: R1. Evidence: Section 3.1: the agent 'accumulates and uses external behavioral knowledge through interaction'; retrieved skills/remedies are injected into the planner's own prompt (Appendix E) and reused in later episodes -- a memory/skill library per the annotation rules.
+     - Option B: R0. Evidence: The knowledge is called an 'external' store and model weights/scaffold/prompt templates never change; one could read the store as external data rather than part of the agent.
+     - **Recommendation: A.** The annotation rules state a growing tool/skill/experience library the agent calls later is R1, not R0, and MineEvolve explicitly retrieves its stored skills/remedies into the planner context for future tasks. Choose R0 only if the store is judged to be data the agent never re-consults in its own decision process -- which the retrieval/injection design contradicts.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What feedback sources operate inside the loop that decides which knowledge is kept?** (affects: feedback source; see Section 3.2 (Monitor, Eqs 1-3), Eq 6 (Curator acceptance), Appendix E (Curator/Inducer prompts))
+     - Option A: simulation; self-evaluation. Evidence: Monitor derives success/inventory/progress from the Minecraft environment (simulation); the LLM Curator/Inducer validate and filter candidate skills/remedies (Eq 6; Curator prompt rejects non-executable/generic/conflicting entries) = self-evaluation.
+     - Option B: simulation. Evidence: The decisive signal for skill-vs-remedy and confidence is the environment execution outcome; the Curator checks can be read as a structural filter rather than a feedback signal.
+     - Option C: automated evaluation; self-evaluation. Evidence: Subgoal success is checked against explicit completion conditions (CheckSuccess, inv_ge checks in Appendix E), which resemble automated ground-truth evaluation rather than open-ended simulation.
+     - **Recommendation: A.** The loop runs through the Minecraft game simulator and the LLM modules judge their own generated knowledge, so simulation + self-evaluation is the most complete reading. Drop self-evaluation (option B) if the Curator validation is treated as purely mechanical; pick C if the reviewer counts Minecraft completion checks as automated evaluation rather than simulation.
+     - Choice: A (simulation; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Section 4.2 (Table 1), Section 4.4/Appendix D.4 (Table 6, 'held-out hard tasks'), Appendix D.5 (Table 9, curriculum transfer))
+     - Option A: cross-task. Evidence: Accumulation study freezes knowledge and evaluates on 'held-out hard tasks'; curriculum Pretrain->Freeze transfers lower-tier (Wooden-Redstone) knowledge to Diamond tasks (16.4% vs 2.9% cold start).
+     - Option B: in-task. Evidence: The headline Table 1 accumulates knowledge online and reports on the same 70 MCU tasks, all within one Minecraft benchmark.
+     - **Recommendation: A.** The transfer and held-out-hard-task studies show improvement on tasks not used to build that knowledge, which is cross-task; it is not independently verified (authors' own evaluations). Choose in-task if only the main table counts and the within-Minecraft transfer is judged too close to count as cross-task.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the paper be tagged domain 3 only, or also domain 0 (AI R&D itself)?** (affects: domain tags; see Section 1/4.1 (embodied Minecraft tasks), Section 3.1 (external knowledge, no weight update), Limitations (environment-specific))
+     - Option A: 3. Evidence: Improvement is a Minecraft-specific behavioral-knowledge library tied to one application domain; the Limitations stress environment specificity; the agent's scaffold/code/improvement process is not changed.
+     - Option B: 0;3. Evidence: The paper frames itself as agent 'self-evolution', which maps to the domain-0 subfield 'Agent self-improvement'.
+     - **Recommendation: A.** Domain 0 is for general-purpose self-improvement or changes to the agent's own scaffold/code/improvement process; here only a domain-specific knowledge library grows, so tag 3 (subfield 'Open-ended embodied learning') fits. Add 0;Agent self-improvement only if maintainers count any self-evolving agent as AI-R&D-itself.
+     - Choice: A (3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Does the paper belong in the list?** (affects: inclusion; see Section 3/Appendix C.1 (closed loop), Section 3.1 (skill/remedy reuse), Section 3.3/Table 7 (accumulation))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (generate->validate->reuse), self-reference (skill/remedy library re-enters the agent's planning), accumulation (store grows across episodes).
+     - Option B: include as R0 borderline case. Evidence: If the knowledge store is treated as external artifacts only, it would meet only the closed-loop criterion.
+     - **Recommendation: A.** The retrieved skills/remedies are reused by the agent itself across episodes and accumulate, satisfying all three criteria; the R0-borderline reading only applies if one rejects the skill-library-as-self-reference judgement in Q1.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No existing row is in the embodied/Minecraft domain, and MineEvolve would be the list's first domain-3 and first R1 entry. By mechanism the closest are the archive/library self-improvers: P002 ADAS (R0, automated evaluation, open-ended archive) and P003 The AI Scientist (R0, open-ended archive) both accumulate artifacts in a growing archive, but their object is external artifacts (R0) whereas MineEvolve's object is a skill/remedy library the agent itself retrieves and reuses (R1). P006 Darwin Godel Machine (R2, open-ended archive, cross-task) similarly uses an archive and cross-task transfer, but it edits the agent's own code (R2) rather than only growing a knowledge library. MineEvolve's 'self-evolution without weight updates' resembles a Voyager-style growing skill library (not yet in the list), which would also be R1. The cross-task evidence call here (within-Minecraft easy->hard transfer) is weaker than DGM's held-out-benchmark transfer, so it is flagged.
+
+  **Signals useful for the survey:** Useful for the survey: (1) claim-vs-evidence gap -- the paper claims 'self-evolution' but improvements over the strongest baseline (Optimus-2) are modest (e.g. GLM-4.7 Overall 48.43% vs 48.06%; MineEvolve trails Optimus-2 on Easy-Avg for some backbones), and all evaluations are the authors' own (no independent verification). (2) It is an R1 'self-improvement without weight updates' system whose capability growth comes entirely from an accumulated external knowledge library, a clean contrast to the weight-based (P001) and code-editing (P005/P006) self-improvers. (3) Reported limitation: strong environment specificity (relies on Minecraft inventory/GUI/crafting/failure signals) with no demonstrated cross-domain transfer. (4) Verification cost/time per evaluation is not reported, only retrieval latency and LLM-call counts.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
