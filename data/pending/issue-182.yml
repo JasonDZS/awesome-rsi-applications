@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #182. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: MLEvolve: A Self-Evolving Framework for Automated Machine Learning Algorithm Discovery
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2606.06473
+
+# First released, YYYY-MM
+date: 2026-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Automated ML research; Algorithm discovery
+
+# Task: what the system does in the experiments
+task: End-to-end ML engineering on MLE-Bench (75 Kaggle competitions) and 15 AlphaEvolve mathematical optimization tasks; a multi-agent LLM system searches candidate solution code via Progressive Monte Carlo Graph Search under a 12-hour budget
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Candidate solution code for each task (ML pipelines / algorithm implementations) plus a dynamic retrospective memory of past plans, outcomes and debug strategies that is accumulated and reused
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: R1: the retrospective memory is a reused experience library; the solution code it optimizes is external (R0) and the framework/agents do not change (not R2+)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Up to 500 expansion steps per task within a 12-hour budget
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: 65.3% average medal rate (34.7% gold, 100% valid submission) on MLE-Bench under a 12-hour budget, best among all baselines (next best MARS+ 62.7% and AIBuildAI 63.1% at 24h), and best on 11 of 15 AlphaEvolve math optimization tasks
+
+# Failures and limitations: as reported in the paper
+limits: No dedicated limitations section; the paper notes high cold-start error rates from insufficient LLM domain knowledge (motivating the knowledge base) and data-leakage risk (motivating a Data Leakage Agent), and ablations show removing any single component lowers the medal rate (81.82% to 68.18% on MLE-Bench Lite)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback source: Sec 3.2.2 Simulation and Eq.(7), reward from executing candidate code and extracting the task metric = automated evaluation; LLM-based Code Review and Data Leakage agents (Appendix A) gate/repair code but do not score candidates, so they are not the loop's feedback signal. Loop: Sec 4.1, fully automatic over a 12-hour per-task budget. Accumulation: Sec 3.2.1 graph of candidate nodes + Sec 3.3.2 growing global memory. Rounds: Sec 4.1, up to 500 expansions per task. Cost: Sec 4.1 gives only the 12h/500-step budget, no per-evaluation time, so recorded as not reported. Evidence: Sec 4.2, cross-domain generalization to AlphaEvolve math tasks; author-run, so not independently verified. Claim: Title/Abstract say self-evolving, not recursive. Backbone Gemini-3.1-Pro-preview (Sec 4.1). Open question: whether the retrospective memory counts as self-reference (R1) or is merely search state so the paper is R0 borderline; and whether the math tasks warrant a Mathematics (2) tag.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does MLEvolve's retrospective memory count as a reused experience library (R1), or is the only thing improved the external solution code (R0)?** (affects: self-reference depth; see Sec 3.3.2 Dynamic Global Memory; Sec 3.2 Progressive MCGS; Sec 3.1 problem formulation)
+     - Option A: R1. Evidence: Sec 3.3.2: the global memory "accumulates structured records after each valid node execution including the plan, outcome, analysis, and feedback signal" and is retrieved to "guide the refinement of the plan" and to "retrieve similar resolved errors ... providing helpful debug strategies" - a growing experience/memory library the agent calls later, which the repo rules map to R1.
+     - Option B: R0. Evidence: Sec 3.1 and 3.2: the objective is to find the optimal candidate solution s* in the search space; the thing optimized and returned is external solution code, and the framework/agents/prompts never change. One can read the memory as internal search state, not an improved part of the system, making the paper an R0 borderline case.
+     - **Recommendation: A.** The annotation rules explicitly list "a growing ... experience library -> R1", and the retrospective memory is reused to drive later planning and debugging, matching R1. Choose R0 if the confirmer judges the memory to be mere search bookkeeping (like P003 The AI Scientist's idea archive, which was scored R0 because "nothing in the pipeline is changed").
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be included, and if so as a full self-reference case or an R0 borderline case?** (affects: inclusion; see Sec 3.3.2 (memory), Sec 3.2 (closed-loop search), Abstract)
+     - Option A: include. Evidence: Meets closed loop (Sec 3.2.2 generate-execute-reward-select), accumulation (Sec 3.3.2 memory accumulates and is reused), and self-reference via the reused memory library (R1).
+     - Option B: include as R0 borderline case. Evidence: If the memory is not accepted as self-reference, the system only improves external solution code, leaving just the closed loop + accumulation; the repo marks closed-loop-only work as an R0 borderline case.
+     - Option C: exclude. Evidence: Only if the confirmer judges there is no genuine self-reference and that the accumulated memory does not qualify as improvement kept across rounds - unlikely given Sec 3.3.2.
+     - **Recommendation: A.** Include as a full case: with the memory read as R1, all three criteria are met. This question is tied to the R-depth decision above; if that resolves to R0, switch to 'include as R0 borderline case'. Exclusion is not warranted since accumulation and a closed loop are clearly present.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Do the AlphaEvolve mathematical optimization tasks warrant adding a Mathematics (2) tag, or is engineering/algorithm discovery (1) sufficient alongside AI R&D (0)?** (affects: domain tags; see Sec 4.1 Benchmarks; Sec 4.2; Table 2)
+     - Option A: 0;1. Evidence: Sec 4.2 frames the math tasks as beating "specialized algorithm discovery methods including AlphaEvolve"; the paper's own framing is algorithm discovery (domain 1), and MLE-Bench is automated ML (domain 0).
+     - Option B: 0;1;2. Evidence: Table 2 tasks (circle/hexagon packing, Heilbronn regions, kissing number, autocorrelation inequalities, additive combinatorics) are mathematics problems, arguably warranting a Mathematics (2) tag.
+     - **Recommendation: A.** The paper presents the math tasks as algorithm/optimization discovery rather than as mathematics research, so 0;1 with subfield 'Automated ML research; Algorithm discovery' fits best; add 2 (and a Mathematics subfield) if the confirmer weights the mathematical nature of the AlphaEvolve problems as a distinct experimental domain.
+     - Choice: A (0;1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Sec 4.2 Main Results; Table 1 and Table 2)
+     - Option A: cross-task. Evidence: Sec 4.2: beyond its target MLE-Bench, MLEvolve is applied to a different domain (AlphaEvolve math tasks) and wins 11/15, "demonstrating cross-domain generalization".
+     - Option B: in-task. Evidence: Both benchmarks are optimization tasks the method solves directly per instance; there is no held-out generalization beyond the task families the method was built to optimize, so a stricter reading is in-task.
+     - **Recommendation: A.** Recommend cross-task because improvement is shown on a second, different-domain benchmark not used to design the method; note it is author-run, so not 'independently verified'. Choose in-task if the confirmer considers the math tasks to be the same optimization capability rather than a distinct domain.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded given only an overall budget is reported?** (affects: verification cost; see Sec 4.1 Implementation details)
+     - Option A: not reported. Evidence: Sec 4.1 reports only "a maximum of 500 expansion steps and a 12-hour runtime" per task and compute (21 vCPUs, 234GB RAM, one H200); no per-candidate evaluation time is stated.
+     - Option B: seconds to minutes. Evidence: 12 hours / up to 500 expansions is roughly 1.5 minutes per step on average, suggesting short individual evaluations - but this is inferred, not reported.
+     - **Recommendation: A.** The rules say not to infer cost, and the paper never states a per-evaluation time, so 'not reported' is the honest value. Pick 'seconds to minutes' only if the confirmer accepts the budget-derived average as sufficient evidence.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar is P003 The AI Scientist (Automated ML research, R0, automated evaluation; self-evaluation, open-ended population or archive): both are LLM pipelines that evolve a population/archive of external code artifacts without changing their own pipeline. P003 was scored R0 because nothing in the pipeline is changed; MLEvolve differs by having an explicit reused experience/memory library (retrospective memory), which under this repo's rules (a growing experience library -> R1) pushes it to R1, the main calibration tension. P006 DGM and P002 ADAS also evolve external agents/code (R2/R0) with automated evaluation and cross-task evidence, consistent with MLEvolve's automated-evaluation feedback and fully-automatic loop; MLEvolve is shallower in self-reference than DGM (which rewrites its own agent code, R2).
+
+  **Signals useful for the survey:** Claim/evidence gap: the paper claims self-evolving but the per-task loop never changes the framework's own scaffold, prompts or weights, only the external solution code plus an accumulated memory; it does not claim recursive self-improvement. All MLEvolve numbers are author-run (baselines partly taken from the MLE-Bench leaderboard), so none are independently verified. No dedicated failure analysis; it implicitly flags leakage risk (a dedicated Data Leakage Agent) and cold-start LLM-knowledge gaps (the domain knowledge base) as engineered-around failure modes. Some cited references carry implausible future dates, consistent with a very recent/forward-dated preprint; worth a provenance sanity check.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
