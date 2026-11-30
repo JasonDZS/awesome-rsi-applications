@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #208. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Hypothesis-Driven Autonomous Materials Synthesis with Multimodal LLM Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.18598
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chemistry and materials
+
+# Task: what the system does in the experiments
+task: Autonomously synthesize highly crystalline LiCoO2 (001) thin films on a physical automated lab: propose substrate temperatures, generate analysis skills for XRD/SEM data, and evolve an explicit understanding of how temperature governs crystallization (18 experiments)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: A growing skill library of self-generated analysis code (SKILL.md + analyze.py) the agent calls later, plus an explicit natural-language understanding document (claims about how conditions govern outcomes) used as memory to drive the next proposals; also the optimized synthesis conditions
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Results, SynAgent framework (adaptive skill generation): "SynAgent maintains a skill library, a growing collection of the skills generated during the campaign ... The registered skills are then reused by the main agent, both when a new measurement arrives and during its reflection on the outcome"; and "SynAgent maintains its understanding of the target system as an explicit natural-language document ... and updates this document at every cycle of the loop." No prompt/scaffold/code/weight of the agent itself is modified.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 18 experiments in a single campaign
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: In a single campaign of 18 autonomous experiments, SynAgent synthesized highly crystalline LiCoO2 (001) films (best I(003)/I(006)=61.6 at 670 C) and autonomously identified the optimal growth window 650-690 C with an abrupt crystallization threshold between 630 and 650 C, matching the optimum of a prior Bayesian-optimization campaign on the same platform
+
+# Failures and limitations: as reported in the paper
+limits: Single controllable variable and single materials system; verify/falsify modes merely alternated (not adaptive); each condition visited only once so small differences among best ratios may lie within run-to-run variation; no matched-budget controlled comparison with BO; generated skills verified only by their own self-tests; supported/refuted verdicts and abductive explanations rest on the LLM's own reasoning, and prior knowledge can enter via tool design (authors suggest human/agent-in-the-loop review)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: real-world experiment + self-evaluation. The measured I(003)/I(006) from physical XRD (and SEM) is the ground signal (Methods "Autonomous synthesis and characterization"), and the LLM itself decides supported/refuted (Methods "Verify-falsify reasoning scheme": "the agent itself judges whether the outcome falls into the predicted category"; Table S1 caption: "No numerical tolerance was imposed ... and the agent itself made the judgment"); reliability is therefore limited by self-evaluation (weakest). Loop: fully automatic (Discussion "without human intervention"; humans only write the campaign config, Methods). Accumulation: one evolving <understanding> document rewritten each cycle over an 18-iteration single lineage; skill library grew only at iteration 1 and the two skills were "reused without modification throughout the campaign" (Results/Discussion). Rounds: 18 experiments, one campaign. Cost: deposition time 1.5 h/experiment reported; full per-experiment characterization time not reported. Reversibility: physical depositions, retryable at a cost. Evidence: in-task; Discussion compares to a prior BO campaign on the same platform/task (ref [14]) but all evaluations are the authors' own. Claim: not claimed (frames "evolving understanding" of the material, not self-improvement of the agent). Model: GPT-5.5 for all agents, built on the OpenAI Agents SDK (Methods). Open question for confirmer: whether the growing skill/tool library + evolving memory qualifies as R1 self-reference or should be treated as R0 (external-artifact scientific discovery).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does SynAgent qualify for inclusion with self-reference (R1), or is it an R0 borderline external-artifact discovery agent?** (affects: inclusion; see Results "SynAgent framework" (skill library + understanding document); Methods "Adaptive skill generation"; Discussion (skills reused unchanged after iteration 1))
+     - Option A: include. Evidence: The agent generates analysis skills (code it calls later) and maintains an evolving understanding document used as memory for the next proposals: "The registered skills are then reused by the main agent" and "updates this document at every cycle" (Results). Per annotation rules, a growing skill/tool library is R1, so self-reference and accumulation are met.
+     - Option B: include as R0 borderline case. Evidence: The skill library grew only at iteration 1 (two skills "reused without modification throughout the campaign", Discussion) and the understanding document is knowledge about an external material system; the agent's own prompts/scaffold/code/weights never change, so one could read the improved thing as external artifacts (closed loop + accumulation only).
+     - Option C: exclude. Evidence: Nothing of the agent itself is modified and there is only a single material system; if the skill library and understanding are judged purely external, only the closed loop remains.
+     - **Recommendation: A.** The repo rules explicitly class a growing tool/skill library the agent calls later as R1 and as self-reference; SynAgent's skill library and memory-like understanding document meet this, and both are reused across rounds (accumulation). Choose R0 borderline if the confirmer judges the one-time skill generation plus external-world understanding as not genuinely self-referential.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What self-reference depth does SynAgent actually achieve?** (affects: self-reference depth; see Results "SynAgent framework"; Methods "Adaptive skill generation" and "Verify-falsify reasoning scheme")
+     - Option A: R1. Evidence: Improvements are confined to a self-generated skill/tool library and a natural-language understanding document used as memory; the agent's own code, scaffold, prompts and weights are never modified. Rules: "A growing tool, skill or experience library -> R1."
+     - Option B: R0. Evidence: If the skills (fixed after iteration 1) and the understanding (knowledge about an external material) are treated as external artifacts, nothing of the system itself changes -> R0.
+     - **Recommendation: A.** R1 fits because the agent writes analysis skills it then calls in later iterations and carries an evolving memory into later proposals. Pick R0 only if the confirmer treats the skill library and understanding document as external artifacts rather than parts of the agent.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the feedback signal inside the loop?** (affects: feedback source; see Methods "Verify-falsify reasoning scheme" and "Autonomous synthesis and characterization"; Table S1 caption)
+     - Option A: real-world experiment; self-evaluation. Evidence: The signal is the measured I(003)/I(006) from a physical XRD/SEM experiment, but the supported/refuted verdict is made by the LLM itself: "the agent itself judges whether the outcome falls into the predicted category" (Methods); "the agent itself made the judgment" (Table S1).
+     - Option B: real-world experiment. Evidence: Each update is anchored to a real physical measurement (XRD ratio), which is the objective outcome driving the understanding revision.
+     - Option C: automated evaluation. Evidence: The I(003)/I(006) ratio is computed automatically by a generated analysis skill (lco_peak_ratio_xrd) from the measurement file.
+     - **Recommendation: A.** Both sources act inside the loop: the physical measurement provides the outcome (real-world experiment) and the LLM being improved decides supported/refuted with no fixed threshold (self-evaluation). Drop self-evaluation only if the confirmer counts the measured ratio alone as the deciding signal; the underlying measurement is a wet-lab/physical experiment, not a benchmark, so "automated evaluation" is less apt.
+     - Choice: A (real-world experiment; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the physical self-driving-lab loop add domain tag 3 (Physical and embodied systems) to tag 2?** (affects: domain tags; see Methods "Autonomous synthesis and characterization" (physical lab dLab); Domain-tag rules)
+     - Option A: 2. Evidence: The task domain is materials chemistry (natural sciences); the only fitting subfield, "Chemistry and materials", lives under domain 2, and domain 3's subfields are all robotics/embodied (robot skill, reward/curriculum, embodied learning).
+     - Option B: 2;3. Evidence: Domain 3 is defined as "the loop runs through the physical world or a simulation of it", and this loop literally runs through a physical automated laboratory (RF sputtering + XRD/SEM on dLab).
+     - **Recommendation: A.** I recommend tag 2 only, to keep the tag consistent with the subfield taxonomy (Chemistry and materials, domain 2) since domain 3's subfields are embodied/robotic. This is a genuine taxonomy call for the maintainers: if self-driving wet-labs should count as physical-world loops, add 3.
+     - Choice: A (2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the verification cost reported well enough to call it 'hours'?** (affects: verification cost; see Methods "Autonomous synthesis and characterization")
+     - Option A: hours. Evidence: Deposition time is fixed at 1.5 h per experiment, plus XRD over 10-120 deg at 0.01 deg step and SEM imaging, so one trustworthy evaluation takes at least hours.
+     - Option B: not reported. Evidence: Only the 1.5 h deposition time is given; the total per-experiment synthesis+characterization time is never stated explicitly.
+     - **Recommendation: A.** The reported 1.5 h deposition is a lower bound that already puts one evaluation on the hours scale, so "hours" is supported by reported numbers rather than inferred from the evaluator type. Choose "not reported" if the confirmer wants the full end-to-end per-experiment time to be stated explicitly.
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Do the title and abstract claim self-improvement/RSI?** (affects: authors' claim; see Title and Abstract)
+     - Option A: not claimed. Evidence: The paper frames the work as "Autonomous Materials Synthesis" and an "evolving ... understanding" of the material system; it never calls the agent self-improving, self-evolving, or recursively self-improving.
+     - Option B: self-improvement. Evidence: The abstract repeatedly uses "evolves this understanding" / "evolving understanding" and "adaptively generates analysis skills", which could be read as a self-evolving framing.
+     - **Recommendation: A.** The 'evolving' language refers to the agent's understanding of an external material, not improvement of the agent itself, so "not claimed" is the honest reading. Pick "self-improvement" only if the confirmer judges the skill-generation + evolving-understanding framing as a self-evolving claim.
+     - Choice: A (not claimed). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Closest existing entry: P003 The AI Scientist (R0, automated evaluation; self-evaluation) — also an autonomous scientific-discovery agent, but rated R0 because its outputs (ideas, code, papers) are external artifacts and the pipeline never changes. SynAgent differs in that it generates analysis skills it then calls in later iterations and carries an evolving understanding document forward as memory, which the repo rules class as R1 — one notch above P003. P002 ADAS (R0) is the meta-agent-designs-artifacts pattern, not matched here. P005/P006 (SICA, Darwin Godel Machine; R2) edit their own code, which SynAgent does not. No existing row is a physical/wet-lab or self-driving-lab paper, so there is no direct domain precedent; the R1 call and the in-task evidence rating are consistent with how skill-library and single-task papers are treated, but the confirmer should sanity-check R1-vs-R0 given the skill library grew only once.
+
+  **Signals useful for the survey:** Useful for the survey: (1) Authors do NOT claim RSI or self-improvement — they frame it as evolving *understanding* of an external material, a clean example of a closed-loop discovery agent at the R0/R1 boundary. (2) The feedback verdict is self-evaluation (the LLM judges its own supported/refuted with no numerical tolerance), while the underlying signal is a real-world physical measurement — a good case of weak (self-eval) verdict on top of strong (real-world) data. (3) Gap between mechanism and evidence: the skill library grew only at iteration 1 (then fixed), each condition visited once, no matched-budget BO comparison, and no held-out/independent verification. (4) Explicit reported limitation that prior knowledge can leak in through the design of the analysis tools and that all judgments rest on LLM reasoning, motivating human/agent-in-the-loop review.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
