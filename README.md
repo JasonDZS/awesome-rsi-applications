@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 133 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 134 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 133 / 133.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 134 / 134.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 133 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 134 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -26,7 +26,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0. AI R&D itself | 6 | 22 | 16 | 20 | 5 | 0 | 69 |
 | 1. Engineering | 7 | 8 | 11 | 4 | 3 | 0 | 33 |
-| 2. Natural sciences | 15 | 26 | 3 | 13 | 4 | 0 | 61 |
+| 2. Natural sciences | 15 | 27 | 3 | 13 | 4 | 0 | 62 |
 | 3. Physical and embodied systems | 2 | 10 | 3 | 13 | 1 | 0 | 29 |
 | 4. Social sciences | 1 | 16 | 0 | 4 | 1 | 0 | 22 |
 
@@ -184,7 +184,7 @@ Software engineering, algorithm discovery, chip design and systems optimization.
 | P027 | [SciMARS: Multi-Agent Recursive Self-Improvement for Closed-Loop Scientific Discovery](https://arxiv.org/abs/2611.12552) (also 0, 2) | 2026-11 | Agent self-improvement; Cross-subfield | Role procedures (prompts), coordination contracts (handoffs/routing), and memory policy (recording/retrieval/subscriptions) of the multi-agent execution harness; the meta-level optimizer stays fixed | R1 | automated evaluation; simulation | fully automatic | in-task | RSI (states the meta-level optimizer does not rewrite itself) | full text | ✅ @JasonDZS |
 | P123 | [Toward Autonomous RTL and Synthesis Optimization: Benchmarking and Self-Improving Agents](https://arxiv.org/abs/2611.13713) | 2026-11 | Chip design and systems optimization | A reusable optimization skill library (confidence-aware pattern-strategy pairs) that guides later searches; the optimized RTL implementations, synthesis scripts and synthesis algorithms are external artifacts | R1 | formal verification; automated evaluation | fully automatic | cross-task | self-improvement (title 'Self-Improving Agents'; does not use 'recursive') | full text | ✅ @JasonDZS |
 
-### 2. Natural sciences (61)
+### 2. Natural sciences (62)
 
 Mathematics, chemistry and materials, biology and medicine, physics and earth sciences.
 
@@ -196,6 +196,7 @@ Mathematics, chemistry and materials, biology and medicine, physics and earth sc
 | P049 | [Promptbreeder: Self-Referential Self-Improvement via Prompt Evolution](https://arxiv.org/abs/2309.16797) (also 0) | 2023-09 | Agent self-improvement; Mathematics | Prompts: task-prompts, the mutation-prompts that generate them, and few-shot context examples | R4 (limited to the prompt level) | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P050 | [DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines](https://arxiv.org/abs/2310.03714) (also 0) | 2023-10 | Data and weight self-adaptation; Mathematics | The DSPy program's few-shot demonstrations (bootstrapped prompts) per module; optionally instructions/field prefixes, candidate selection and ensembling (control flow), and via BootstrapFinetune the weights of a small target LM (T5-Large) | R0 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P111 | [Mathematical discoveries from program search with large language models](https://www.nature.com/articles/s41586-023-06924-6) (also 1) | 2023-12 | Mathematics; Algorithm discovery | External artifacts only: the evolved candidate programs (priority/heuristic functions) stored in the programs database; the FunSearch pipeline, prompts and the frozen LLM are not changed | R0 | automated evaluation | fully automatic | cross-task | not claimed | full text | ✅ @JasonDZS |
+| P135 | [Agent Hospital: A Simulacrum of Hospital with Evolvable Medical Agents](https://arxiv.org/abs/2405.02957) | 2024-05 | Biology and medicine | The doctor agent's medical case base and experience base: a growing RAG memory of past successful cases and reflected rules from failures; the base LLM is frozen | R1 | automated evaluation; simulation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P113 | [TextGrad: Automatic "Differentiation" via Text](https://arxiv.org/abs/2406.07496) (also 1) | 2024-06 | Cross-subfield | External artifacts optimized by a fixed optimizer: code, solutions, SMILES molecules, treatment-plan hyperparameters and system prompts | R0 | automated evaluation; simulation; self-evaluation; learned judge | fully automatic | in-task | not claimed | partial text | ✅ @JasonDZS |
 | P054 | [Autonomous self-evolving research on biomedical data: the DREAM paradigm](https://arxiv.org/abs/2407.13637) | 2024-07 | Biology and medicine | The research questions it raises, deepened across evolution rounds; within a single question, the analysis code, repaired across debugging cycles | R0 | self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P117 | [Learning Formal Mathematics From Intrinsic Motivation](https://arxiv.org/abs/2407.00695) | 2024-07 | Mathematics | weights (one LM used as proof-search policy, value function and difficulty-conditioned conjecturer) | R3 | formal verification; self-evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
