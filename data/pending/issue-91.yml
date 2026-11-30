@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #91. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-Evolving Embodied Agents via Skill-Harness Evolution
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2608.11350
+
+# First released, YYYY-MM
+date: 2026-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: A frozen VLM planner drives embodied agents and evolves its own skill and context-code harness from rollouts: language-conditioned robot manipulation via a frozen VLA actor (VLABench) and active-perception embodied spatial QA via a fixed action API (ESI-Bench)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: A reusable textual skill (planner prompt / procedural guidance) and a context-code harness (the build_context Python function that selects and formats trajectory context); planner and executor weights stay frozen
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 3.1 + 3.3 + App A.3: the harness is "executable context-construction code"; "Generated harnesses are sandboxed before rollout: they must define the required context function, avoid imports, file I/O, and dynamic execution"; the harness optimizer "must return a complete replacement build_context(history) implementation, which is checked against the benchmark's runtime contract"; the skill is only "procedural guidance ... written as natural language" (R1). Matches the rule "the code that organizes memory -> R2" and the P005/P006 precedent for editing one's own context/scaffold code.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 4 beam-search rounds per stage (skill then harness), beam width 3, branch factor 2
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Full skill-harness evolution raises VLABench overall success from 28.25% (seed agent) to 34.50% (vs 24.00% same-data SFT and 23.25% direct VLA); on ESI-Bench it reaches 49.8% micro / 42.9% macro accuracy vs 32.5% / 31.2% for the seed agent (+17.3 micro, +11.7 macro)
+
+# Failures and limitations: as reported in the paper
+limits: Only simulated benchmarks; "cross-embodiment transfer and real-robot validation remain for future work"; skill and harness effects are not additive (harness adds only +1.0 overall on VLABench after skill, Sec 4.2); some ESI-Bench categories regress (Enumerative Perception 33.3->27.8, Action Sequencing 40.0->20.0, small n); small train/val sets (15/24 VLABench, 10/10 ESI); single frozen model (Qwen3.6-27B); GPT-5 comparison is external and unpaired
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources -- R: Sec 3.1/3.3, App A.3 (skill=NL guidance R1; harness=executable build_context code R2). feedback: Sec 3.3 (TopK on validation reward from simulated rollouts) + Sec 3.2/3.3/App A.3 (round/episode judger is the same frozen model = self-evaluation; judge score is diagnostic only, environment success is the keep/discard gate). loop: Sec 3.3/4 (autonomous beam search; humans only supply train/val sets). accumulation: Sec 3.3 (beam width 3, TopK across 4 rounds). rounds: Sec 4.1. cost: Sec 4.4 / App A.4 ($2.25 VLABench, $2.83 ESI-Bench total per evolution run using Qwen3.6-27B list prices; per-evaluation wall-clock not reported). evidence: Sec 4.1 (held-out splits of same benchmarks; C2/C3/C4 add within-benchmark shift); Sec 4.3 (GPT-5 PS external/unpaired). result: Tables 2-3. Models: Qwen3.6-27B frozen planner and optimizer throughout; executor is VLABench pi0 checkpoint (VLABench) or benchmark action API (ESI-Bench). Open questions in points to check.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R2 (the agent rewrites its own executable context-code harness / scaffold) or R1 (only a textual skill plus context treated as prompt/memory)?** (affects: self-reference depth; see Section 3.1 and 3.3; Appendix A.2/A.3 (harness definitions and the harness-optimizer prompt))
+     - Option A: R2. Evidence: Sec 3.1: the harness is "a context builder-implemented as a Python function such as build_context"; Sec 3.3 + App A.3: the harness optimizer "must return a complete replacement build_context(history) implementation", sandbox-validated. This is rewriting the agent's own scaffold/context-organizing code, matching the rule "the code that organizes memory -> R2" and the P005/P006 precedent.
+     - Option B: R1. Evidence: The model stays frozen and both artifacts (skill text and harness) are model-external; one could read the harness as configuration/context rather than the agent's own code, leaving only prompt/skill-level change (R1).
+     - **Recommendation: A.** The harness is literally Python code the agent executes and the optimizer returns a complete replacement implementation that is sandbox-checked, so it is scaffold/own code (R2), consistent with how SICA (P005) and DGM (P006) were annotated. Choose R1 only if a reviewer judges the harness to be mere context configuration rather than agent code.
+     - Annotator's choice: A (R2).
+
+  2. **Is the evidence in-task or cross-task, given that artifacts tuned on VLABench Semantic Understanding are evaluated on held-out splits that shift target category (C2) and task form to Common Sense & World Knowledge (C3/C4)?** (affects: evidence strength; see Section 4.1 (split design, Table 1) and Section 4.2 ("Generalization across shifts"))
+     - Option A: in-task. Evidence: All evaluation stays within the same two benchmarks used for tuning; the rule states held-out test sets of the same benchmark count as in-task. Sec 4.1: C1-C4 are held-out VLABench splits; ESI-Bench eval is a held-out subset of ESI-Bench.
+     - Option B: cross-task. Evidence: C3/C4 use the Common Sense & World Knowledge task form, not used for tuning, and the paper highlights transfer: "The largest gain therefore occurs when transferring the evolved artifacts from Semantic Understanding to the Common Sense & World Knowledge task form" (+10.0 on C3).
+     - **Recommendation: A.** Everything is confined to the two benchmarks the artifacts were tuned on, so the repo convention (same-benchmark held-out = in-task) favors in-task. Choose cross-task if you treat the unseen Common Sense task form (C3/C4) as a genuinely different task not used in tuning.
+     - Annotator's choice: A (in-task).
+
+  3. **Should the paper also carry domain tag 0 (AI R&D itself / agent self-improvement) in addition to 3 (physical and embodied systems)?** (affects: domain tags; see Abstract and Section 3 (what adaptation changes); taxonomy rule for tag 0)
+     - Option A: 0;3. Evidence: The system evolves the agent's own scaffold (the build_context harness code) and skill, matching the rule's clause "tag 0 ... when what changes is the agent's own scaffold, code"; consistent with P005/P006 which tag 0 for self-editing agents. Experiments are embodied -> 3.
+     - Option B: 3. Evidence: The model is frozen and SHAPER only adapts artifacts around it for one application domain (embodied), so it could be read as a domain-specific self-evolving embodied agent without a general AI-R&D claim.
+     - **Recommendation: A.** The harness is the agent's own scaffold code and is rewritten, which triggers tag 0 under the taxonomy and matches the self-improving-agent precedents; drop to 3 only if the harness is judged a pure external artifact rather than the agent's own code (the same call as the R question).
+     - Annotator's choice: A (0;3).
+
+  4. **How should accumulation be classified for a width-3, 4-round beam search with top-K retention?** (affects: accumulation; see Section 3.3 (beam maintenance and TopK) and Section 4.1 (width 3, branch factor 2, 4 rounds))
+     - Option A: open-ended population or archive. Evidence: Sec 3.3: "SHAPER maintains a beam Br of candidates" and "Br+1 = TopK(Br ∪ Cr; Jbval, K)" -- a population of candidates maintained and selected across generations.
+     - Option B: multi-generation single lineage. Evidence: Evolution runs a fixed skill-then-harness schedule and outputs a single best candidate across rounds, which can be read as one improving lineage rather than a diverse population.
+     - **Recommendation: A.** A beam keeps multiple candidates per round and selects top-K across incumbents and proposals, which is population-based (as ADAS/DGM archives were annotated); note it is a bounded beam (width 3, 4 rounds), not truly open-ended. Choose single lineage if you weight the single final-output chain over the maintained beam.
+     - Annotator's choice: A (open-ended population or archive).
+
+  5. **What are the feedback sources inside the loop?** (affects: feedback source; see Section 3.2-3.3 (textual gradient, TopK selection) and Appendix A.3 (judger roles))
+     - Option A: simulation; self-evaluation. Evidence: Keep/discard is gated by validation reward from simulated embodied rollouts (Sec 3.3); the round/episode judger forming the textual gradient is the same frozen model (Sec 3.3, App A.3 "the same frozen foundation model ... invoked under a separate optimizer prompt").
+     - Option B: automated evaluation; self-evaluation. Evidence: ESI-Bench selection uses the "official exact-match outcome" against ground-truth answers (App A.3.2), which reads as automated evaluation rather than physics simulation.
+     - Option C: simulation. Evidence: The judge's score "is used only as diagnostic feedback; episode-level success remains the environment's binary outcome" (App A.3), so one could count only the decisive environment signal and exclude the self-evaluation judge.
+     - **Recommendation: A.** Both benchmarks are embodied simulators providing the selection reward (simulation), and the same-model judge shapes proposals every round (self-evaluation), so both belong; add automated evaluation if you treat ESI-Bench's exact-match gate as ground-truth scoring rather than simulation.
+     - Annotator's choice: A (simulation; self-evaluation).
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Section 3.3 (loop), Section 3.1 (what is improved), Section 4 (results))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (propose, rollout-evaluate, TopK, repeat), self-reference (edits the agent's own skill and harness code), accumulation (beam retains top-K across rounds; best artifact reused across all held-out episodes).
+     - Option B: include as R0 borderline case. Evidence: If the skill and harness are judged purely external artifacts around a frozen model (no self-reference), only the closed loop would remain.
+     - **Recommendation: A.** The agent improves its own skill and scaffold harness code and reuses the retained artifacts in later rounds, satisfying all three inclusion criteria; the R0 borderline reading only applies if one denies that the harness/skill are part of the agent itself.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar: P005 (A Self-Improving Coding Agent, R2) and P006 (Darwin Gödel Machine, R2) -- both edit the agent's own scaffold/context-handling code, run fully automatically, keep a population/archive, and claim self-improvement; SHAPER is consistent (R2, fully automatic, population/beam, self-improvement claim) but differs in keeping the foundation model frozen and operating in the embodied domain (tag 3 rather than 1). On evidence, SICA (P005) was annotated in-task when evaluated on the same benchmarks that drove selection, which supports annotating SHAPER as in-task; DGM (P006) earned cross-task from a genuinely held-out second benchmark, which SHAPER does not have (its shifts stay within VLABench/ESI-Bench). P002 (ADAS, R0) is the contrast case: a meta-agent designing external agents is R0, whereas SHAPER edits its own harness code, so R2.
+
+  **Signals useful for the survey:** Useful for the survey: (1) claim-vs-evidence gap -- "self-evolving" is demonstrated only in simulation; the authors explicitly defer "cross-embodiment transfer and real-robot validation" to future work. (2) The decisive loop signal is environment success in a simulator, but the textual gradient relies on the model judging itself (self-evaluation), a reliability concern. (3) Non-additivity and regressions reported by the authors: harness adds only +1.0 overall after skill on VLABench, and ESI-Bench Action Sequencing drops 40.0->20.0 and Enumerative Perception 33.3->27.8. (4) The headline parity with GPT-5 is an external, unpaired comparison on a different evaluation setting. (5) Very small optimization budget (15 train / 24 val episodes; ~$2.25-$2.83 per run) yet sizable gains, relevant to cost-of-improvement discussion.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
