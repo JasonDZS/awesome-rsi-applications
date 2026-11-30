@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #210. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self Improvement via Fast Tree-search
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.19526
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Software engineering
+
+# Task: what the system does in the experiments
+task: Self-improving coding agent development: tree search over self-modifications of the DGM coding-agent harness, guided by a pairwise LLM judge, evaluated on Polyglot, TerminalBench 2.1 and a 60-task SWE-bench Verified subset, with o3-mini / Qwen3-Coder-30B / gpt-5-mini as coding backbones
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The coding agent's own harness code (built on the DGM initial agent): the instruction/prompt and workflow in coding_agent.py and its tools (e.g. test_runner, git_patch wrappers); the selected agent produces its own child, so edited code carries out later self-modifications. The SIFT search policy (LLM judge, Bradley-Terry aggregation, rank-based parent sampling, disaggregated pipeline) is fixed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3 (Methods): "Because each patch reshapes the very code that orchestrates the coding model, improvements compound recursively"; "SIFT is built on top of the DGM [Zhang et al., 2025b] harness". Appendix B.5: the discovered high-performing lineage edits coding_agent.py forward() (adds an instruction line) and adds new tools (test_runner, test_analyzer, symbol-scaffolding). The search policy (judge, Bradley-Terry, parent sampling) is fixed, and the Safety section rejects "patches that modify benchmark or harness code". Same scaffold-and-own-code level as DGM (P006) and SICA (P005)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 30 expansion steps on Polyglot (20 for the o3-mini/gpt-5.4 config, Table 3) and on TerminalBench; SWE-60 capped at 800 task evaluations; each node costs about 10 pairwise judge calls plus benchmark evaluation
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On Polyglot-225, SIFT with o3-mini (gpt-5.4 judge) reaches 35.1% vs DGM 30.7% and base 14.2%, and with Qwen3-Coder-30B (gpt-5.4 judge) 32.0% vs HGM 30.5%, DGM 27.1%, SICA 25.1%, base 20.0%, in about 5-7h wall-clock and 42-224 CPU-hours (roughly a tenth of DGM's); on SWE-60 the judge-guided run improves from 40.0% to a pooled 52.1% vs 47.5% without the judge
+
+# Failures and limitations: as reported in the paper
+limits: Still depends on expensive downstream benchmark evaluation for final validation; the judge is stronger than the coding backbone ("not a pure form of self-judged improvement"); a single scalar Bradley-Terry strength cannot capture task-specific tradeoffs; a weaker judge (gpt-5) keeps global ranking (rho about 0.71) but is unreliable at the top of the frontier (top-5 pairwise agreement 0.50 vs 1.00) so its top-ranked agent is not the best found; the diagnosis agent sometimes proposed patches relaxing the harness (timeouts/retries), blocked by sandboxing; several conditions are single search runs
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback details: two in-loop signals. (1) Benchmark-subset accuracy (Polyglot-50, SWE-60) drives rank-based parent sampling (Eq. 1) and final selection - automated evaluation. (2) A separate LLM judge does pairwise comparisons of candidate agent code, aggregated by a regularized Bradley-Terry model into a strength score that guides which nodes to expand (Section 3) - learned judge, since the judge (gpt-5.4 / Qwen3-480B) is a different, stronger model than the coding backbone being improved (o3-mini / Qwen3-30B). The judge "never sees benchmark tasks or task outcomes". Models (Section 4.1, 4.2, Appendix A): Polyglot - coding o3-mini or Qwen3-30B, self-improvement gpt-5-mini or Qwen3-480B, judge gpt-5.4 or Qwen3-480B; TerminalBench - coding gpt-5-mini, diagnosis/self-improve gpt-5, judge gpt-5.4-high; SWE-60 - coding gpt-5-mini, diagnosis/self-improve gpt-5, judge gpt-5.4-high. Loop: people write the initial DGM-based agent, benchmarks, judge prompt and hyperparameters (alpha=beta=eta=1, K=10 comparisons, top-10 comparison targets); no human step during the run. Accumulation: tree/archive of all candidate agents, none removed; disaggregated pipeline lets expansion continue before evaluations finish. Cost: Table 1 gives per-step costs (self-improve $0.12, judge call $0.044, Polyglot-50 full eval $6.0 and 2.6 CPU hours); run-level Table 3 gives $33-87 API, 59-224 CPU-h, 2-7h wall-clock. Evidence: Polyglot-225 is the held-out split of the Polyglot search set (in-task); Figure 4 is model transfer on the same benchmark; TerminalBench and SWE-60 are separate searches; all evaluations are the authors' own and several are single runs. Baselines: own reruns match reported DGM 14.2% and HGM 20.0% initial harness. Reading: full text with B.4 proofs skimmed.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What are the in-loop feedback sources, and is the LLM judge a 'learned judge' or 'self-evaluation'?** (affects: feedback source; see Section 3 (LLM-as-a-judge, Methods), Section 4.1-4.2 and Appendix A (which models fill which role), Limitations)
+     - Option A: automated evaluation; learned judge. Evidence: Benchmark-subset accuracy drives parent sampling and final selection (automated evaluation). The judge is "a separate LLM judge tasked with rating the quality of a self-improvement proposal" and is a different, stronger model than the coding backbone (Limitations: "the judge model ... is also stronger than the coding backbone ... not a pure form of self-judged improvement"), so it is a learned judge.
+     - Option B: automated evaluation. Evidence: The judge only guides which nodes to expand and the evaluation priority; the signal that ultimately validates a modification and picks the final agent is benchmark accuracy ("SIFT still depends on downstream benchmark evaluations to ultimately validate improvements"). One might count only this as the kept/discarded signal.
+     - Option C: automated evaluation; self-evaluation. Evidence: In the Qwen Polyglot config the judge (Qwen3-480B) is the same model as the self-improvement model, and self-improving systems sometimes act as their own judge.
+     - **Recommendation: A.** The judge is a distinct feedback signal inside the loop (it directly decides which branches are expanded, shaping what improvements survive), so it should be recorded alongside automated evaluation. It is a learned judge because it is a different model from the coding backbone being improved, and the authors explicitly contrast it with self-judged improvement. Choose option B only if you require the feedback source to be the signal that finally keeps/discards an agent; choose C only if you treat the harness-plus-coding-model as 'the model being improved' in the Qwen setup where judge and self-improver share weights.
+     - Choice: A (automated evaluation; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the verification cost 'hours' or 'not reported'?** (affects: verification cost; see Table 1 (resource consumption per step), Section 3.1, Table 3)
+     - Option A: hours. Evidence: Table 1 explicitly reports "Polyglot-50 full eval ... Time (CPU Hours) 2.6" - the time to obtain one full benchmark evaluation of a single agent, i.e. one trustworthy evaluation, which is on the order of hours.
+     - Option B: not reported. Evidence: The paper reports per-step costs and whole-run CPU-hours/wall-clock but frames a single downstream task evaluation as "extremely noisy"; the truly trustworthy signal is the held-out Polyglot-225, whose per-agent time is not broken out. DGM (P006), HGM (issue-19) and SICA (P005), which also give per-task time or money, were all annotated 'not reported'.
+     - **Recommendation: A.** Unlike the earlier family papers, SIFT's Table 1 directly reports the time for one full benchmark evaluation of one agent (Polyglot-50 = 2.6 CPU hours), which is exactly 'the time needed to obtain one trustworthy evaluation' and requires no inference. Choose 'not reported' if you hold that the trustworthy signal is the full Polyglot-225 held-out evaluation, whose per-agent time is not separately reported, and prefer consistency with how DGM/HGM/SICA were annotated.
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the self-reference depth R2 (scaffold and own code) or R1 (prompts/tools only)?** (affects: self-reference depth; see Section 3 (Methods), Appendix B.5 (discovered agent examples))
+     - Option A: R2. Evidence: SIFT is "built on top of the DGM harness" and "each patch reshapes the very code that orchestrates the coding model"; Appendix B.5 shows changes to coding_agent.py's forward() logic and new tool code (test_runner, test_analyzer, git_patch wrappers), i.e. the agent's own orchestration code, matching how DGM (P006), SICA (P005) and HGM (issue-19) were annotated.
+     - Option B: R1. Evidence: The showcased node-9 change is a one-line instruction (prompt) edit plus a new tool, and much of what SIFT discovers is prompt/tool additions rather than deep rewrites of the orchestration code.
+     - **Recommendation: A.** The object of modification is the agent's own Python harness (coding_agent.py and tools/, utils/), and the discovered patches edit the orchestration code and add tools, not merely prompt content; this is the same harness and R2 level as DGM/SICA/HGM. Choose R1 only if a confirmer judges that the realized modifications are confined to prompts and tool-library additions without touching the orchestration code.
+     - Choice: A (R2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Section 4.1, Figure 4 (LLM transfer), Section 4.2 (TerminalBench), Appendix A (SWE-60))
+     - Option A: in-task. Evidence: Improvement is measured on the same benchmark that drives each search (Polyglot-225 is the held-out split of the Polyglot search set; TerminalBench and SWE-60 are separate searches). Figure 4 is model transfer on the same Polyglot benchmark, which the rules treat as in-task (as with HGM's backbone transfer).
+     - Option B: cross-task. Evidence: Figure 4 shows harnesses discovered with one coding model generalizing to other coding models, and the abstract/Conclusion stress "transferring across LLMs"; one could read the cross-model generalization as cross-task.
+     - **Recommendation: A.** Each benchmark has its own search and the reported gains are on that benchmark's own tasks; the only transfer is across coding models on the same benchmark, which is model transfer rather than a different task, so in-task matches how HGM (issue-19) was annotated. Choose cross-task only if you count cross-LLM generalization on the same benchmark as cross-task. Either way it is not independently verified: all scores are the authors' own runs.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should the paper be included in the list?** (affects: inclusion; see Whole paper)
+     - Option A: include. Evidence: Meets all three criteria: candidate patches are generated, evaluated and drive the next round (closed loop); each patch edits the agent's own harness code (self-reference); a growing archive/tree of agents is expanded further (accumulation). It is a direct follow-up to DGM (P006), SICA (P005) and HGM (issue-19), all rerun as baselines.
+     - Option B: exclude. Evidence: No strong case; the paper is squarely a self-improving coding agent in the existing lineage.
+     - **Recommendation: A.** It clearly satisfies all three inclusion criteria and extends the DGM/SICA/HGM line already in the list, so it should be included.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P006 Darwin Godel Machine (R2, automated evaluation, open-ended archive, fully automatic) - SIFT is built on the DGM harness and reruns DGM as a baseline; consistent, except SIFT adds a learned judge as a second in-loop signal and reports per-evaluation time. issue-19 Huxley-Godel Machine (R2, automated evaluation, open-ended, in-task, fully automatic) - same benchmark family (Polyglot, SWE-60), same R2 and accumulation; SIFT differs by replacing/augmenting the strength estimate with pairwise LLM-judge + Bradley-Terry rather than CMP/Thompson sampling. P005 SICA (R2, automated evaluation, open-ended, in-task) - same self-editing coding-agent class. My annotation matches these on R2, fully automatic, open-ended archive and fully reversible, and diverges only by adding learned judge to feedback and recommending cost=hours.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the headline "recursive self-improvement" is demonstrated as scaffold/code editing (R2) with a fixed search policy; the judge is a separate model stronger than the coding backbone, which the authors concede is "not a pure form of self-judged improvement". Reward-hacking signal: the diagnosis agent "occasionally propose[d] patches that relaxed the evaluation harness itself (e.g. extending timeouts or retry counts)", blocked only by sandboxing and an editable-file allow-list. Judge reliability: a weaker judge keeps the global ranking (rho about 0.71) but its top-5 pairwise agreement drops to 0.50 vs 1.00, so its top-ranked agent is not the best found. Efficiency: about a tenth of DGM's CPU hours. All evaluations are the authors' own; several conditions are single runs.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
