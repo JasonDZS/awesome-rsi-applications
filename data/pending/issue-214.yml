@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #214. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ReSAIL: Mitigating Collapse in Iterative Agent Self-Distillation
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.39306
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Open-ended embodied learning
+
+# Task: what the system does in the experiments
+task: LLM agents learning across successive deployment cycles by iterative self-distillation on ALFWorld (embodied household task planning), TextCraft (compositional crafting); plus AITZ Android GUI navigation as a static offline-filter test
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent policy's own weights, updated by self-distillation from a privileged-information (PI) teacher; the updated student becomes the next cycle's PI-conditioned teacher
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.1: "The updated student defines pi_{r+1}, acts without PI at deployment, and initializes both models in the next cycle"; Section 4.1 Training Protocol: "Text agents undergo three cycles of 30 updates, each using fresh trajectories and initializing from their own preceding final checkpoint". The ReSAIL objective (selection ratio rho, retention weight lambda) is fixed across cycles, so the improvement process itself is not modified (not R4).
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 3 deployment cycles of 30 updates each on text tasks; 1 cycle of 100 updates on AITZ
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (frames iterative self-distillation as a path toward recursive self-improvement)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Over three deployment cycles on ALFWorld and TextCraft, adding ReSAIL to SDPO/OEL raises final-cycle success rate by an average of 22.5 percentage points (e.g., OEL on ALFWorld OOD, Qwen3-8B: 41.4% -> 78.4% at Cycle 3), reversing the collapse of the baselines
+
+# Failures and limitations: as reported in the paper
+limits: Baseline self-distillation (SDPO, OEL) collapses across cycles (the motivating failure); gains shown only over 3 cycles on 2 text benchmarks with Qwen3-4B/8B; AITZ offline-filter gain modest (+1.06 pp); privileged retention raises cost to 1.23x OEL; lambda=1 degrades performance; method assumes a restrictive setting where the deployment environment cannot be revisited during training
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources — tags/domain: Section 4.1 (ALFWorld embodied planning, TextCraft crafting; AITZ GUI). R: Section 3.1 + Section 4.1 Training Protocol (weights carried forward across cycles); ReSAIL objective fixed (Section 3.4, Eq. 8) so not R4. feedback=self-evaluation: Sections 3.1/3.3 (student distilled from its own PI-conditioned teacher; no external success filter; selection by self-computed PI sensitivity, Section 3.2; PI summaries include trajectory outcome, Appendix B.1). loop=fully automatic: Appendix A.2-A.3 (automated cycles, no intermediate human validation). accumulation=multi-generation single lineage: Appendix A.2 (carry forward final checkpoint). rounds: Section 4.1, Table 5. cost: training-loop cost 4.33->5.32 GPU-hours/cycle on 8xH800 (Figure 5a), but no evaluation-time cost reported. evidence=in-task: Tables 1-2, Appendix A.3 (same benchmarks drive training and reporting; authors' own eval). Open questions for the confirmer: (1) whether to tag domain 0 (general weight self-adaptation, per STaR) or only domain 3; (2) feedback self-evaluation vs automated evaluation; (3) claim self-improvement vs RSI; (4) verification cost not reported vs seconds-to-minutes; (5) the domain-3 subfield and whether to add AITZ's GUI domain.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should this be tagged as domain 0 (general AI self-improvement / weight self-adaptation) in addition to the task domains, or only by its task domains?** (affects: domain tags; see Section 4.1 (benchmarks); compare P001 STaR tagging in data/papers.tsv)
+     - Option A: 0;3. Evidence: ReSAIL is a general, domain-agnostic self-distillation augmentation that improves the agent's own weights; the subfield "Data and weight self-adaptation" sits under domain 0 and STaR (P001), a comparable weight-self-training method, is tagged 0;2. Tasks (ALFWorld, TextCraft) are embodied/game text environments = domain 3.
+     - Option B: 3. Evidence: The annotation rule says "Work that only trains a policy for one application domain (such as a robot policy) is not tagged 0." ReSAIL ultimately produces agent policies for embodied/GUI tasks, which could be read as per-domain policy training rather than AI R&D itself.
+     - Option C: 0;1;3. Evidence: If the AITZ Android GUI experiment is counted as part of the scope, GUI navigation runs through a digital environment and could add domain 1 (Engineering).
+     - **Recommendation: A.** Recommend 0;3: the method is a general weight-self-adaptation technique (like STaR, tagged 0), applied to embodied/game domains (3). Choose plain 3 if the maintainers treat it as per-task policy training; add 1 only if the secondary AITZ GUI experiment should be reflected in the tags even though it is not part of the iterative loop.
+     - Choice: A (0;3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What is the feedback signal inside the loop that supervises each update?** (affects: feedback source; see Section 3.1 (distillation objective), Section 3.3 (student becomes teacher), Section 3.2 (PI-sensitivity selection), Appendix B.1 (PI contents))
+     - Option A: self-evaluation. Evidence: The student is trained to match its own PI-conditioned teacher (the same model from the previous cycle); step selection uses the teacher's own PI sensitivity. No external success/correctness gate on what is distilled is reported. Rule: self-evaluation = scoring by the model being improved.
+     - Option B: automated evaluation. Evidence: PI summaries include the trajectory outcome (Appendix B.1: "the trajectory outcome"), and trajectories carry task success/failure, so one might argue an automated task-outcome signal enters the loop.
+     - **Recommendation: A.** Recommend self-evaluation: supervision is the model's own PI-conditioned distributions and self-computed PI sensitivity, not a separate automated evaluator deciding what is kept. This differs from STaR, which filters self-generated rationales by correct answer (automated evaluation). Choose automated evaluation only if the confirmer judges the outcome-conditioned PI to constitute an automated evaluation signal inside the loop.
+     - Choice: A (self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **How do the authors characterise their contribution in the title and abstract?** (affects: authors' claim; see Title and Abstract)
+     - Option A: self-improvement (frames iterative self-distillation as a path toward recursive self-improvement). Evidence: Title says "Iterative Agent Self-Distillation"; abstract: "offering a path toward recursive self-improvement (RSI)" — RSI is framed as the aspirational direction, not an achieved claim.
+     - Option B: RSI. Evidence: The abstract explicitly uses the term "recursive self-improvement (RSI)", and the rule tags RSI when the abstract explicitly uses that phrase.
+     - **Recommendation: A.** Recommend self-improvement with the RSI-framing note: the paper's own method is self-distillation and it positions RSI as "a path toward," not a claim of achieving RSI. Choose RSI if the confirmer applies the rule literally (explicit use of the phrase is enough).
+     - Choice: A (self-improvement (frames iterative self-distillation as a path toward recursive self-improvement)). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What verification cost should be recorded?** (affects: verification cost; see Figure 5(a) training cost; Appendix C.3; Appendix A.3 evaluation protocol)
+     - Option A: not reported. Evidence: The loop's feedback is self-distillation, with no separately reported per-evaluation time; the paper reports training-loop GPU-hours (4.33->5.32 per cycle), which is training, not verification, cost.
+     - Option B: seconds to minutes. Evidence: Trajectory collection and success evaluation happen in fast text simulators (ALFWorld/TextCraft episodes capped at 30 steps), which are on a seconds-to-minutes scale per episode, though the time is not explicitly stated.
+     - **Recommendation: A.** Recommend not reported, following the rule against inferring cost; the paper gives training GPU-hours but no evaluation-time figure. Choose seconds-to-minutes only if the confirmer accepts the simulator rollout scale as the verification cost.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which subfield(s) best describe the paper?** (affects: subfield; see Subfield taxonomy in references/annotation-rules.md; Section 4.1)
+     - Option A: Data and weight self-adaptation; Open-ended embodied learning. Evidence: The method adapts the agent's own weights by self-distillation (Data and weight self-adaptation, domain 0); the agents are embodied/game text agents learning across deployments (Open-ended embodied learning, domain 3).
+     - Option B: Data and weight self-adaptation. Evidence: If tagged domain 0 only, the single domain-0 subfield for weight self-training applies, matching STaR's "Data and weight self-adaptation".
+     - Option C: Open-ended embodied learning. Evidence: If tagged domain 3 only, the embodied-agent learning subfield applies.
+     - **Recommendation: A.** Recommend both subfields to match the recommended 0;3 tags; collapse to one if the tag decision in question 1 changes. The domain-3 subfield is a judgment call: "Open-ended embodied learning" fits embodied/game agents better than the reward/curriculum or robot-skill subfields.
+     - Choice: A (Data and weight self-adaptation; Open-ended embodied learning). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Abstract, Section 3.1, Appendix A.2)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (deploy->collect->distill->repeat), self-reference (improves the agent's own weights), accumulation (checkpoint carried forward across cycles). R3 weight-level self-improvement.
+     - Option B: exclude. Evidence: If one judged it to be a one-shot training method rather than an accumulating self-improvement loop; but the paper explicitly runs three accumulating cycles.
+     - **Recommendation: A.** Recommend include: this is a clear weight-level (R3), accumulating agent self-improvement loop, directly comparable to STaR (P001).
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar is P001 STaR (R3, Data and weight self-adaptation, multi-generation single lineage, in-task): both iteratively update the model's own weights on self-generated supervision, in a single checkpoint lineage, with gains shown in-task. Key difference — STaR filters self-generated rationales by the correct answer (automated evaluation), whereas ReSAIL distills from its own PI-conditioned teacher with no success gate (self-evaluation); my R3 / multi-generation single lineage / in-task assignments are consistent with how STaR was annotated. It differs from the agent-self-improvement papers P005 SICA and P006 Darwin Godel Machine, which improve scaffold/code (R2) in an open-ended archive; ReSAIL is weight-level (R3) and single-lineage, so a different R and accumulation value than those is expected.
+
+  **Signals useful for the survey:** Useful for the survey: the paper documents a concrete failure mode of naive RSI-style loops — iterative self-distillation (SDPO, OEL) collapses across deployment cycles, with both deployment success and PI-conditioned competence declining (Figure 1, Table 1); this is a clean counterexample that "iterating the loop" does not guarantee improvement. There is also a gap between the RSI framing ("a path toward recursive self-improvement") and the evidence: gains are in-task, over only three cycles, on two text benchmarks, evaluated by the authors, with no demonstrated acceleration of the improvement ability itself (ReSAIL is a fixed augmentation).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
