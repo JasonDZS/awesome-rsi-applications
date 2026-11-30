@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #52. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: VOYAGER: An Open-Ended Embodied Agent with Large Language Models
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2305.16291
+
+# First released, YYYY-MM
+date: 2023-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Open-ended embodied learning
+
+# Task: what the system does in the experiments
+task: Open-ended exploration and skill acquisition in Minecraft (MineDojo/Mineflayer): an automatic curriculum proposes tasks, GPT-4 writes and iteratively refines executable control code checked by a GPT-4 self-verification critic, and successful programs are stored in a skill library for later retrieval and composition; evaluated on exploration, tech-tree mastery, map traversal and zero-shot novel tasks in a new world
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: An ever-growing skill library of reusable, composable executable action programs (code), indexed by description embeddings; individual programs are refined within a task via iterative prompting
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 2.2: "we represent each skill with executable code that scaffolds temporally extended actions ... We iteratively refine the program ..., incorporate it into the skill library as a new skill, and index it by the embedding of its description"; guideline "Your function will be reused for building more complex functions." The three modules (curriculum, skill-library mechanism, iterative prompting) are themselves fixed, so what grows is a skill library the agent calls later -> R1, not R2
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: up to 160 prompting iterations (main exploration / tech-tree, Table 1); zero-shot generalization run within 50 iterations (Table 2)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Discovered 63 unique items (3.3x baselines) within 160 iterations, unlocked tech-tree milestones up to 15.3x faster, traveled 2.3x farther, and was the only method to obtain a diamond (1/3 runs, Table 1); in a new world it solved all 4 novel tasks (18-21 iters) while ReAct, Reflexion and AutoGPT solved none (Table 2)
+
+# Failures and limitations: as reported in the paper
+limits: Diamond unlocked in only 1/3 runs (Table 1); GPT-4 API costly (15x GPT-3.5) and GPT-3.5/open LLMs cannot provide the needed code quality; agent sometimes gets stuck and self-verification can fail (e.g. not recognizing spider string as beating a spider); curriculum hallucinates impossible tasks ("copper sword") and code hallucinates invalid fuel (cobblestone) or nonexistent APIs; no visual perception
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: high
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: Sec 2.3 three feedback types - environment feedback and execution errors (simulation) refine code within a task, GPT-4 self-verification critic (self-evaluation) decides task success and triggers commit to the skill library. Loop: Abstract "without human intervention"; optional human feedback for 3D building is a separate demo (Sec 3.5). Accumulation: Sec 2.2 ever-growing skill library, never pruned, retrieved via embedding and composed. Evidence: Table 2 zero-shot transfer to a new world with unseen tasks = cross-task; authors' own evaluation. Cost: no wall-clock time reported; only relative dollar cost (Sec 4). Reversibility: game simulation, resettable (Sec 3.3, Sec 4). Rounds counted in prompting iterations, not system generations. Claim judged from title/abstract. Models: gpt-4-0314 for code + self-verification, gpt-3.5-turbo for curriculum self-ask and skill descriptions, text-embedding-ada-002 for retrieval (Sec 3.1). Venue: PDF shows only arXiv; later TMLR 2024 (confirmer to decide).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R1 (a growing skill/tool library the agent calls later) or R2 (the agent edits its own scaffold/code)?** (affects: self-reference depth; see Sec 2.2 (Skill Library) and Fig 4)
+     - Option A: R1. Evidence: Sec 2.2 stores each verified program as a skill in a vector-DB library, retrieved by description embedding and composed into more complex programs; the three modules (curriculum, skill-library mechanism, iterative prompting) are themselves never modified. Annotation-rules: "A growing tool, skill or experience library -> R1."
+     - Option B: R2. Evidence: The skills are executable code, and one could argue the agent is writing/accumulating code it later runs; Sec 2.2 calls programs that "scaffold temporally extended actions."
+     - **Recommendation: A.** The accumulated artifacts are action programs the agent stores and retrieves as a skill library, exactly the R1 case in the rules; nothing in the agent's own orchestration/scaffold is rewritten. Choose R2 only if the confirmer judges the skill library to be the agent's own control code rather than a library of callable skills.
+     - Annotator's choice: A (R1).
+
+  2. **Is accumulation an open-ended archive or a multi-generation single lineage?** (affects: accumulation; see Sec 2.2, Abstract)
+     - Option A: open-ended population or archive. Evidence: Abstract/Sec 2.2: an "ever-growing skill library" stores every verified program and retrieves/composes them later; nothing is pruned. It behaves as an archive of accumulated skills rather than one artifact iterated in a line.
+     - Option B: multi-generation single lineage. Evidence: Within a single task, one program is iteratively refined round after round (Sec 2.3) before being committed, which is a short lineage per skill.
+     - **Recommendation: A.** The headline accumulation is the open-ended, ever-growing skill library (an archive), which is what carries improvement across tasks; the per-task refinement is just the inner loop, not the accumulation unit. Pick lineage only if the confirmer wants to characterise the inner per-skill refinement instead of the library.
+     - Annotator's choice: A (open-ended population or archive).
+
+  3. **What are the in-loop feedback sources that decide whether a skill is kept?** (affects: feedback source; see Sec 2.3 (Iterative Prompting Mechanism), Fig 6)
+     - Option A: simulation; self-evaluation. Evidence: Environment feedback and execution errors come from the MineDojo/Mineflayer simulation and interpreter (simulation); task success is judged by a separate GPT-4 critic (self-evaluation) which decides commit vs reattempt.
+     - Option B: self-evaluation. Evidence: Only self-verification by GPT-4 actually gates the commit-to-library decision ("inform us whether the program achieves the task"); env feedback/errors merely inform the next refinement.
+     - Option C: simulation; automated evaluation. Evidence: If one treats the deterministic game-state/inventory checks used to craft feedback as ground-truth automated evaluation rather than a model judgement.
+     - **Recommendation: A.** Both signals sit inside the loop: simulation outputs (env feedback + execution errors) drive refinement and the GPT-4 self-verification critic gates the keep decision, so list both. Drop to self-evaluation only if the confirmer counts only the final gate; use automated evaluation only if the success checks are deemed ground-truth rather than a GPT-4 judgement (the paper's self-verification is explicitly a GPT-4 critic, so self-evaluation fits better).
+     - Annotator's choice: A (simulation; self-evaluation).
+
+  4. **Do the title and abstract claim self-improvement, or neither?** (affects: authors' claim; see Title and Abstract)
+     - Option A: not claimed. Evidence: Title/Abstract say "open-ended embodied," "lifelong learning," and "self-verification for program improvement"; they never say "self-improving," "self-evolving," or "recursive."
+     - Option B: self-improvement. Evidence: The abstract frames continual skill acquisition / "program improvement" and "in-context lifelong learning" without human intervention, which is adjacent to a self-improvement framing; Sec 2.2 says "GPT-4 can self-improve."
+     - **Recommendation: A.** Per the rule, the claim is judged from the title/abstract wording, which uses lifelong-learning language, not self-improving/self-evolving/recursive; so 'not claimed'. Choose self-improvement if the confirmer reads "lifelong learning" + "self-verification for program improvement" as a self-improvement claim.
+     - Annotator's choice: A (not claimed).
+
+  5. **Should the paper be included, and at what status?** (affects: inclusion; see Secs 2.2-2.3)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (Sec 2.3), self-reference via the reused skill library (Sec 2.2, R1), accumulation (ever-growing library). Would be the list's first R1 and first domain-3 embodied case.
+     - Option B: include as R0 borderline case. Evidence: If the confirmer decides the skill library is an external artifact (action programs for the bot) rather than part of the agent itself, only the closed loop clearly holds.
+     - **Recommendation: A.** The skill library is retrieved and composed by the agent on later tasks, so it is part of the system and reused across rounds, satisfying self-reference and accumulation; include as a full R1 entry. Fall back to R0 borderline only if the library is judged purely external.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** No existing row is embodied or R1. Closest by mechanism: P003 (AI Scientist, R0, open-ended archive, feedback "automated evaluation; self-evaluation") and P002 (ADAS, R0, open-ended archive) share the ever-growing-archive and self-evaluation flavour, but both keep the generating pipeline fixed and improve external artifacts (R0), whereas Voyager's archive is a skill library the agent itself retrieves and composes (R1). P005/P006 (SICA, DGM) are self-modifying coding agents (R2) — a deeper level than Voyager. Against all six (all domain 0, R0/R2/R3/R4), Voyager is consistent as the first domain-3 / R1 / simulation-feedback entry; its "simulation; self-evaluation" feedback is weaker than the automated-evaluation papers, matching its in-game, critic-gated loop.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the diamond milestone is reached in only 1/3 runs (Table 1), yet the headline is "unlocks the diamond level" — a single-success result stated as a capability. The keep/discard gate is a GPT-4 self-verification critic that the authors admit can be wrong (misses "spider string" as success, Sec 4), i.e. the loop's reliability rests on self-evaluation. Curriculum and code both hallucinate (proposes nonexistent "copper sword"; uses invalid cobblestone fuel; calls absent APIs), a concrete example of a self-driven curriculum drifting to impossible goals. Useful counterpoint for the survey: improvement here is purely in-context (no weight updates), and the accumulated skills transfer as a plug-and-play asset that even boosts a competitor baseline (AutoGPT w/ skill library, Table 2).
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
