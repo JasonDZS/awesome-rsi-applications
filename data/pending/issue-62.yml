@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #62. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Eureka: Human-Level Reward Design via Coding Large Language Models
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2310.12931
+
+# First released, YYYY-MM
+date: 2023-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: ICLR 2024
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Automated reward and curriculum design
+
+# Task: what the system does in the experiments
+task: Generate and evolve executable reward-function code for RL across 29 IsaacGym robot environments (10 morphologies), plus dexterous pen spinning via curriculum learning
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Reward-function code (external artifacts used to train a separate RL policy)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2 Evolutionary Search: "a new Eureka iteration will take the best-performing reward from the previous iteration, its reward reflection ... and the mutation prompt (Prompt 2 in App. A) as context and generate K more i.i.d reward outputs from the LLM" — the backbone LLM (GPT-4) and prompts are fixed; only the external reward code is improved -> R0
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 5 iterations per run (K=16 samples per iteration), 5 independent runs per environment
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Eureka outperforms expert human-engineered rewards on 83% of 29 tasks (avg normalized improvement 52%); rewards improve steadily over 5 iterations and solve dexterous pen spinning for the first time via curriculum learning
+
+# Failures and limitations: as reported in the paper
+limits: Evaluated almost entirely in simulation (only a preliminary real-robot hopping experiment); requires a definable task fitness function F; experiments use a single simulator and a fixed RL algorithm; without reward reflection the average normalized score drops 28.6%
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: fitness F is obtained by training+rolling out a policy in the IsaacGym physics simulator (Def 2.1, Section 3.3) -> simulation; the score is also a quantitative ground-truth metric, so some might add 'automated evaluation' (see check points). The RLHF variant (Section 4.4, 'Eureka from Human Feedback') replaces reward reflection with human textual feedback and uses a 20-user study (human review) -> not the main loop. Loop: people only write task descriptions and start the run (fully automatic); the RLHF variant is human-in-the-loop. Accumulation: best reward carried forward over 5 iterations = multi-generation single lineage; 5 independent restarts per environment are separate lineages (Section 3.2). Rounds/cost: Section 3.2 (5 iters x K=16); Appendix D.4 ('less than one day' per run on 8 A100). Evidence: Figure 5 improvement is on the same tasks being optimized -> in-task. Result: Abstract, Section 4.3, Figure 5. Limits: Appendix H. Claim: title/abstract use 'reward design' and 'in-context improvement', no self-improvement claim. R0 rationale: optimizer (GPT-4 + fixed prompts) never changes; only external reward code is improved, matching the annotation-rules borderline 'an optimizer iteratively optimizes ... code ... and the optimizer itself does not change -> R0'.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does Eureka belong in the list, and if so at what level?** (affects: inclusion; see Section 3.2 (evolutionary search over reward code); annotation-rules borderline case for optimizers)
+     - Option A: include as R0 borderline case. Evidence: Closed loop + accumulation are met (Section 3.2: sample, evaluate, refine the best reward each iteration), but the improved object is external reward code and the GPT-4 optimizer/prompts never change -> annotation-rules: 'an optimizer iteratively optimizes ... code ... and the optimizer itself does not change -> R0'.
+     - Option B: exclude. Evidence: If one holds that improving reward code for a downstream RL policy is ordinary program/optimization and not self-improvement of any kind, it falls outside the list's scope.
+     - **Recommendation: A.** It meets closed loop and accumulation and is directly analogous to already-listed R0 optimizers (ADAS P002, AI Scientist P003) that iteratively improve external code with a fixed meta-component; exclude only if the maintainers decide reward-code optimization is out of scope entirely.
+     - Annotator's choice: A (include as R0 borderline case).
+
+  2. **What is the feedback signal inside the main loop: simulation, automated evaluation, or both?** (affects: feedback source; see Section 2 Definition 2.1 and Section 3.3 (reward reflection); Section 4.2 (policy learning in IsaacGym))
+     - Option A: simulation. Evidence: Def 2.1: fitness F is accessed only via 'policy queries (i.e., evaluate the policy using the ground truth reward function)'; the policy must be trained and rolled out in the IsaacGym physics simulator, and reward reflection summarizes 'policy training dynamics' from that simulation.
+     - Option B: simulation; automated evaluation. Evidence: The fitness F is also an objective, quantitative ground-truth metric (success rate / human-normalized score), which matches 'automated evaluation: benchmark scores, comparison with ground-truth answers'.
+     - Option C: automated evaluation. Evidence: If one treats F purely as an automated numeric metric and ignores that it is computed through a physics simulator, it reads as a benchmark score.
+     - **Recommendation: A.** The entire signal requires running RL training and rollouts in a physics simulator (IsaacGym), and the paper's own headline limitation is that results are simulation-only; 'simulation' is the most honest primary. Add 'automated evaluation' if the confirmer wants to emphasize that F is a well-defined ground-truth score; either way the derived reliability (weakest source) is simulation.
+     - Annotator's choice: A (simulation).
+
+  3. **Is the self-reference depth R0 or R1?** (affects: self-reference depth; see Section 3.2 and Section 3.3 (reward reflection accumulated in context))
+     - Option A: R0. Evidence: The object that improves is reward-function code — an external artifact that trains a separate RL policy; the LLM and prompts are fixed. Reward functions are the output product, not a library the agent itself calls later.
+     - Option B: R1. Evidence: One could argue the growing 'reward reflection' context and carried-forward best reward act like an accumulating memory the system reuses across iterations.
+     - **Recommendation: A.** The carried-forward reward and reflection are inputs to optimizing an external product, not a skill/tool/memory library that is part of the system acting on later tasks; R1 would require the improved thing to be something the agent itself invokes. Choose R1 only if the maintainers count the per-run accumulating context as agent memory.
+     - Annotator's choice: A (R0).
+
+  4. **Is the loop fully automatic or semi-automatic, given the human-feedback variant?** (affects: loop automation; see Section 6 (no human intervention) vs Section 4.4 (Eureka from Human Feedback))
+     - Option A: fully automatic. Evidence: Section 6: 'Without any task-specific prompt engineering or human intervention, Eureka achieves human-level reward generation'; the main results (Section 4.3) run with no human in the loop.
+     - Option B: semi-automatic. Evidence: Section 4.4 demonstrates a variant where a human provides textual reward reflection each round and a 20-user study steers the reward; if that variant is treated as part of the method, a human steps in at fixed points.
+     - **Recommendation: A.** The main automated reward-design loop (the paper's core contribution and all headline numbers) has no human in the loop; the RLHF variant is a separate add-on demonstration. Pick semi-automatic only if the annotation should foreground the human-feedback variant.
+     - Annotator's choice: A (fully automatic).
+
+  5. **What verification cost should be recorded for one trustworthy evaluation?** (affects: verification cost; see Appendix D.4 Computation Resources)
+     - Option A: hours. Evidence: Appendix D.4: 'Each individual Eureka run took less than one day of wall clock time' on an 8xA100 station; one evaluation is a single RL policy training, and a full run is 5 sequential iterations of 16 parallel trainings — so one evaluation is on the order of hours.
+     - Option B: not reported. Evidence: The paper reports only the full-run time (<1 day), never an explicit per-reward-evaluation time; under the strict 'never infer cost' rule this could be 'not reported'.
+     - **Recommendation: A.** '<1 day per full 5-iteration run on 8 A100' is explicitly reported and bounds a single RL-training evaluation to the hours range; choose 'not reported' if the confirmer wants to avoid any inference beyond the literal per-run figure.
+     - Annotator's choice: A (hours).
+
+  **Comparison with the existing list:** Most similar listed papers: P002 ADAS (R0, fully automatic, LLM evolutionary optimization of external code, open-ended archive) and P003 The AI Scientist (R0, external artifacts, fully automatic). Eureka is consistent with how these R0 optimizer papers are annotated: a fixed meta-component (here GPT-4 + prompts) iteratively improves external code and never modifies itself. Differences to flag: (1) domain — Eureka is the first domain-3 (robotics / automated reward and curriculum design) entry, whereas P002/P003 are domain 0; (2) feedback — simulation (physics simulator) rather than automated benchmark evaluation; (3) accumulation — multi-generation single lineage (best reward carried forward within a run) rather than a growing archive/population. R0, fully automatic, in-task all align with the R0 precedents.
+
+  **Signals useful for the survey:** Useful boundary case: Eureka is widely cited in the self-improvement literature yet makes no RSI/self-improvement claim and is a clean example of an LLM optimizer that improves only external artifacts (reward code) while the optimizer never changes — a reference point distinguishing R0 "improve external artifacts" from genuine self-reference. Claim-vs-content gap is small (authors call it "reward design", not self-improvement). Reported own limitations relevant to the survey: results are simulation-only except one preliminary real-robot experiment (sim2real gap); the method needs a human-definable fitness function F; removing reward reflection drops the score 28.6%; the human-feedback variant surfaces reward-misalignment concerns (task metric F "may not fully align with human intent").
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
