@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 32 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 33 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 32 / 32.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 33 / 33.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 32 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 33 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -28,7 +28,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | 1. Engineering | 2 | 1 | 7 | 1 | 2 | 0 | 13 |
 | 2. Natural sciences | 4 | 5 | 3 | 2 | 2 | 0 | 16 |
 | 3. Physical and embodied systems | 2 | 2 | 1 | 3 | 0 | 0 | 8 |
-| 4. Social sciences | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 4. Social sciences | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 
 Observations from the annotations so far (tentative, given the sample size):
 
@@ -155,12 +155,13 @@ Robot skill acquisition, automated reward and curriculum design, open-ended embo
 | P032 | [ENPIRE: Agentic Robot Policy Self-Improvement in the Real World](https://arxiv.org/abs/2606.19980) | 2026-06 | Robot skill acquisition; Automated reward and curriculum design | The robot manipulation policy and its training/algorithm code (BC, online/offline RL recipes, hyperparameters, code-as-policy heuristics); in Stage One, agent-built reset/verification/reward tool APIs | R0 | real-world experiment; simulation | semi-automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P025 | [Semantic Representation for Agentic Self-Play in Automated Laboratories](https://arxiv.org/abs/2610.32755) (also 2) | 2026-10 | Chemistry and materials; Robot skill acquisition | The agent's experiential knowledge base of distilled natural-language operating bounds and observation/physics models that initialize later cycles and generations (plus the experimental strategy refined within a run) | R1 | real-world experiment; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 
-### 4. Social sciences (0)
+### 4. Social sciences (1)
 
 Economics and finance, social simulation, forecasting, deployed service agents, policy and education, law.
 
 | ID | Paper | First released | Subfield | What is improved | R | Feedback | Loop | Evidence | Claim | Reading | Confirmed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P033 | [AgentCourt: Simulating Court with Adversarial Evolvable Lawyer Agents](https://arxiv.org/abs/2408.08089) | 2024-08 | Law | The lawyer agent's three retrievable knowledge bases: a legal-provisions (regulations) memory, a debate-experience base, and a case library; the base GPT-4o-mini weights are unchanged | R1 | self-evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 
 ## Data and contributions
 
