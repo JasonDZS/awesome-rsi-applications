@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #212. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: PEAR: Progressive Evidence-Based AutoResearch for Industrial Search Systems
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.35031
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Deployed service agents
+
+# Task: what the system does in the experiments
+task: Automatically optimize e-commerce search ranking strategies (parameter configurations and ranking-constraint changes) by iterative experimentation, screening each candidate through a four-level verifier ladder from offline replay to online A/B tests
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: e-commerce search ranking strategies (parameter / ranking-constraint configurations); plus a persistent per-task research state of hypotheses, lessons and cross-round memory that the agent curates and reuses
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 5.1: "Evidence-driven AutoResearch maintains an independent, hypothesis-guided research state for each strategy task. Each state preserves the hypotheses, candidate history, and experimental contexts associated with that task." Appendix B.2 (Cross-Round Memory Update): "Rewrite compressed memory after each round ... Provide concrete guidance for subsequent candidate design" and B.1: "Retrieve relevant active hypotheses with scores of at least 2 ... explain each hypothesis's effect on candidate design." This is a growing experience/memory library the agent calls later (R1). Counter-reading (R0): Section 4 "A candidate strategy c specifies a testable modification to the search system" — the improved, deployed artifact is the external search strategy and the agent/optimizer itself does not change.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; real-world experiment
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Up to 21 experimental rounds per task (Table 1: Task A 19, Task C 16; Table 3: Task B phases I/II/III = 12/2/21)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: days to weeks
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: In two decision-grade online A/B tests on a production e-commerce search system, PEAR-optimized strategies raised Main Order/DAU by +2.7336% (Task A) and +3.2957% (Task B) over baselines at p<0.05; a traced Task A candidate went L2 order-proxy +45.88% → L3 observed order +15.48% → L4 Main Order/DAU +2.73%
+
+# Failures and limitations: as reported in the paper
+limits: Confined to a single e-commerce general search environment with generality unestablished; Offline Replay (L1) was precluded by cross-region compliance so experiments ran L2 onward; search space restricted to strategy-level parameters (not model parameters, architectures or training); depends on the environment's compute clusters, evaluation/search models and live traffic; proxy–online agreement is weak for click (−16.02%) and GMV (−18.23%) signed error though better for order (−3.49%); online transfer shown for only two traced candidates (illustrative)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: four-level Confidence-Gated Verifier Ladder (Section 5.2); L1 Offline Replay & L2 Shadow-Traffic use a learned list-level proxy model estimating the online objective (Eq. 11-13, automated/backtest evaluation; could also be read as a learned judge); L3 Rapid Online & L4 Decision-Grade Online use real randomized-traffic user outcomes (Eq. 14-15, real-world experiment); promotion gate = Welch-t confidence interval strictly above zero (Eq. 9, Appendix A). Loop: people confirm before online exposure (Section 9, semi-automatic). Accumulation: per-task persistent research state, hypotheses scored active/risky/archived (Appendix B.1), cross-round memory compressed each round (Appendix B.2). Rounds: Tables 1 and 3. Cost: Section 6.1 (L1-L3 hours, L4 days). Reversibility: online exposure gated and rollbackable (Sections 5.2.5-5.2.6, 9). Claim: title/abstract use "AutoResearch," not self-improvement. Evidence: Section 6.4, authors' own in-system A/B. Open questions: (1) does the reused hypothesis/memory store make this R1 or is it R0 (optimizer of external artifacts)? (2) correct domain/subfield for search/recommendation? (3) does the learned proxy model add 'learned judge'? Reading: full text incl. Appendices A-B
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does PEAR reach R1 (a reused, curated hypothesis/memory library that the agent calls to generate later candidates) or is it R0 (an optimizer that only improves the external search strategy while the agent/optimizer itself is unchanged)?** (affects: self-reference depth; see Section 4 (what a candidate is), Section 5.1 (research state), Appendix B.1-B.2 (hypothesis and cross-round memory updates))
+     - Option A: R1. Evidence: Section 5.1 keeps a persistent per-task research state; Appendix B.1 retrieves scored hypotheses to shape candidate design and B.2 rewrites a compressed cross-round memory that "guides subsequent candidate design" — a growing experience library the agent reuses (annotation rule: experience library → R1).
+     - Option B: R0. Evidence: Section 4: the improved, deployed artifact is the external search strategy ("a parameter configuration or a change to the ranking mechanism"); the agent/scaffold/code never changes, matching the rule "an optimizer iteratively optimizes ... and the optimizer itself does not change → R0." Calibration: P002 (ADAS, archive of designed agents) and P003 (AI Scientist, persistent workspace) are both R0.
+     - **Recommendation: A.** R1 because the memory/hypothesis store is actively curated (scored, archived, compressed) and explicitly retrieved to drive future candidate generation, which the rules treat as an experience library (R1) rather than a passive artifact log. Choose R0 if the confirmer judges that store to be merely an evidence log serving a single external optimization — consistent with how P002/P003 were annotated; the agent clearly never edits its own code, so R2+ is excluded either way.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be included, and if so as a full case or an R0 borderline (closed-loop-only) case?** (affects: inclusion; see Abstract and Section 5.1 (self-reference via accumulated memory))
+     - Option A: include. Evidence: Closed loop (propose-evaluate-guide), accumulation (Eq. 5, cross-round memory), and self-reference via the reused hypothesis/memory library (R1) are all met; it is a deployed-search application of RSI not yet represented in the list.
+     - Option B: include as R0 borderline case. Evidence: If the memory store does not count as self-reference, only the closed loop is clearly met, which the rules mark as an R0 borderline case.
+     - **Recommendation: A.** Include: it is a concrete, deployed application-domain RSI loop with knowledge accumulation and (on the recommended reading) R1 self-reference. If the R-level question is resolved to R0, downgrade this to the borderline label; it still belongs in the list as a closed-loop case.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which domain tag and subfield best fit an agent optimizing a deployed e-commerce search/recommendation system through online A/B tests?** (affects: domain tags; see Section 6.1 (real-world industrial search system), Section 6.4 (order/GMV outcomes))
+     - Option A: 4. Evidence: Subfield "Deployed service agents": a deployed commercial search service with real-market outcomes (Main Order/DAU, GMV) measured via online A/B on real users; the loop runs through the real world, not only digital environments.
+     - Option B: 1. Evidence: Subfield "Chip design and systems optimization": PEAR is a systems-optimization loop over ranking strategies — but domain 1 requires the loop to run "only through digital environments," which is violated by the online real-user A/B tests.
+     - Option C: 4. Evidence: Alternative subfield "Economics and finance": outcomes are e-commerce orders and GMV in a real market.
+     - **Recommendation: A.** Tag 4 with "Deployed service agents" best matches a production search service optimized through real-user online experiments. No subfield cleanly covers search/recommendation, so per the rules this should be raised for the maintainers; pick "Economics and finance" instead if they prefer to foreground the market-outcome objective, or add tag 1 if they count the digital ranking pipeline as systems optimization.
+     - Choice: A (4). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Does the learned list-level proxy model used at L1/L2 count as a 'learned judge' in addition to 'automated evaluation', and is 'real-world experiment' correct for L3/L4?** (affects: feedback source; see Section 5.2.2-5.2.6 (Eq. 11-15), Section 5.2.1 (promotion gate))
+     - Option A: automated evaluation; real-world experiment. Evidence: L1/L2 proxy scores are a backtest-style automated metric estimating the online objective (Eq. 11-13); L3/L4 use observed real-user outcomes from randomized traffic (Eq. 14-15).
+     - Option B: automated evaluation; real-world experiment; learned judge. Evidence: The L1/L2 proxy is explicitly "a list-level evaluation model" R_ψ — a separate learned model scoring candidates, which matches 'learned judge' (scoring by a different model).
+     - **Recommendation: A.** Two sources are clearly present: the offline/shadow proxy (automated evaluation) and the online A/B outcomes (real-world experiment, which drives the headline results and deployment decision). The proxy is a learned model, so adding 'learned judge' is defensible; I leave it out because the paper presents it as a proxy metric/backtest rather than an LLM-style judge, but the confirmer may add it.
+     - Choice: A (automated evaluation; real-world experiment). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded given the multi-fidelity ladder (L1-L3 hours, L4 days)?** (affects: verification cost; see Section 6.1 Implementation Detail)
+     - Option A: days to weeks. Evidence: "L4 experiments run on timescales of days"; the trustworthy, deployment-grade signal (decision-grade online A/B) takes days.
+     - Option B: hours. Evidence: "Experiments at L1-L3 run on timescales of hours"; most candidates are screened and discarded at the hours-scale proxy/short-online levels.
+     - **Recommendation: A.** Record 'days to weeks' because the cost field is the time to obtain one trustworthy evaluation, and the reliable deployment-grade signal is the L4 online A/B measured over days; note in the annotation that cheaper L1-L3 screening is hours. Choose 'hours' only if the confirmer defines the loop's unit evaluation as the proxy screening level.
+     - Choice: A (days to weeks). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar in the list are the optimizer-style entries P002 (ADAS) and P003 (The AI Scientist), both tagged R0: ADAS's meta-agent designs external agents without changing itself, and AI Scientist keeps a persistent workspace of experimental artifacts yet is R0 because the optimizer is unchanged and the products are external. PEAR fits that mold (it optimizes an external search strategy and never edits its own code), which is the argument for R0. It differs in that it maintains a curated, scored, reused hypothesis/memory library (Appendix B), which the annotation rules treat as an experience library (R1) — so my recommended R1 is one notch above those precedents and is the main consistency tension to resolve. P005 (SICA) and P006 (DGM) are R2 because they edit their own code; PEAR does not, so it is clearly below them. Unlike every current entry (all domain 0 AI R&D / science), PEAR is a deployed real-world service/search application (domain 4), a domain not yet represented.
+
+  **Signals useful for the survey:** Claim-vs-evidence gaps useful for the survey: (1) evidence is in-task only — two online A/B tests on one proprietary production system, authors' own, no held-out or cross-platform transfer (Section 8 says generality "remains to be established"). (2) Proxy–online agreement is weak: aggregate signed relative error is −16.02% (click) and −18.23% (GMV), only −3.49% for order (Table 4), and online transfer is shown for just two traced candidates (Table 5), so the proxy ladder's reliability is lightly evidenced. (3) The paper explicitly motivates itself as a correction to the common "keep-if-better" AutoResearch rule failing under non-stationary traffic (Sections 1, 3.1) — a useful documented failure mode of prior self-improvement loops. (4) A mandatory human confirmation gate before any real-user exposure (Section 9) is a concrete example of a human safety brake inside an otherwise automated RSI loop. (5) The paper does not claim "recursive self-improvement" or "self-improvement" for itself despite being an iterative self-guided optimization loop — a claim/substance calibration point.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
