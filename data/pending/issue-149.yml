@@ -1,0 +1,117 @@
+# Annotation for the paper recommended in issue #149. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Advancing and Evaluating AI Agents for Frontier Physics Research
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2512.19799
+
+# First released, YYYY-MM
+date: 2025-12
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Physics and earth sciences
+
+# Task: what the system does in the experiments
+task: Reproduce frontier physics research tasks (theoretical derivation + numerical computation) on PRL-Bench, 100 tasks adapted from Physical Review Letters papers across AMO, Astro, Condensed Matter, High-Energy, Quantum and Statistical Physics
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's hierarchical memory: within-task consolidated/compressed knowledge reused across the search tree and a persistent cross-task "wisdom" memory; candidate solutions are iteratively drafted and revised via MCTS
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: §4.2.2 Cross-Task Wisdom: "its consolidated knowledge is further abstracted into a persistent representation of transferable scientific experience ... The accumulated wisdom is carried across tasks, enabling continual improvement over successive research episodes rather than treating each exploration as an isolated process"; Compressed Knowledge: summaries "are propagated through the search tree, allowing ancestor and sibling nodes to reuse accumulated insights"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation; automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: up to 50 MCTS exploration iterations per task; 3 independent runs per task, averaged
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: With GPT-5.4, PhysMaster scores 51.08/100 overall on PRL-Bench, highest among tested systems (Codex 48.62, OpenClaw 46.20, OpenHands 40.99), and beats ReAct baselines across all 8 backbone models by 14.13% to 93.38% relative
+
+# Failures and limitations: as reported in the paper
+limits: Even strongest systems show unstable long-horizon reasoning, imperfect theoretical derivations and insufficient frontier domain knowledge; error analysis shows Conceptual errors barely reduced; PRL-Bench uses verifiable targets so does not measure scientific novelty or creativity
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: low
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: §4.1 Table 4 (Critic "Evaluates candidate soundness and task alignment, then guides subsequent exploration rounds"), §4.2.1 Critic reward backpropagated in MCTS = self-evaluation (same backbone); §4.1 Theoretician "code-based verification" = automated evaluation; final scorer is GPT-5.4 LLM judge (§2.2, Appendix A), a final evaluation not in the loop. Loop: §2.2/§4, fully automatic, 50-iteration budget. Accumulation/self-reference: §4.2.2 per-node experience → compressed knowledge (reused across tree branches) → cross-task wisdom (carried across tasks); LANDAU (§4.3) skill layer S and workflow layer W are human-curated external knowledge, not self-generated. Rounds/cost: §2.2 (max 50 iters, 3 runs); Table 3 cost/task USD (PhysMaster 3.51, Codex 3.85), no wall-clock. Evidence: Tables 2-3, authors' own. Open question: cross-task accumulation is described but never isolated, and "three independent runs" (§2.2) suggests it may not be active in the reported numbers. Code: github.com/sjtu-sai-agents/PhysMaster; data: huggingface.co/datasets/AdrianMiao/PRL_Bench.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does PhysMaster belong in the list, and at what self-reference depth — does the hierarchical memory count as self-reference + accumulation (R1), or is the demonstrated system just a within-task search loop over external-artifact solutions (R0 borderline)?** (affects: inclusion; see §4.2.1 (MCTS loop), §4.2.2 (hierarchical memory / cross-task wisdom), §2.2-2.4 (what is actually evaluated))
+     - Option A: R1. Evidence: §4.2.2 describes a persistent memory the agent consolidates and reuses: compressed knowledge "propagated through the search tree, allowing ancestor and sibling nodes to reuse accumulated insights" and cross-task "wisdom ... carried across tasks" — a growing experience library, which the rules classify as R1. The within-task reuse is integral to the evaluated PhysMaster.
+     - Option B: R0. Evidence: Only the MCTS closed loop over candidate solutions (external artifacts) is demonstrated; cross-task accumulation is described but never isolated, and §2.2 runs "three independent runs" per task, suggesting cross-task wisdom is not what drives the gains. Rules: a system meeting only the closed loop is an R0 borderline case.
+     - Option C: exclude. Evidence: The paper is primarily a benchmark (PRL-Bench) + agent-architecture paper; all headline results are an architecture comparison (PhysMaster vs ReAct/general agents), with no self-improvement loop demonstrated.
+     - **Recommendation: A.** I recommend R1 because the hierarchical memory is a reusable experience library the agent itself calls later, which the rules map to R1, and within-task consolidation is integral to the evaluated system. Choose R0 if you require the self-reference/accumulation to be experimentally isolated — it is not, and the independent-run protocol undercuts the cross-task claim. Exclude only if you treat MCTS+memory as ordinary test-time search with no self-referential component.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Which accumulation pattern best describes the system, and is cross-task accumulation actually active during the PRL-Bench evaluation?** (affects: accumulation; see §2.2 ("three independent runs"), §4.2.1 (MCTS tree), §4.2.2 (knowledge consolidation across tasks))
+     - Option A: open-ended population or archive. Evidence: §4.2.1: MCTS maintains a tree of retained candidate nodes with draft (new branch) and revise expansions selected by UCB.
+     - Option B: multi-generation single lineage. Evidence: §4.2.2: knowledge is progressively consolidated per-node → compressed → cross-task wisdom, a single refined lineage carried forward.
+     - Option C: single round. Evidence: §2.2 evaluates each task over three independent runs averaged, with no task ordering — consistent with cross-task accumulation not being active, i.e. each task effectively a self-contained search.
+     - **Recommendation: A.** I recommend open-ended population or archive because the demonstrated iterative structure is the MCTS tree of candidate states. Pick multi-generation single lineage if you anchor on the knowledge-consolidation lineage instead. The "three independent runs" protocol is the key evidence to check: if cross-task wisdom were truly accumulating, runs would not be independent, which would argue for single round at the cross-task level.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the in-loop feedback signal — the Critic (same backbone) as self-evaluation, code/numerical execution as automated evaluation, or both?** (affects: feedback source; see §4.1 (Theoretician code-based verification; Critic), §4.2.1 (Critic reward in MCTS), §2.2 (final GPT-5.4 judge))
+     - Option A: self-evaluation; automated evaluation. Evidence: §4.2.1 Critic assigns the reward that drives MCTS (Critic uses the same backbone = self-evaluation); §4.1 Theoretician does "code-based verification" = automated evaluation inside the loop.
+     - Option B: self-evaluation. Evidence: The decision of which candidate to expand/accept is made by the Critic reward (§4.2.1); code execution supports the Theoretician's reasoning but the kept/discarded decision is the Critic's.
+     - Option C: learned judge; self-evaluation. Evidence: If the Critic is configured as a different model from the Theoretician in some settings, the Critic would be a learned judge; the paper does not state the Critic uses a distinct model.
+     - **Recommendation: A.** I recommend self-evaluation; automated evaluation: the Critic (same backbone, so self-evaluation) assigns the MCTS reward and code-based numerical verification provides an objective in-loop signal. Drop automated evaluation if you judge code execution to inform only the Theoretician rather than the keep/discard decision. The final GPT-5.4 judge is a final scorer and should not be counted as in-loop feedback.
+     - Choice: A (self-evaluation; automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the paper carry the AI-R&D tag 0 (agent self-improvement) in addition to 2 (physics)?** (affects: domain tags; see §4.2 (agent memory mechanism), §2.1 (physics tasks), rules for tag 0)
+     - Option A: 0;2. Evidence: The improvement mechanism is the agent's own hierarchical memory (§4.2.2); parallels P004 Gödel Agent (0;2) where a self-improving agent is applied to a non-AI task domain.
+     - Option B: 2. Evidence: Tag 0 is for "general-purpose AI that improves itself, not tied to one application domain"; PhysMaster is explicitly physics-specialized (LANDAU, physics tools), so it is tied to domain 2.
+     - **Recommendation: A.** I recommend 0;2 for consistency with an R1 self-reference reading and with how P004 was tagged. If you adopt the R0 reading, or weight the physics-specialization heavily, drop 0 and tag 2 with subclass "Physics and earth sciences" only.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification-cost bucket should be recorded, given the paper reports API money cost but not wall-clock time?** (affects: verification cost; see Table 3 (cost/task USD), §4.1-4.2.1 (in-loop Critic + code execution))
+     - Option A: seconds to minutes. Evidence: The in-loop signal is an LLM Critic reward plus code execution, which yields one evaluation in seconds-to-minutes; Table 3 reports ~USD 3.51/task total.
+     - Option B: not reported. Evidence: The paper reports money per task (Table 3), not the time for one trustworthy evaluation; the rules say not to infer cost.
+     - **Recommendation: A.** I recommend seconds to minutes because an automated LLM/code evaluation is uncontroversially fast and this is barely an inference. Choose not reported if you apply the "never infer" rule strictly, since the paper gives only USD cost, not wall-clock time.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P003 The AI Scientist (R0; automated evaluation; self-evaluation; open-ended archive) — like PhysMaster it is an autonomous scientific-research agent with an accumulating store, but AI Scientist's idea archive is demonstrably populated and was still rated R0 because the pipeline itself does not change; PhysMaster's accumulating store (cross-task wisdom) is weaker still because it is not experimentally isolated, which argues for R0 or a cautious R1. P002 ADAS and P006 DGM (open-ended archive, automated evaluation) are the archive/population analogues for the accumulation field. P004 Gödel Agent (0;2, Agent self-improvement + Mathematics) is the tag/subclass analogue for an agent-self-improvement system applied to a non-AI task domain. Consistency note: my recommended R1 is one notch above how the most comparable P003 was annotated, which is why the inclusion/depth question is flagged first — a strict reader following P003's calibration would record R0.
+
+  **Signals useful for the survey:** Clear gap between RSI framing and evidence: the paper describes "continual improvement over successive research episodes" via persistent Cross-Task Wisdom (§4.2.2), but reports no experiment isolating cross-task accumulation and evaluates each task over "three independent runs" (§2.2), which suggests cross-task memory is not what drives the reported numbers. All gains are an architecture ablation (PhysMaster vs ReAct), authors' own evaluation, scored by an LLM judge (GPT-5.4). Reported self-named failures: Conceptual (domain-knowledge) errors barely reduced after applying PhysMaster; verifiable-target benchmark does not measure novelty/creativity (Discussion). A possible objective-gaming surface is the LLM-judge scoring, though no gaming is reported.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
