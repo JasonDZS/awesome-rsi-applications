@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 20 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 21 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 20 / 20.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 21 / 21.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 20 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 21 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | 0. AI R&D itself | 3 | 1 | 8 | 3 | 3 | 0 | 18 |
 | 1. Engineering | 2 | 0 | 7 | 1 | 2 | 0 | 12 |
 | 2. Natural sciences | 3 | 1 | 3 | 1 | 2 | 0 | 10 |
-| 3. Physical and embodied systems | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| 3. Physical and embodied systems | 0 | 1 | 1 | 0 | 0 | 0 | 2 |
 | 4. Social sciences | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Observations from the annotations so far (tentative, given the sample size):
@@ -129,12 +129,13 @@ Mathematics, chemistry and materials, biology and medicine, physics and earth sc
 | P020 | [Self-Modifying Lean Proof Agents with Verifier-Grounded Benchmark Coevolution](https://arxiv.org/abs/2607.17352) (also 0) | 2026-07 | Agent self-improvement; Mathematics | The agent's own mutable workspace: the Lean proof workflow (control-flow code such as solve_task), prompts, and tools (e.g. lemma-name checkers, bounded repair loop, subgoal_prover.py), plus the meta-level logic that adapts them; the selected champion produces the next children. The trusted runtime (Lean verification, evaluation, benchmark management/coevolution, parent-selection rules) stays fixed | R2 | formal verification; automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P017 | [Organon: From Evolutionary Search to Recursive Self-Improving Agents for Scientific Discovery](https://arxiv.org/abs/2610.33046) (also 0, 1) | 2026-10 | Agent self-improvement; Algorithm discovery; Chip design and systems optimization; Mathematics | The agent's own composition Cr: evolutionary search loop, parent selection, variation/recombination operators, survival policy, diagnostic tools, memory, worker coordination, execution loop, and the diagnostic/assessment procedures guiding its future revisions | R4 (limited to the diagnostic and assessment instruments and revision cadence that guide revisions; the core revision-reasoning model and the official evaluator are fixed) | automated evaluation | fully automatic | in-task | RSI | full text | ✅ @JasonDZS |
 
-### 3. Physical and embodied systems (1)
+### 3. Physical and embodied systems (2)
 
 Robot skill acquisition, automated reward and curriculum design, open-ended embodied learning. The loop runs through the physical world or a simulation of it.
 
 | ID | Paper | First released | Subfield | What is improved | R | Feedback | Loop | Evidence | Claim | Reading | Confirmed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P021 | [VOYAGER: An Open-Ended Embodied Agent with Large Language Models](https://arxiv.org/abs/2305.16291) | 2023-05 | Open-ended embodied learning | An ever-growing skill library of reusable, composable executable action programs (code), indexed by description embeddings; individual programs are refined within a task via iterative prompting | R1 | simulation; self-evaluation | fully automatic | cross-task | not claimed | full text | ✅ @JasonDZS |
 | P011 | [The Red Queen Gödel Machine: Co-Evolving Agents and Their Evaluators](https://arxiv.org/abs/2606.26294) (also 0, 1, 2) | 2026-06 | Agent self-improvement; Software engineering; Mathematics; Automated reward and curriculum design; Automated ML research | The agents' and evaluators' own code (coder, code reviewer, paper writer/reviewer, prover/grader, reward designer) plus the utility itself — the learned evaluator is co-evolved and replaced across epochs; the meta-agent code is also editable, while the scoring/orchestration harness is fixed | R2 | automated evaluation; learned judge; simulation | fully automatic | in-task | RSI | partial text | ✅ @JasonDZS |
 
 ### 4. Social sciences (0)
