@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #143. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: π0.6*: a VLA That Learns From Experience
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2511.14759
+
+# First released, YYYY-MM
+date: 2025-11
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Real-world bimanual robot manipulation (folding diverse laundry, making double-shot espresso, assembling cardboard boxes); the VLA is improved from autonomous rollouts and expert teleoperator interventions
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The VLA policy weights and the distributional value-function weights, fine-tuned by iterated offline RL with advantage conditioning
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section IV / Algorithm 1: "we perform steps (1), (2), and (3) one or more times to further improve the VLA"; lines 8-9 "Train Vℓk from Vpre on Dℓ using Eq. 1" and "Train πℓk from πpre on Dℓ using Eq. 3 and Vℓk"; Section IV-C: both value function and policy are finetuned from the pre-trained checkpoint each iteration. The improvement process itself (algorithm, thresholds) is fixed, so not R4
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: human-in-the-loop
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Up to 2 iterations (box assembly and T-shirt/shorts folding run 2 iterations, Figures 9-10; cafe and most main-result tasks use 1 iteration)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Iterated RECAP training of π0.6* more than doubles throughput and roughly halves the failure rate on the hardest tasks (diverse laundry, espresso); most tasks reach 90%+ success, box assembly ~90% after 2 iterations, and a strict single-item laundry fold reaches 97% success after 2 iterations
+
+# Failures and limitations: as reported in the paper
+limits: Expert corrections cannot guarantee consistent quality or improve subtle aspects like speed, and alone do not provide optimal supervision (Section IV-D); the method is non-concurrent (offline) RL rather than fully online (Discussion / Section VI-C.4); the on-policy Monte-Carlo value estimator is less optimal than an off-policy Q-function (Section IV-A); PPO needed a small trust region and still underperformed (Section VI-C.3, Appendix D); diverse laundry does not reach 90%+ success and box-assembly throughput first drops before improving (Figures 8-9)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: real-world sparse reward per episode (Eq. 5) with success labels from human raters (Section VI-C) plus expert teleoperator interventions forced to positive advantage (Section IV-B, V-D). A learned distributional value function estimates advantages used as the training indicator It, but it is itself trained on the human/real-world reward, so the grounding feedback is real-world experiment + human review, not a separate learned judge. Loop: humans provide both corrections and success/reward labels throughout -> human-in-the-loop (could be read as semi-automatic if reward labeling is treated as a fixed annotation step). Accumulation: Appendix F gives episode counts per task (e.g. T-shirt folding 300 trajectories/iteration on 4 robots; box assembly 600 autonomous + 360 intervention episodes/iteration on 3 robots; cafe 414 autonomous + 429 correction, single iteration). Models: base VLA uses Gemma 3 4B backbone + 860M flow-matching action expert; value function uses a 670M VLM backbone (Section V-A/C). Cost: no explicit wall-clock per evaluation reported; requires humans and real-robot runs. Rounds: K=2 in the multi-iteration study, 1 for most tasks. Evidence: in-task only; authors run all evals.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the loop human-in-the-loop or semi-automatic? Humans both label each episode's success (the reward) and provide expert teleoperator corrections during autonomous execution.** (affects: loop automation; see Section IV-D and V-D (interventions); Section VI-C (success labels "derived from human-provided annotations"))
+     - Option A: human-in-the-loop. Evidence: Humans continuously supply the reward signal (success labels per episode) and corrective interventions during execution; both are part of the feedback signal (Section V-D, VI-C).
+     - Option B: semi-automatic. Evidence: Interventions are optional and reward is a sparse per-episode success label that could be seen as a fixed annotation step; the T-shirt task runs "without human corrections" to test RL alone (Section VI-C.2).
+     - **Recommendation: A.** Humans provide the reward labels for every episode and give corrections during rollouts, so people are integral to the feedback signal -> human-in-the-loop. Choose semi-automatic only if the confirmer judges reward labeling to be an automated/fixed annotation step rather than continuous human feedback.
+     - Choice: A (human-in-the-loop). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is accumulation multi-generation single lineage or single round?** (affects: accumulation; see Section IV-C (Dℓ = all data collected so far; retrain from pre-trained checkpoint) and Algorithm 1 (k=1..K))
+     - Option A: multi-generation single lineage. Evidence: Dℓ accumulates all data across iterations and a single policy lineage is improved over K iterations (Figures 9-10 show 2 iterations); each round retrains from the shared pre-trained checkpoint on the grown dataset.
+     - Option B: single round. Evidence: "even one iteration often leads to significantly improved results"; cafe and most main-result tasks use a single iteration (Appendix F).
+     - **Recommendation: A.** The method is defined and demonstrated as iterated (2 iterations with accumulating data on T-shirt folding and box assembly), satisfying the accumulation criterion; this matches STaR (P001), which also retrains from the original model each round. Choose single round if the confirmer weights the fact that most headline tasks were run for only one iteration.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Should the domain tags be 3 only, or 0;3?** (affects: domain tags; see Domain rules in annotation-rules.md; Section VI tasks)
+     - Option A: 3. Evidence: RECAP trains a robot manipulation policy for specific physical tasks; the rules say a policy for one application domain (e.g. a robot policy) is not tagged 0.
+     - Option B: 0;3. Evidence: RECAP is presented as a "general-purpose method"/recipe for improving VLAs, which could be read as improving a general AI system.
+     - Option C: 3; and Automated reward and curriculum design as a second subfield. Evidence: A learned value function provides the advantage/optimality signal that drives policy improvement (Section IV-A).
+     - **Recommendation: A.** Per the rules, a robot policy trained for application tasks is tagged by its physical domain (3) and not 0, even though the recipe is general; the learned value function is a critic for training, not an automatically designed reward/curriculum, so Robot skill acquisition alone fits. Choose 0;3 only if maintainers treat a general VLA training recipe as AI R&D.
+     - Choice: A (3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should verification cost be "months or longer, or requires humans" or "not reported"?** (affects: verification cost; see Section VI-C (human success annotation); Appendix F (hundreds of real-robot episodes per iteration))
+     - Option A: months or longer, or requires humans. Evidence: A trustworthy evaluation requires human-provided success labels and real-robot rollouts (hundreds of episodes of 5-15 min each across several robots).
+     - Option B: not reported. Evidence: The paper gives no explicit wall-clock time for a single evaluation; only episode counts and task durations are stated.
+     - **Recommendation: A.** Although no explicit per-evaluation time is given, the paper does report that evaluation requires humans (success annotation) and physical robot runs, which the "requires humans" bucket captures without inference. Choose not reported if the confirmer reads the cost field as needing an explicit time figure.
+     - Choice: A (months or longer, or requires humans). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should the paper be included, and at what self-reference depth?** (affects: inclusion; see Section IV / Algorithm 1 (what is improved))
+     - Option A: include. Evidence: Closed loop + self-reference (improves its own policy/value weights) + accumulation; R3 (weights and training pipeline), analogous to STaR (P001).
+     - Option B: include as R0 borderline case. Evidence: If one argues the improved weights are an "external artifact" produced by a fixed training recipe rather than the system improving itself.
+     - Option C: exclude. Evidence: If judged to be ordinary RL fine-tuning with no genuine self-referential loop.
+     - **Recommendation: A.** The system iteratively improves its own model weights using signals from its own deployments, meeting all three inclusion criteria at the weight level, exactly as weight-level self-improvement papers already in the list (STaR). R0/exclude would require treating weight self-training as non-self-referential, which contradicts how P001 was annotated.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P001 STaR (R3, weights, automated evaluation, multi-generation single lineage, in-task) — like RECAP it improves the model's own weights across iterations and retrains from the base checkpoint each round, so R3 / multi-generation single lineage / in-task are consistent. The key differences are the feedback source (RECAP uses real-world experiment + human review vs STaR's automated answer-checking) and the domain (physical robots, domain 3 / Robot skill acquisition, which no existing row covers). It is unlike the R0-R4 agent-scaffold papers P002-P006, which modify code/scaffold rather than weights.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper claims a "self-improvement process" but improvement is shown in-task only (no held-out transfer), and the authors note "even one iteration often leads to significantly improved results," suggesting shallow recursion rather than compounding self-improvement. Reported failures: corrections cannot improve subtle behaviors like speed and do not give optimal supervision; the loop is non-concurrent (offline) rather than fully online; box-assembly throughput first drops before improving. A useful counterpoint for the survey: this is weight-level (R3) real-world robot self-improvement with a human-grounded reward, contrasting with the digital, automated-feedback R2/R4 coding-agent papers in the list.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
