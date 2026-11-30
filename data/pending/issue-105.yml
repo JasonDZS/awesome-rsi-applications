@@ -1,0 +1,118 @@
+# Annotation for the paper recommended in issue #105. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2310.03714
+
+# First released, YYYY-MM
+date: 2023-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Mathematics
+
+# Task: what the system does in the experiments
+task: Compile/optimize LM pipelines by bootstrapping few-shot demonstrations (optionally finetuning a small LM) to maximize a metric; evaluated on GSM8K math word problems and HotPotQA multi-hop question answering
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The DSPy program's few-shot demonstrations (bootstrapped prompts) per module; optionally instructions/field prefixes, candidate selection and ensembling (control flow), and via BootstrapFinetune the weights of a small target LM (T5-Large)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 3.3 / Sec 4 and Appendix E.1: the teleprompter is a fixed optimizer (its Teleprompter class is not modified) that "returns a new optimized program" by appending bootstrapped demonstrations to the student's Predict modules; per the repo rule 'an optimizer iteratively optimizes prompts ... and the optimizer itself does not change -> R0'. The improved object is prompts/demonstrations (an R1-type object) and the program self-bootstraps (teacher = student in Appendix E.1), which is the argument for R1; BootstrapFinetune updates a small LM's weights once (teacher->student distillation), the argument for R3
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: single round
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: typically a single compile pass; random search uses ~16 trials (Appendix E.2 default) / "10-20 trials over 150-300 validation examples" (Sec 6); nested bootstrapping (bootstrap x2) chains 2 rounds
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On GSM8K, compiling lifts GPT-3.5 from 25.2% (vanilla, zero-shot test) to 81.6% (reflection+ensemble test; 88.3% dev) and llama2-13b-chat from 9.4% to 46.9%; on HotPotQA multi-hop, GPT-3.5 answer EM reaches 45.6% test (54.7% dev) and a bootstrapped-then-finetuned 770M T5-Large reaches 39.3% EM / 46.0% passage accuracy (dev)
+
+# Failures and limitations: as reported in the paper
+limits: Few explicit limitations reported; LMs are "highly unreliable" though efficient at searching the solution space (Sec 4); single bootstrap can underperform expert prompts until nested bootstrap x2 (Table 2, react: 31.0 vs 33.0 human, raised to 39.0 by bootstrap x2); comparisons to prior work are informal given methodology/test-sample variation (Sec 6-7); reporting on broader tasks under controlled conditions is left to future work (Sec 8); GPT-4 is noted to have been pretrained on part of GSM8K (Sec 6, a caveat on external comparisons)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: automated evaluation via a user-supplied metric (gsm8k_accuracy / answer_exact_match) filtering bootstrapped traces and selecting candidates on a validation set (Appendix E.1-E.3); metrics may optionally be DSPy programs (learned-judge/self-evaluation), not used in headline runs (Sec 3.3). Loop: fully automatic; people write the program, trainset and metric only (footnote 2, Sec 3.3). Accumulation: single compile pass is the dominant mode; bootstrap x2 nests 2 rounds and random search keeps a 16-candidate pool with top-7 ensembling (Sec 6, Appendix E.2). R: teleprompter is a fixed optimizer (Sec 3.3, Appendix E.1) -> R0 per the repo borderline; object improved is prompts/demonstrations (R1-type), program self-bootstraps (teacher=student), and BootstrapFinetune updates T5-Large weights once (teacher->student distillation, R3-type) -- all flagged in review_points. Cost: Sec 6 minutes-to-tens-of-minutes per compile. Venue: v1 PDF marked "Preprint"; DSPy later appeared at ICLR 2024 (verify on abstract page). Two temp files (.dspy_tmp.pdf/.txt) were left in the repo root because the sandbox blocked their removal
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does DSPy achieve? The teleprompter is a fixed optimizer, but the object it optimizes is the program's own prompts/demonstrations, and the program bootstraps itself (teacher = student).** (affects: self-reference depth; see Sec 3.3 and Sec 4 (three compiler stages); Appendix E.1-E.3 (teleprompter pseudocode); Sec 7 (T5-Large finetune))
+     - Option A: R0. Evidence: Sec 3.3: the teleprompter "is an optimizer that takes the program, a training set, and a metric-and returns a new optimized program"; Appendix E.1 shows the Teleprompter class is fixed and only appends demonstrations to the student program. Repo rule: 'an optimizer iteratively optimizes prompts ... and the optimizer itself does not change -> R0'. Consistent with P002 ADAS (fixed meta-optimizer -> R0).
+     - Option B: R1. Evidence: The object improved is the program's few-shot demonstrations / prompt instructions (an R1-type 'prompts, memory, skill library' object), and the program self-bootstraps: Appendix E.1 sets teacher = student and the compiled program uses the improved demonstrations at inference, so the improved artifact is part of the deployed pipeline.
+     - Option C: R3. Evidence: Sec 4 Stage 2 / Sec 7: BootstrapFinetune "update[s] the LM's weights for each predictor" and a 770M T5-Large model is finetuned on bootstrapped data (39.3% EM). Weak: this is a one-shot teacher->student distillation to a different, smaller model, not an iterative self-weight-update loop.
+     - **Recommendation: A.** R0 matches the repo's explicit borderline rule (fixed optimizer tuning prompts) and the P002 ADAS precedent. Choose R1 if you count the bootstrapped demonstrations as part of 'the system' being improved (the program improving its own prompts via itself). R3 is only defensible if the one-shot distillation to T5 is read as a weight-update loop, which the paper does not iterate.
+     - Choice: A (R0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Does DSPy belong in the list, and if so under which inclusion criteria?** (affects: inclusion; see Title/Abstract ('self-improving', 'self-bootstrap'); Sec 4; Appendix E)
+     - Option A: include as R0 borderline case. Evidence: Closed loop is clearly met (candidate generation -> metric selection), but the optimizer is fixed and the loop is essentially one compile pass; criteria = 'closed loop'.
+     - Option B: include. Evidence: If self-bootstrapping (teacher = student generating the program's own demonstrations) counts as self-reference, criteria = 'closed loop; self-reference' and R = R1.
+     - Option C: exclude. Evidence: DSPy can be read as prompt-optimization / AutoML over external user programs rather than recursive self-improvement; the teleprompter never changes and most runs are a single compile.
+     - **Recommendation: A.** Include as an R0 borderline, foundational case: the 'self-improving' framing and self-bootstrapping are directly relevant to the survey, but the fixed optimizer and single-pass loop argue against counting self-reference. Choose 'include' (R1) if the self-bootstrap is accepted as self-reference; choose 'exclude' only if the maintainers decide fixed-optimizer prompt tuning is out of scope (which would also put P002 ADAS in question).
+     - Choice: A (include as R0 borderline case). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which domain tags apply? The framework is general-purpose but the experiments are GSM8K (math) and HotPotQA (multi-hop QA).** (affects: domain tags; see Sec 6 (GSM8K), Sec 7 (HotPotQA))
+     - Option A: 0;2. Evidence: 0 for a general-purpose, domain-agnostic method that optimizes an AI pipeline's own prompts/weights; 2 (Mathematics) for GSM8K. Mirrors P001 STaR (0;2).
+     - Option B: 2. Evidence: Tag only the experimental-task domain (GSM8K math); DSPy optimizes external user programs, so 'AI R&D itself' (0) may not fit.
+     - Option C: 0. Evidence: Treat it purely as a general AI/engineering framework whose benchmark tasks (math QA, Wikipedia QA) do not cleanly map to a single science domain.
+     - **Recommendation: A.** 0;2 is most consistent with how the closest paper (STaR) is tagged and captures both the general self-adaptation method (0) and the math benchmark (2). HotPotQA multi-hop QA has no clean 1-4 domain, so I did not add a tag for it. Drop 0 if the maintainers reserve it for systems that change their own scaffold/code rather than external programs.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **How should accumulation be recorded, given single compiles, nested bootstrap x2, and random-search candidate pools?** (affects: accumulation; see Sec 6; Appendix E.1-E.2)
+     - Option A: single round. Evidence: The default and most-used mode is one compile pass: bootstrap demonstrations once, then select (Appendix E.1).
+     - Option B: multi-generation single lineage. Evidence: Sec 6: bootstrap x2 uses the optimized program as the teacher for a second bootstrap, a 2-generation lineage.
+     - Option C: open-ended population or archive. Evidence: BootstrapFewShotWithRandomSearch keeps 16 candidate programs and the Ensemble takes the top-7 (Sec 6, Appendix E.2) -- a candidate pool within one compile.
+     - **Recommendation: A.** Single round reflects the dominant mechanism. Pick multi-generation if bootstrap x2 is treated as the representative setting; pick population only if the 16-candidate random-search pool is counted as accumulation (it is a one-shot search, not iterated across generations).
+     - Choice: A (single round). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What publication status should be recorded?** (affects: publication status; see Running header of the PDF; arXiv abstract page)
+     - Option A: arXiv preprint. Evidence: The read v1 PDF header reads "Preprint" on every page and shows no conference venue.
+     - Option B: ICLR 2024. Evidence: DSPy (this paper) was accepted to ICLR 2024; the arXiv abstract page comments field should confirm.
+     - **Recommendation: A.** I only read a v1 PDF marked 'Preprint', so I report that honestly. If the abstract page's comments confirm ICLR 2024, switch to 'ICLR 2024'.
+     - Choice: A (arXiv preprint). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P001 STaR (R3, automated evaluation, fully automatic) -- both bootstrap self-generated, metric-filtered data, but STaR iteratively retrains weights (R3) whereas DSPy mainly optimizes prompts/demonstrations and only distills once into a smaller model; if DSPy is annotated R0/R1 this is consistent (it does not run an iterated weight-self-improvement loop). P002 ADAS (R0, automated evaluation, fully automatic) is the key precedent: a fixed meta-optimizer that produces optimized artifacts is annotated R0, which supports DSPy = R0 (its teleprompter is likewise fixed). P003 The AI Scientist and P002 ADAS are both R0 'fixed-driver' cases in the list, so an R0 reading of DSPy is well-calibrated; an R1 reading would make DSPy the first paper where improved prompts are counted as part of the system rather than as external optimizer output, which should be flagged.
+
+  **Signals useful for the survey:** Useful survey signals: (1) an early (Oct 2023) use of the word "self-improving" for what is essentially fixed-optimizer prompt optimization + one-shot distillation -- a clean R0/R1 boundary case; (2) claim-vs-evidence gap: the title says "self-improving pipelines" and the abstract "self-bootstrap", but the optimizer (teleprompter) never changes and the loop is typically a single compile pass; (3) the metric is pluggable and "can be entire DSPy programs", foreshadowing later learned-judge/self-evaluation loops; (4) nested bootstrapping (bootstrap x2) and random-search candidate pools are small-scale precursors to the population/archive methods seen in later entries (ADAS, DGM).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
