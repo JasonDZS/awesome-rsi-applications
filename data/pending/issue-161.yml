@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #161. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: From Experiments to Expertise: Scientific Knowledge Consolidation for AI-Driven Computational Physics
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2603.13191
+
+# First released, YYYY-MM
+date: 2026-03
+
+# Publication status: arXiv preprint, or venue and year
+venue: ICML 2026 AI4Physics Workshop
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Physics and earth sciences
+
+# Task: what the system does in the experiments
+task: LLM agents run quantum-mechanical materials simulations (Quantum ESPRESSO, Wannier90, ORCA) via an MCP tool platform, recording findings to a persistent knowledge base, retrieving them before new calculations, and consolidating them into patterns in dedicated reflection sessions; benchmarks: 135 solid-state DFT calculations, 98 molecular geometry optimizations, a 3-run learning curve on the bcc-Fe AHC six-step pipeline, and Fe->Ni cross-material transfer
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's persistent scientific knowledge/experience library (graded findings -> patterns -> principles), carried across sessions
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec. 3.2: "monotonic improvement across three runs with identical model weights but increasing database content is consistent only with the database as the independent variable" — only the memory/knowledge library changes, not weights, prompts, scaffold or code; the knowledge base is a growing agent-callable experience library (Sec. 2, "agent-generated insights that accumulate across sessions (read-write)"), which the rules classify as R1
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Fe AHC learning curve: 3 sequential runs (0/6/9 inherited insights); Ni transfer: 3-way comparison (0/15/21 insights); consolidation: 24 execution sessions then 2 reflection sessions; 398 execution sessions total across all experiments
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On the bcc-Fe AHC six-step pipeline, 3 sequential runs with 0/6/9 inherited insights cut API reasoning time 42.8->16.1 min (62%) and AHC error 46.5%->2.7%; transferring the reviewed 21-insight database to nickel gave 1.0% deviation in 3 executions with zero failures, versus ~10% error, 14 executions and 7 failures for the 0-insight baseline
+
+# Failures and limitations: as reported in the paper
+limits: Learning-curve evidence rests on a single sequential three-run chain with no repeated trials or variance estimates; Fe->Ni transfer stays within the 3d-ferromagnet family (mild OOD); no comparison to long-context replay or raw-log RAG baselines; efficiency is 'cognitive reallocation' not reduced wall time; unreviewed knowledge actively hurts (recipe-replication anti-pattern cost 3 extra iterations and the 2.7% AHC fit was coincidental error cancellation); the reflection loop could consolidate a false pattern; robustness with a weaker/open-weights reflection model is untested; the 'principles' grade was never reached
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R: Sec. 3.2 ("identical model weights but increasing database content") + Sec. 2 (knowledge library accumulates) => only the agent's memory library changes => R1. Feedback: DFT simulations (simulation) give the empirical signal; the same model in reflection mode confirms/deprecates/promotes insights (self-evaluation, Sec. 3.3, Appendix A review_insight). Loop: human-orchestrated across sessions (databases carried between runs Sec. 3.1; reflection sessions human-launched Sec. 4.1; preamble layers hand-tuned Appendix E) => semi-automatic. Accumulation: ever-growing curated knowledge archive with deprecation (Sec. 2, Fig. 5c) => open-ended archive, though the Fe AHC 3-run chain is single-lineage. Models used: Claude Opus 4.6 (AHC, consolidation), Claude Sonnet 4.6 (135-material scale, one reflection), GPT 5.4 (98 ORCA molecules). Evidence: Fe->Ni transfer = cross-task; learning curve = in-task; all evaluations authors' own, compared to literature/experimental reference values (not independently re-run). Claim: title/abstract say 'knowledge consolidation'/'expertise', not 'self-improvement'. Cost: wall times 58 min-19 h per AHC run (Sec. 3.2). Date: arXiv ID => 2026-03; only v2 (2 Jul 2026) downloaded. Open-source: github.com/QMatSuite/QMatSuite; artifacts on Zenodo 10.5281/zenodo.20588420.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does the growing, agent-retrieved knowledge base count as R1 self-reference, or is this only a closed-loop R0 borderline case?** (affects: self-reference depth; see Sec. 2 (knowledge system), Sec. 3.2 ("identical model weights but increasing database content"), Appendix A)
+     - Option A: R1. Evidence: The accumulated knowledge is the agent's own experience/memory library that it retrieves and reuses in later sessions ("agent-generated insights that accumulate across sessions (read-write)", Sec. 2); the annotation rules map a growing skill/experience library to R1, and self-reference is met.
+     - Option B: R0. Evidence: If one reads the knowledge entries as external artifacts (a database of findings) rather than part of the agent, only the closed-loop criterion is clearly met, making it an R0 borderline case.
+     - **Recommendation: A.** The rules explicitly place a growing experience/skill library the agent calls later at R1 ('things the agent itself calls later, not external artifacts'), and the paper shows the base model weights/prompts never change — only the memory the agent retrieves. Choose R0 only if the confirmer judges the knowledge DB to be an external artifact the agent does not meaningfully 'call'.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should this be tagged natural sciences only, or also AI R&D itself (because the thing improved is the agent's own memory)?** (affects: domain tags; see Sec. 2 (platform/memory), experimental tasks throughout Secs. 2-4)
+     - Option A: 2. Evidence: Every experiment is domain-specific computational physics/materials science; what accumulates is physics knowledge ('PBE overestimates the GaAs lattice constant by 1.6%'), analogous to the rule that training a single-domain policy is not tagged 0.
+     - Option B: 0;2. Evidence: The object improved is the agent's own memory/knowledge library (a part of the system), and the paper frames persistent memory as general AI-agent infrastructure ('a general requirement for AI-driven research', Sec. 5).
+     - **Recommendation: A.** The accumulated content is physics findings tied to one application domain, and tag 0's description centers on scaffold/code/improvement-process changes rather than domain knowledge. Pick 0;2 if the confirmer treats agent memory as self-improvement of the system itself regardless of domain content.
+     - Choice: A (2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the in-loop feedback that decides whether a knowledge entry is kept, corrected, or promoted?** (affects: feedback source; see Sec. 3.3 (self-correction), Sec. 4.1 (reflection), Appendix A (review_insight), Appendix E)
+     - Option A: simulation; self-evaluation. Evidence: DFT/QM calculations provide the empirical results and convergence signal (simulation), and the same model in reflection mode reviews/deprecates/promotes its own insights (self-evaluation): "the same model operating in reflection mode identified this error" (Sec. 3.3).
+     - Option B: simulation; self-evaluation; automated evaluation. Evidence: Findings are also validated against literature/experimental ground-truth values (lattice constants, band gaps, AHC vs literature), which is comparison to ground-truth answers.
+     - Option C: self-evaluation. Evidence: The keep/deprecate/promote decisions are ultimately made by the model's own reasoning in reflection sessions; the simulations are just the material it reasons over.
+     - **Recommendation: A.** The physics simulations supply the empirical substrate and the same model adjudicates entries, so simulation + self-evaluation captures both. Add 'automated evaluation' if the confirmer counts the literature-ground-truth comparisons as an in-loop automated check rather than part of the model's own reasoning.
+     - Choice: A (simulation; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the improvement loop fully automatic or semi-automatic?** (affects: loop automation; see Sec. 3.1 (three sequential runs), Sec. 4.1 (reflection sessions), Appendix E (preamble layers))
+     - Option A: semi-automatic. Evidence: Humans launch each session and carry the database between runs (Sec. 3.1), and dedicated reflection/review sessions are separately human-initiated with a crafted prompt (Sec. 4.1); Appendix E shows humans iterated prompt 'preamble layers' to make review succeed.
+     - Option B: fully automatic. Evidence: Within any session the agent autonomously retrieves, records, and reflects via platform nudges with no human intervention; the knowledge DB persists automatically, so one could view session boundaries as mere execution units.
+     - **Recommendation: A.** The headline execution/reflection alternation and the carrying of the database between runs are human-orchestrated at fixed points, matching 'semi-automatic'. Choose 'fully automatic' only if the confirmer considers starting each session a trivial harness detail rather than a human step in the loop.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which accumulation pattern best fits the knowledge base?** (affects: accumulation; see Sec. 2, Sec. 3.1 (0->6->9 insights), Fig. 5c (findings 25->43))
+     - Option A: open-ended population or archive. Evidence: The knowledge base is an ever-growing curated archive of entries with provenance and explicit deprecation across hundreds of sessions (Sec. 2; Fig. 5c findings accumulate 25->43; 41 patterns total).
+     - Option B: multi-generation single lineage. Evidence: The headline Fe AHC experiment carries a single database forward through three successive runs (0->6->9 insights), a single line of descent.
+     - **Recommendation: A.** Across the full platform the knowledge store is an open-ended, curated, accumulating archive rather than one lineage or a single round; pick multi-generation single lineage if the confirmer wants the annotation to reflect specifically the Fe AHC learning-curve chain.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Do the authors claim self-improvement / RSI in the title and abstract?** (affects: authors' claim; see Title and Abstract)
+     - Option A: not claimed. Evidence: Title/abstract use 'knowledge consolidation' and 'transformation of experience into expertise'; neither 'recursive self-improvement' nor 'self-improving/self-evolving' appears.
+     - Option B: self-improvement. Evidence: The abstract describes the system as learning from experience and improving its own accuracy/efficiency across sessions, which is the self-improvement spirit.
+     - **Recommendation: A.** The claim field keys off explicit title/abstract wording, and the authors deliberately frame this as knowledge accumulation/expertise, not self-improvement. Choose 'self-improvement' only if the confirmer reads 'experience into expertise' as an implicit self-improvement claim.
+     - Choice: A (not claimed). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No existing row is a close mechanistic match: P001-P006 are all R2-R4 systems that edit weights, code, or scaffolds, whereas this is a pure R1 memory/experience-library accumulation paper — a category the list currently lacks. By domain and feedback the nearest is P003 (The AI Scientist, R0, Automated ML research, automated evaluation; self-evaluation): both apply LLM agents to autonomous science and use the model as its own judge, but P003 improves external artifacts (papers/ideas) while this improves the agent's own retrieved memory (R1). By accumulation it resembles the archive-based P003/P005/P006, though here the archive holds knowledge entries rather than competing candidate agents. The R1 call is consistent with how the rules treat a 'growing experience library'; the semi-automatic loop is stricter than the 'fully automatic' assigned to P001-P006 because this paper's cross-session loop (database hand-carried between runs, reflection sessions human-launched) genuinely requires human steps.
+
+  **Signals useful for the survey:** Useful for the survey: (1) a clear gap between modest claim and evidence — the learning curve is a single unrepeated 3-run chain with no variance and no RAG/long-context baseline, and the 2.7% AHC 'improvement' was coincidental error cancellation (Sec. 3.3, Appendix E). (2) Reported counterexamples where self-improvement HURTS: unreviewed 'poisoned' knowledge cost extra iterations, and 'recipe replication' — copying a high-scoring prior parameter — actively hindered principle-based reasoning, so the agent did better on an unfamiliar material (1.0%) than on the familiar one (16-23%) (Sec. 3.4). (3) A quantified execution-vs-reflection split: across 398 execution sessions, 0 pattern-grade entries were produced despite 84.9% receiving nudges; all 41 patterns came only from dedicated reflection sessions (Appendix F) — evidence that consolidation requires a separate loop stage. (4) Reflection loop is non-infallible and could promote a false pattern (Sec. 5).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
