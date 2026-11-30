@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 128 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 129 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 128 / 128.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 129 / 129.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 128 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 129 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -28,7 +28,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | 1. Engineering | 7 | 8 | 11 | 3 | 3 | 0 | 32 |
 | 2. Natural sciences | 13 | 25 | 3 | 12 | 4 | 0 | 57 |
 | 3. Physical and embodied systems | 2 | 10 | 3 | 13 | 1 | 0 | 29 |
-| 4. Social sciences | 1 | 15 | 0 | 4 | 1 | 0 | 21 |
+| 4. Social sciences | 1 | 16 | 0 | 4 | 1 | 0 | 22 |
 
 Observations from the annotations so far (tentative, given the sample size):
 
@@ -281,7 +281,7 @@ Robot skill acquisition, automated reward and curriculum design, open-ended embo
 | P104 | [ReSAIL: Mitigating Collapse in Iterative Agent Self-Distillation](https://arxiv.org/abs/2609.39306) (also 0) | 2026-09 | Data and weight self-adaptation; Open-ended embodied learning | The agent policy's own weights, updated by self-distillation from a privileged-information (PI) teacher; the updated student becomes the next cycle's PI-conditioned teacher | R3 | self-evaluation | fully automatic | in-task | self-improvement (frames iterative self-distillation as a path toward recursive self-improvement) | full text | ✅ @JasonDZS |
 | P025 | [Semantic Representation for Agentic Self-Play in Automated Laboratories](https://arxiv.org/abs/2610.32755) (also 2) | 2026-10 | Chemistry and materials; Robot skill acquisition | The agent's experiential knowledge base of distilled natural-language operating bounds and observation/physics models that initialize later cycles and generations (plus the experimental strategy refined within a run) | R1 | real-world experiment; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 
-### 4. Social sciences (21)
+### 4. Social sciences (22)
 
 Economics and finance, social simulation, forecasting, deployed service agents, policy and education, law.
 
@@ -290,6 +290,7 @@ Economics and finance, social simulation, forecasting, deployed service agents, 
 | P038 | [SOTOPIA-π: Interactive Learning of Socially Intelligent Language Agents](https://arxiv.org/abs/2403.08715) | 2024-03 | Social simulation | Model weights of a 7B agent policy (Mistral-7B), QLoRA-fine-tuned on GPT-4-filtered social-interaction data (expert BC data and the model's own SR data) | R3 | learned judge | fully automatic | in-task | not claimed (states it is an offline method that cannot improve iteratively) | full text | ✅ @JasonDZS |
 | P034 | [FINCON: A Synthesized LLM Multi-Agent System with Conceptual Verbal Reinforcement for Enhanced Financial Decision Making](https://arxiv.org/abs/2407.06567) | 2024-07 | Economics and finance | The manager (and selected analyst) agents' prompts: conceptualized investment beliefs updated across training episodes by textual-gradient-descent verbal reinforcement and stored in episodic memory, reused in later episodes and at test time | R1 | automated evaluation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P033 | [AgentCourt: Simulating Court with Adversarial Evolvable Lawyer Agents](https://arxiv.org/abs/2408.08089) | 2024-08 | Law | The lawyer agent's three retrievable knowledge bases: a legal-provisions (regulations) memory, a debate-experience base, and a case library; the base GPT-4o-mini weights are unchanged | R1 | self-evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
+| P130 | [LLM Economist: Large Population Models and Mechanism Design in Multi-Agent Generative Simulacra](https://arxiv.org/abs/2507.15815) | 2025-07 | Economics and finance; Social simulation | The planner agent's in-context policy, held as a prompt-resident replay buffer of the best observed state-action-welfare triples plus its carried-forward prompt history; the LLM weights (Llama-3.1-8B-Instruct) are frozen and the tax schedule is the external artifact being designed. | R1 | simulation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P037 | [QuantEvolve: Automating Quantitative Strategy Discovery through Multi-Agent Evolutionary Framework](https://arxiv.org/abs/2510.18569) | 2025-10 | Economics and finance | Trading strategy code (LLM-generated hypothesis plus Python) kept in a quality-diversity archive, plus an accumulated insight repository the research agent reuses for later hypothesis generation | R1 | automated evaluation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P065 | [Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models](https://arxiv.org/abs/2510.04618) (also 0, 1, 2) | 2025-10 | Agent self-improvement; Software engineering; Biology and medicine; Economics and finance | The LLM's input context, maintained as a structured playbook of itemized bullets (reusable strategies, domain concepts, failure modes), used as an offline system prompt or online agent memory | R1 | automated evaluation; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P067 | [Evolution in Simulation: AI-Agent School with Dual Memory for High-Fidelity Educational Dynamics](https://arxiv.org/abs/2510.11290) | 2025-10 | Social simulation | Each agent's dual memory base (experience and knowledge bases, short/long-term) and its role setting (persona prompt: teaching methods, study habits, personality traits) | R1 | self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
