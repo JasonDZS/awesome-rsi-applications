@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #254. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Toward Autonomous RTL and Synthesis Optimization: Benchmarking and Self-Improving Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2611.13713
+
+# First released, YYYY-MM
+date: 2026-11
+
+# Publication status: arXiv preprint, or venue and year
+venue: ASP-DAC 2027 (invited paper)
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chip design and systems optimization
+
+# Task: what the system does in the experiments
+task: Multi-agent RTL PPA optimization (Dr. RTL): critical-path timing analysis, parallel RTL rewriting, and commercial-synthesis+SEC evaluation with group-relative skill learning on 20 human-written Verilog designs; plus agentic synthesis script tuning (8 designs) and synthesis algorithm discovery (8 designs)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: A reusable optimization skill library (confidence-aware pattern-strategy pairs) that guides later searches; the optimized RTL implementations, synthesis scripts and synthesis algorithms are external artifacts
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.3: 'continuously accumulates reusable optimization knowledge ... improve subsequent searches without updating the LLM parameters'; 'The extracted skills are stored in a confidence-aware library ... The resulting experience further updates the library, creating a continual self-improvement loop' (Fig. 4: 'distills optimization trajectories into reusable skills for continual self-improvement')
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: formal verification; automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 10 iterations per design with 5 parallel candidates (Dr. RTL); 5 search rounds over a 4x4 strategy matrix (script tuning)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (title 'Self-Improving Agents'; does not use 'recursive')
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On 20 human-written RTL designs Dr. RTL achieves average WNS/TNS improvements of 21.3%/16.9% with 5.8% area reduction over commercial synthesis (vs 4.9-7.1% WNS for RTLRewriter/SymRTLo), 86% average SEC pass rate; script tuning +7.4%/11.1% WNS/TNS on 8 designs; algorithm discovery -18.7% ADP on 8 designs
+
+# Failures and limitations: as reported in the paper
+limits: Average SEC pass rate only 86% (some rewrites fail equivalence); script tuning adds 1.6% average area overhead; algorithm discovery evaluated only on open-source Yosys+ABC; skill transfer shown only via author-run four-fold cross-validation (47 skills incl. 13 'avoid' strategies); cross-layer architecture/EDA self-improvement is future vision only
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Invited ASP-DAC '27 paper from the Dr. RTL group; the full Dr. RTL system is ref [12] (ICCAD 2026, not yet listed) and the RTL-OPT benchmark is ref [21]. R1 from Sec 3.3 skill library (LLM weights not updated). feedback: Sec 3.3 evaluation agent runs commercial synthesis (PPA = automated evaluation) and SEC (formal verification); SEC gates which equivalent candidate is kept. loop: Sec 3.1 autonomous EDA-tool loop. accumulation: Sec 3.3 confidence-aware skill library (archive). rounds: Sec 3.4 (10 iters x 5 candidates); Sec 4.3 (4x4 matrix + 5 rounds). cost: not reported (no per-eval time). reversibility: software only. claim: title/abstract 'self-improving', no 'recursive'. evidence: Sec 3.3 four-fold cross-validation to 5 unseen designs = cross-task, author-run (not independent). Synthesis algorithm discovery (Sec 4.4) 'modifies executable synthesis code' but the modified code is the external synthesizer (Yosys+ABC), optimizer fixed -> R0 for that part, so the system's highest self-reference remains R1 via the skill library. Open questions in review points: R0 vs R1; whether to add tag 0 (Agent self-improvement); evidence in-task vs cross-task; accumulation archive vs lineage.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should this invited/vision paper be included, given its central system (Dr. RTL) is a self-improving agent but is detailed in a separate paper (ref [12])?** (affects: inclusion; see Sec 3 (Dr. RTL) vs Sec 2 (benchmarks) and Sec 5 (future vision))
+     - Option A: include. Evidence: Sec 3.3 describes a concrete closed loop with a continually accumulated skill library ('continual self-improvement loop') and reports experiments on 20 designs (Sec 3.4) — all three inclusion criteria are met by the authors' own system.
+     - Option B: include as R0 borderline case. Evidence: If the skill library is read as accumulated external optimization data rather than a component the agent calls, only the closed loop clearly holds.
+     - Option C: exclude. Evidence: The paper is an 'Invited Paper' that largely reviews benchmarks and prior work and sketches a future vision; the self-improvement mechanics are detailed elsewhere (ref [12]).
+     - **Recommendation: A.** The paper presents a working closed-loop system with an accumulating, reused skill library and concrete results, so it qualifies for inclusion; choose 'exclude' only if the maintainers prefer to annotate the underlying Dr. RTL paper (ref [12]) directly instead of this invited overview.
+     - Annotator's choice: A (include).
+
+  2. **Is the self-reference depth R1 (a reused skill library) or should the synthesis algorithm-discovery part (which 'modifies executable synthesis code') raise it to R2?** (affects: self-reference depth; see Sec 3.3 (skill library) and Sec 4.3-4.4 (algorithm discovery))
+     - Option A: R1. Evidence: Sec 3.3: skills 'stored in a confidence-aware library ... further updates the library, creating a continual self-improvement loop', with 'improve subsequent searches without updating the LLM parameters' — a growing skill library the agent calls later (like VOYAGER P021, SwarmRSI P024).
+     - Option B: R2. Evidence: Sec 4.3 'The agent modifies executable synthesis code, regenerates a netlist ... successful program variants are retained' — the agent edits executable code.
+     - **Recommendation: A.** The code edited in Sec 4.4 is the external synthesizer (Yosys+ABC), not the agent's own scaffold/code, and the optimizer itself is fixed, so per the rules that part is R0 and does not raise the system to R2; the self-reference that does hold is the reused skill library, i.e. R1. Choose R2 only if the confirmer judges the modified synthesis program to be part of the agent's own code rather than an external artifact.
+     - Annotator's choice: A (R1).
+
+  3. **What are the in-loop feedback sources — does sequential equivalence checking count as formal verification alongside synthesis-based PPA?** (affects: feedback source; see Sec 3.3 'an evaluation agent that runs commercial synthesis and SEC')
+     - Option A: formal verification; automated evaluation. Evidence: Sec 3.3: evaluation agent 'runs commercial synthesis and SEC to obtain PPA and correctness feedback'; SEC (sequential equivalence checking, JasperGold) is a formal method and gates correctness; PPA from synthesis is an automated metric.
+     - Option B: automated evaluation. Evidence: If SEC is viewed as part of the overall automated EDA toolchain evaluation rather than a distinct formal-verification signal.
+     - **Recommendation: A.** SEC is a formal equivalence check that decides whether a candidate is a valid (kept) rewrite, so it is a distinct formal-verification signal in addition to the synthesis PPA score; choose the single value only if the maintainers prefer to fold SEC into 'automated evaluation'.
+     - Annotator's choice: A (formal verification; automated evaluation).
+
+  4. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Sec 3.4 main PPA results vs Sec 3.3 skill-transfer cross-validation)
+     - Option A: cross-task. Evidence: Sec 3.3: 'cross-design skill transfer through four-fold cross-validation, learning skills from 15 designs and applying them to five unseen designs in each fold' — improvement on held-out designs not used to learn the skills.
+     - Option B: in-task. Evidence: The headline 21.3%/16.9% result (Sec 3.4) optimizes each of the 20 designs on itself, with no held-out split.
+     - **Recommendation: A.** The skill-generalization experiment demonstrates transfer to unseen designs, which is cross-task under the rules; it is author-run, so not 'independently verified'. Choose in-task if the confirmer counts only the headline per-design optimization and treats the cross-validation as a minor side experiment.
+     - Annotator's choice: A (cross-task).
+
+  5. **Should the domain tags be just 1 (Engineering) or 0;1 (adding Agent self-improvement), given the agent improves its own skill library?** (affects: domain tags; see Sec 3.3 skill library; tag rules for domain 0)
+     - Option A: 1. Evidence: The skill library holds domain-specific RTL-optimization pattern-strategy pairs and all tasks are chip-design/EDA; VOYAGER (P021), also an R1 skill library tied to one application domain, is tagged with the application domain only.
+     - Option B: 0;1. Evidence: The agent accumulates and reuses its own skill library to improve its future behavior, which the tag-0 guidance ('what changes is the agent's own ... skill library') and RSI-framed peers SwarmRSI (P024, 0;2) and MolRSI (P026, 0;2) were tagged for.
+     - **Recommendation: A.** The improvement here is narrowly chip-design skills, matching the VOYAGER precedent of tagging only the application domain; choose 0;1 (subclass would add 'Agent self-improvement') if the maintainers treat any reused skill library as agent self-improvement, consistent with SwarmRSI/MolRSI.
+     - Annotator's choice: A (1).
+
+  6. **Is accumulation best described as an open-ended archive or a multi-generation single lineage?** (affects: accumulation; see Sec 3.3 skill library; Sec 3.4 per-design iterative trajectory)
+     - Option A: open-ended population or archive. Evidence: Sec 3.3: a confidence-aware skill library that grows across designs, keeps successful and 'avoid' strategies, and is retrieved and reused (47 pattern-strategy entries across folds).
+     - Option B: multi-generation single lineage. Evidence: Sec 3.4/Fig 5: within a single design the best candidate is carried to the next of 10 iterations, a single improving lineage.
+     - **Recommendation: A.** The persistent, reused artifact is the cross-design skill library (an archive), which is what makes the system self-improving across tasks; the per-design 10-iteration trajectory is a lineage within one task but is not retained as the unit of accumulation.
+     - Annotator's choice: A (open-ended population or archive).
+
+  **Comparison with the existing list:** Most similar on the self-reference mechanism: P021 VOYAGER (R1, ever-growing executable-skill library, fully automatic, open-ended archive) and P024 SwarmRSI (R1, reused research-state/skill graph) — Dr. RTL's confidence-aware pattern-strategy library is the same R1 pattern, and my R1 / open-ended-archive / fully-automatic choices match theirs. On the application domain (chip design / EDA), the closest are P014 AlphaEvolve (R0, evolves external circuit/code, fully automatic, automated evaluation), P015 CoEvoP&R (R0, evolves placement objectives) and P016 PCPO (R3, RL on self-generated algorithms) — Dr. RTL differs in that its self-reference is the reused skill library (R1), not weights (R3) or purely external artifacts (R0). The feedback choice (formal verification via SEC + automated evaluation via synthesis PPA) is consistent with how EDA/formal signals are treated elsewhere.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper is titled/framed as 'self-improving' and envisions 'continual self-improvement' and cross-layer self-improving EDA, but the demonstrated self-improvement is a reused skill library (R1) on 20 designs, with the architecture/EDA-algorithm self-improvement left as future vision (Sec 5). Reported weaknesses useful for the survey: only 86% average SEC pass rate (14% of rewrites fail functional equivalence), script tuning trades 1.6% area for timing, algorithm discovery is shown only on open-source Yosys+ABC (not the commercial tool), and skill transfer is author-run four-fold cross-validation. Also note the synthesis-algorithm-discovery line (modifying executable synthesizer code) sits at the R0/R2 boundary and is a candidate discussion point for how the survey treats agents that rewrite external EDA tools.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
