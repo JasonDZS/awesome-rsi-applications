@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #165. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Bilevel Autoresearch: Meta-Autoresearching Itself
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2603.23420
+
+# First released, YYYY-MM
+date: 2026-03
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Automated ML research
+
+# Task: what the system does in the experiments
+task: LLM-guided hyperparameter search for GPT pretraining (Karpathy autoresearch benchmark, 50M params, 300s training budget per trial, RTX 5090); an outer loop reads the inner loop's search code and injects new Python search-mechanism code at runtime
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The inner autoresearch loop's search-mechanism code (runner.py): proposal, exploration, acceptance and update logic, injected as new Python mechanisms (Tabu Search, multi-armed bandit, orthogonal exploration); plus the task hyperparameter config via the inner loop
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.4: "The generated code patches runner.py in place and is validated via importlib dynamic loading before activation ... if it fails, the original is restored from a pre-patch backup"; Intro: the outer loop "optimizes how the inner loop searches, by reading its code, identifying bottlenecks, generating new Python mechanisms, and injecting them at runtime"; Section 5.3: "The experiments demonstrate a first bilevel step: Level 2 improves the search behavior of Level 1 ... we treat full recursive self-application as a natural extension, not as an empirical result" — so the depth achieved is R2 (outer loop changes the inner loop's search code and does not change itself), not R4
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 30 inner iterations per repeat; Level 1.5 every 5 iterations; Level 2 every 2 outer cycles (~2 sessions per repeat); 3 repeats per group across 4 groups (12 runs)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (states full recursive self-application is future work, not an empirical result)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On Karpathy's 50M-param GPT pretraining benchmark (RTX 5090, 300s budget), the full bilevel system with Level 2 mechanism research (Group C) improved val_bpb by -0.045 ± 0.030 vs -0.009 ± 0.002 for the inner loop alone (Group A), ~5x; Level 1.5 parameter adjustment alone (Group B) gave no reliable gain (-0.006 ± 0.006)
+
+# Failures and limitations: as reported in the paper
+limits: Only n=3 repeats per group with high variance (Group C std is 67% of its mean); single benchmark, generalization unproven; mechanisms instantiated only as Python code; recursion not demonstrated (Level 2 does not improve itself); a dynamic-load silent-fallback bug invalidated a preliminary run; Group D's mechanism patches were not successfully applied/validated, confounding that ablation; no performance gate on injected mechanisms (only import validation); prompt-induced domain bias; no stability/convergence guarantee
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: Section 3.2 inner loop keeps a change iff resulting val_bpb < best (automated evaluation); Section 3.4 injected mechanisms are gated only by importlib validate-and-revert, with no performance gate; Level 2 Critique round has the LLM pick among candidate mechanisms (self-judgment of candidates) but that is proposal, not the keep/discard signal. Loop: Algorithm 1 fully automatic; Section 4.2 "no human edited it before injection"; both loops use the same DeepSeek deepseek-chat model (Section 3.1). Accumulation: runner.py patched in place across up to 2 Level 2 sessions per repeat, best config accumulates over 30 inner iterations, train.py reset between repeats (Section 3.6), no archive/population. Rounds: T=30, K=5 outer period, M=2 Level 2 period (Algorithm 1), 3 repeats x 4 groups. Cost: inner evaluation is a fixed 300s training run (Section 3.2); each Level 2 session adds ~3 min and 4 LLM calls (Section 5.2). Reversibility: Section 3.4 validate-and-revert restores runner.py from a pre-patch backup. Claim/date/venue: Abstract and Section 5.3; Section 2.5 "initial March 24, 2026 arXiv version"; header "arXiv:2603.23420v2". Evidence: Section 5.4 single benchmark, authors' own, no transfer. R: Section 3.4 and Intro; annotation-rules.md: outer loop changes inner loop's search code and does not change itself -> R2. Code at https://github.com/EdwardOptimization/Bilevel-Autoresearch
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does the system actually achieve: R0, R2, or the R4 its title gestures at?** (affects: self-reference depth; see Section 3.4 (Level 2 code injection), Intro, Section 5.3 (scope of the recursive claim))
+     - Option A: R2. Evidence: Section 3.4: the outer loop "patches runner.py in place", i.e. it rewrites the inner loop's own search-mechanism code, which the inner loop then reuses; Level 2's own 4-round process is never modified. annotation-rules.md states: "An outer loop changes the inner loop's search code and does not change itself -> R2, not R4."
+     - Option B: R0. Evidence: One could view the inner autoresearch loop as an external artifact the outer loop produces/optimizes (as ADAS=P001... ADAS's meta-agent designs external agents -> R0). But unlike ADAS, the modified runner is the system's own reused search engine, not a standalone deliverable.
+     - Option C: R4. Evidence: Title "Meta-Autoresearching Itself" and Abstract "recursive bootstrapping" frame it as the improvement process improving itself; Section 5.3, however, explicitly says recursive self-application is "a natural extension, not an empirical result established by the present experiments."
+     - **Recommendation: A.** R2 matches the repo's explicit rule for an outer loop that rewrites the inner loop's search code without changing itself, and the DGM (P006) / SICA (P005) R2 precedents where the meta/exploration process is fixed. Choose R4 only if the confirmer judges that modifying Level 1 counts as the improvement-process improving itself; choose R0 only if the inner runner is deemed an external artifact rather than part of the system.
+     - Choice: A (R2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Does the paper belong in the list, and is the self-reference criterion met?** (affects: inclusion; see Section 3.4 (what is modified), Section 3.2 (closed loop), Section 5.3 (recursion disclaimer))
+     - Option A: include. Evidence: Meets closed loop (Section 3.2 propose-train-evaluate-keep/discard), self-reference (Section 3.4 the outer loop rewrites the inner loop's own runner.py, reused in later iterations) and accumulation (patches persist; best config accumulates).
+     - Option B: include as R0 borderline case. Evidence: If the inner runner is treated as an external artifact (ADAS-style), only the closed-loop criterion clearly holds, making it an R0 borderline case.
+     - **Recommendation: A.** The modified runner.py is the system's own search machinery and is reused within the same run, which the repo's R2 rule treats as self-reference, so include with self-reference. Fall back to R0 borderline only if the confirmer rejects that reading.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the operative keep/discard signal inside the loop — automated evaluation only, or also self-evaluation?** (affects: feedback source; see Section 3.2 (inner acceptance rule), Section 3.4 (Level 2 Critique and validate-and-revert))
+     - Option A: automated evaluation. Evidence: Section 3.2: a change is kept iff measured val_bpb from a 300s training run is lower than the best; injected mechanisms are gated only by importlib import success (validate-and-revert), with no performance gate.
+     - Option B: automated evaluation; self-evaluation. Evidence: Section 3.4 round 2 (Critique): the same LLM being used "evaluates the candidate mechanisms against the observed failure mode and selects the most promising one" — a self-judgment over candidate mechanisms.
+     - **Recommendation: A.** The decision that keeps or discards a change is val_bpb (automated evaluation); the LLM's mechanism selection is proposal generation, not the keep/discard gate, and mechanisms are retained on import success regardless of measured gain. Add self-evaluation only if the confirmer counts the Critique selection as part of the acceptance signal.
+     - Choice: A (automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is accumulation best described as multi-generation single lineage or single round?** (affects: accumulation; see Section 3.4 (in-place patching), Section 3.6 (repeats reset to baseline), Algorithm 1)
+     - Option A: multi-generation single lineage. Evidence: runner.py is patched in place and read again by the next Level 2 session, and the best config accumulates over 30 inner iterations within a single run that is reset between repeats; no archive or population.
+     - Option B: single round. Evidence: Only ~2 Level 2 mechanism injections occur per repeat, each repeat is independent and reset to baseline, so the mechanism-level accumulation is very shallow.
+     - **Recommendation: A.** A single in-place lineage (runner patches plus accumulating best config) with no population matches the Godel Agent (P004) reasoning of a code base modified in place across iterations. Choose single round if the confirmer judges ~2 injections too shallow to count as multi-generation.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which subfield(s) best describe the paper?** (affects: subfield; see Abstract (agentic self-improvement framing); Section 3.6 (GPT pretraining task))
+     - Option A: Agent self-improvement; Automated ML research. Evidence: Abstract frames the contribution as "agentic self-improvement"; the concrete experiment is automated ML research (GPT-pretraining hyperparameter search).
+     - Option B: Agent self-improvement. Evidence: The novelty is the outer loop improving the agentic search loop, matching ADAS/SICA's "Agent self-improvement" subfield.
+     - Option C: Automated ML research. Evidence: The only experimental task is ML hyperparameter research, matching The AI Scientist (P003) subfield "Automated ML research".
+     - **Recommendation: A.** Both the self-improvement contribution and the ML-research task are central, so the dual subfield is most faithful; drop to a single subfield if the confirmer prefers to classify by contribution (Agent self-improvement) or by task (Automated ML research) alone.
+     - Choice: A (Agent self-improvement; Automated ML research). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P006 Darwin Godel Machine (R2, automated evaluation) and P005 SICA (R2, automated evaluation) — both self-modifying agents graded R2 precisely because the outer/exploration process is fixed while the agent's own code is rewritten; Bilevel Autoresearch is the same shape (Level 2 rewrites the inner loop's runner.py; the Level 2 process is fixed), so R2 + automated evaluation is consistent. The contrast case is P002 ADAS (R0), where the meta-agent designs external deliverable agents and the modified code is not the system's own reused search engine — Bilevel Autoresearch differs because the patched runner is reused in the same run. Consistency note: DGM is cross-task and ADAS cross-task, whereas this paper is in-task on a single benchmark with n=3, so its evidence strength is markedly weaker than its nearest R2 neighbours.
+
+  **Signals useful for the survey:** Useful survey signals: (1) explicit gap between the "Meta-Autoresearching Itself" / recursive framing and what is shown — only one bilevel step (outer improves inner); recursion is stated as future work (Section 5.3). (2) The injected mechanisms have no performance gate — they are kept on import success alone (Section 3.4), so the "closed loop" is weak at the mechanism level. (3) Reported failure modes valuable for the survey: a dynamic-load silent-fallback bug that invalidated a run, Group D's mechanism patches not actually applied (confounded ablation), and the key gain being a hardware-specific TOTAL_BATCH_SIZE reduction rather than a general discovery (Sections 4.4, 5.4). (4) Small n=3, high variance, single benchmark — a possible weak-evidence counterexample to strong self-improvement claims.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
