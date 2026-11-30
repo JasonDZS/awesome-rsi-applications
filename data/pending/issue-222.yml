@@ -1,0 +1,123 @@
+# Annotation for the paper recommended in issue #222. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: OriGene: A Self-Evolving Virtual Disease Biologist Automating Therapeutic Target Discovery
+
+# Link; prefer the arXiv abstract page
+url: https://doi.org/10.1101/2025.06.03.657658
+
+# First released, YYYY-MM
+date: 2025-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: bioRxiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Biology and medicine
+
+# Task: what the system does in the experiments
+task: A multi-agent virtual disease biologist answers target-research questions (TRQA, GPQA, LitQA, DbQA) and autonomously nominates and helps validate novel drug targets (GPR160 in hepatocellular carcinoma, ARG2 in colorectal cancer)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Its thinking-template library (reasoning scaffolds the Coordinator/Planning agents retrieve), plus tool composition and analytical/experimental protocols
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Method 4.3 Level 2 (lines 688-709): "Central to this process is OriGene's thinking template retrieval mechanism, which undergoes progressive refinement through multiple generations of templates ... These new templates are then incorporated into the coordinator agent's retrieval database"; "this capability development occurs without traditional model retraining, instead leveraging the system's own outputs as a form of self-supervised learning"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; human review; real-world experiment; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Multi-generational template evolution (count not reported, described as a 'second generation'); ARG2 peptide optimization 5 rounds and self-evolving experimental validation 3 rounds; HCC used 'multiple rounds of prompt iterations'; test-time scaling 1x-9x
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: days to weeks
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: OriGene scored 60.65 on TRQA-lit multiple-choice (surpassing human experts), 82.76% TRQA-lit short-answer, 72.05% TRQA-db and 78.20% on GPQA; test-time scaling raised LitQA from 62.81% (1x) to 78.39% (9x); it nominated GPR160 (HCC, from 125 candidates) and ARG2 (CRC, from 86 candidates), both showing anti-tumor activity in patient-derived organoids and mouse models
+
+# Failures and limitations: as reported in the paper
+limits: Authors report: the large tool set causes topic drift and needs pre-defined rules/post-training (accuracy drops 50.00% to 35.96% at 20% tool access); test-time gains plateau around 9x; discovery limited by available data sources; generated hypotheses need better scoring/filtering for safety, testability, originality and biological plausibility; no quantitative gain reported for template evolution
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R/object Method 4.3 Level 2 (lines 688-709). feedback: abstract lines 39-41 ("human and experimental feedback"), line 136-138 ("annotated by human experts or through experimental validation"), Fig.1B ("Automatic scoring / Experiments / Experts"), Critic Agent lines 122-123 and 674-677 (self-evaluation/reflection within a query). loop: lines 245, 305-306 (agent-autonomous, humans monitor) vs line 137 (expert annotation) + wet-lab run by people -> semi-automatic. accumulation: lines 700-704 (templates added to retrieval database across generations). rounds: lines 200-201, 250-251, 296-312, 700-704. cost: line 260 (inhibitor within four weeks), line 64 ($2M/target). reversibility: wet-lab loop (Sections 2.4-2.5). claim: title/abstract/line 140. evidence: Sections 2.2-2.5. Open questions: whether the quantitative self-evolution gain is in-task vs cross-task (template-evolution numbers not given); whether all four feedback sources are genuinely in the accumulation loop; backbone GPT-41/GPT-41-mini (line 128-129)
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does OriGene belong in the list, and is the self-reference depth R1 (a growing, reusable thinking-template library) rather than R0 or R2?** (affects: inclusion; see Method 4.3 'Self-Evolving Mechanisms' (lines 660-711); abstract)
+     - Option A: include. Evidence: Method 4.3: high-quality solution trajectories are distilled into new thinking templates that are "incorporated into the coordinator agent's retrieval database" and reused on later problems -> closed loop + self-reference + accumulation at R1 (a skill/template library the agent itself retrieves).
+     - Option B: include as R0 borderline case. Evidence: If one reads the template evolution as merely producing external reasoning artifacts the system does not truly self-retrieve, or as too lightly evidenced (no quantitative gain reported), only the closed loop is clearly met.
+     - Option C: exclude. Evidence: If the reviewer judges the self-evolution is only an unquantified claim with no demonstrated accumulation across rounds.
+     - **Recommendation: A.** The template library is explicitly the agent's own retrieval database and is grown from its own best trajectories and reused, which is the canonical R1 'growing skill/experience library' case in annotation-rules.md. It is clearly R1, not R2 (no code change: "without traditional model retraining") and not R0. Choose R0-borderline only if you judge the accumulation evidence too thin.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Which signals actually decide, inside the self-evolution loop, whether a template/change is kept?** (affects: feedback source; see Abstract lines 39-41; Section 2.1 line 136-138; Fig.1B; Critic Agent lines 122-123, 674-677)
+     - Option A: automated evaluation; human review; real-world experiment; self-evaluation. Evidence: Fig.1B lists high-quality solutions chosen by "Automatic scoring", "Experts" and "Experiments"; templates are "annotated by human experts or through experimental validation"; the Critic agent (same model family) reflects within a query.
+     - Option B: automated evaluation; human review; real-world experiment. Evidence: Keep only the three signals explicitly tied to selecting high-quality trajectories for template extraction (automatic scoring, expert annotation, wet-lab validation), treating the Critic's reflection as within-query generation rather than a keep/discard signal.
+     - Option C: automated evaluation; self-evaluation. Evidence: If the human-expert annotation and wet-lab validation are read as final/external rather than in the template-evolution loop, only automatic scoring and the Critic's self-assessment remain.
+     - **Recommendation: A.** The abstract states OriGene "continuously integrates human and experimental feedback" to refine templates, and the Critic drives in-query refinement, so all four appear in the loop. If the reviewer wants only signals that gate template retention, drop self-evaluation (option 2).
+     - Choice: A (automated evaluation; human review; real-world experiment; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the self-evolution loop semi-automatic or human-in-the-loop?** (affects: loop automation; see Section 2.4 line 245; Section 2.5 lines 305-306; Section 2.1 line 137)
+     - Option A: semi-automatic. Evidence: "iterative, non-human dominant agent-driven process" and "humans provide only monitoring while AI autonomously iterates"; humans enter at fixed points (annotating trajectories, running wet-lab validation).
+     - Option B: human-in-the-loop. Evidence: Abstract says it "continuously integrates human ... feedback"; expert annotation of templates and wet-lab experiments are run by people throughout the discovery campaigns.
+     - **Recommendation: A.** The paper stresses autonomous agent-driven iteration with humans monitoring and performing discrete annotation/validation steps, which matches semi-automatic. Choose human-in-the-loop if the reviewer reads the expert annotation as continuous corrective feedback that is itself the main signal.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the template accumulation an open-ended archive/library or a single multi-generation lineage?** (affects: accumulation; see Method 4.3 Level 2 (lines 691-706); Fig.1B)
+     - Option A: open-ended population or archive. Evidence: New templates are added to a growing retrieval database, each template is instantiated multiple times to sample diverse trajectories, and all templates are retained -> a growing library/population.
+     - Option B: multi-generation single lineage. Evidence: The text speaks of a "second generation of templates" where "each generation of templates building upon insights from previous solutions", suggesting generation-by-generation lineage.
+     - **Recommendation: A.** OriGene keeps a growing library of many templates in a retrieval database rather than iterating one artifact, which fits open-ended population/archive. Pick single lineage if the reviewer reads the 'generations' language as one evolving template set.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded, given the loop mixes fast benchmark scoring with slow wet-lab validation?** (affects: verification cost; see Section 2.4 line 260; Introduction line 64; Section 2.2)
+     - Option A: days to weeks. Evidence: "identification of a candidate small-molecule inhibitor within four weeks"; organoid and mouse-model assays take days to weeks.
+     - Option B: months or longer, or requires humans. Evidence: Wet-lab validation (patient-derived organoids, tumor fragments, humanized mice) requires humans; Introduction notes experimental validation "frequently exceeding $2 million per target".
+     - Option C: seconds to minutes. Evidence: The benchmark/template-evolution loop is scored automatically on QA datasets, obtainable in seconds to minutes.
+     - **Recommendation: A.** The only explicitly reported time for a trustworthy experimental evaluation is 'within four weeks' plus organoid/mouse assays, i.e. days to weeks. Choose 'requires humans' if you weight the wet-lab requirement over the reported four-week figure, or 'seconds to minutes' if you scope cost to the automated template-evolution loop only.
+     - Choice: A (days to weeks). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Should the paper carry domain tag 0 (AI R&D / agent self-improvement) in addition to 2 (biology and medicine)?** (affects: domain tags; see Domain-tag rules; Method 4.3; Section 2)
+     - Option A: 0;2. Evidence: What changes is the agent's own thinking-template library (its reasoning scaffold), matching domain 0 ("when what changes is the agent's own scaffold, code or improvement process"); experiments are biomedical (2). By analogy a self-improving coding agent is tagged 0;1.
+     - Option B: 2. Evidence: The templates are biology-specific reasoning patterns and the whole system is purpose-built for one application domain (target discovery), so it may not qualify as general-purpose domain-0 self-improvement.
+     - **Recommendation: A.** The improvement target is the agent's own retrieval/template scaffold, which is the domain-0 trigger, so 0;2 mirrors how the repo tags self-improving domain agents (e.g. 0;1 for a coding agent). Drop the 0 and use only 2 if the maintainers decide domain 0 requires domain-agnostic self-improvement.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P003 The AI Scientist (R0, automated ML research, open-ended archive, self/automated evaluation), P005 SICA (R2 self-improving coding agent, 0;1;2) and P006 Darwin Godel Machine (R2, open-ended archive). OriGene shares the self-evolving multi-agent + growing-archive pattern but sits one level lower in self-reference: it modifies prompts/templates (R1), not its own code (R2) or weights (R3) — explicitly "without traditional model retraining." Unlike those AI-R&D agents, its loop is tied to one application domain (biology/medicine) and uniquely closes through real wet-lab experiments and human-expert annotation, so its feedback mix (automated + human + real-world + self) is broader and its verification cost higher (days to weeks vs not-reported/compute for the others). This would be the list's first R1 biology/medicine entry; consistent with the existing rows if tagged 0;2, R1, open-ended archive.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the paper claims system-wide "multi-generational template evolution" self-improvement but reports no quantitative before/after numbers for it (only "measurable improvements"); the clean quantitative curves are for test-time scaling (1x-9x on LitQA) and tool ablation, which are not accumulation across rounds. Reported failure modes useful for the survey: topic drift with a large tool set, test-time gains plateauing at 9x, and hypotheses needing extra scoring/filtering for safety/testability/originality. Uses "recursive" and "self-evolving" but avoids the term "recursive self-improvement." The headline improvement signal (automated QA) is cheap while the real validation signal (wet-lab) is expensive and human-run — a notable asymmetry between the self-evolution loop and the discovery loop.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
