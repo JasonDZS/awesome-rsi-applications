@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #176. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: SIA: Self Improving AI with Harness & Weight Updates
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2605.27276
+
+# First released, YYYY-MM
+date: 2026-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1;2;4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Data and weight self-adaptation; Chip design and systems optimization; Biology and medicine; Law
+
+# Task: what the system does in the experiments
+task: A task-agnostic self-improving loop: a Feedback-Agent repeatedly rewrites a task-specific agent's scaffold and RL-updates its LoRA weights, evaluated on 191-class Chinese legal charge classification (LawBench), Triton/CUDA TriMul GPU-kernel optimisation on H100, and MAGIC single-cell RNA-seq denoising
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The task-specific agent's scaffold (system prompt, tool-dispatch logic, answer extraction) and the task model's LoRA weights
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: §5.1: Feedback-Agent "dynamically selects, at each step, between two complementary actions: a harness update (scaffold evolution with weights fixed) or a training algorithm update (weight update via an RL method of the Feedback-Agent's choosing, with the scaffold fixed)"; §6.1 "All weight update steps adapt gpt-oss-120b via LoRA". §9 marks R4 as future: "treats the selection policy itself as the object to be learned ... This creates a genuinely recursive structure, a self-improving system whose improvement mechanism is itself self-improving"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: SIA-W+H beats harness-only and prior SOTA on all three tasks: LawBench top-1 70.1% (harness-only 50.0%, prior SOTA 45.0%, initial 13.5%); TriMul CUDA kernel 1,017 us vs prior SOTA 1,161 us (12.4% faster; harness-only 12,483 us); scRNA-seq denoising mse norm 0.289 (harness-only 0.241, prior SOTA 0.240)
+
+# Failures and limitations: as reported in the paper
+limits: Coupled co-evolutionary Goodhart: harness search and weight updates both optimise the same fixed verifier V, so the joint fixed point is a Nash equilibrium "fragile under any perturbation to either component" (§8); lever/algorithm selection uses a frozen LLM prior, not learned (future work, §9); coarse-grained alternation between phases (§9); only three tasks, with algorithm-selection patterns partly drawn from unreported "broader experimentation" and "deferred to v2" (§7.3); results appear single-run with no variance reported
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Models: Meta-Agent and Feedback-Agent are Claude Sonnet 4.6; task-specific agent is openai/gpt-oss-120b, RL-adapted via LoRA rank 32 (§5.2, §6.1). R source: §5.1, §6.1, §9. Feedback source: §3.1 Grader "deterministic verifier", §4.2 "the reward is a deterministic task verifier", §6.1 per-task verifiers (held-out test-split grader; H100 timing; MAGIC vs ground truth) = automated evaluation; the Feedback-Agent (Claude, distinct from the improved gpt-oss-120b) reads full trajectories to diagnose failures and select actions but does not itself score keep/discard. Loop source: §1.1, §3.3, §5. Accumulation source: §6.2, Fig 2b (single lineage, not an archive). Rounds: "several iterations" per task, no count; Fig 2b is an illustrative 7-step example. Cost: not reported (H100/Modal mentioned, no timings). Reversibility: digital scaffold edits + LoRA adapters. Claim: §9 frames a recursive version (learning the selection policy) as future work. Evidence: in-task only, authors' own, single-run; LawBench optimises against the same held-out test-split grader it reports (Table 2). RL algorithms selected per task: PPO+GAE (LawBench), entropic advantage weighting (TriMul), GRPO (denoising); §7.3 also lists REINFORCE+KL, Best-of-N BC, DPO from "broader experimentation". Self-improvement framing closest to Meta-Harness; adds a second, weight-based lever vs Hyperagents/DGM (Table 1: SIA is the only entry editing both harness and weights)
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does SIA satisfy self-reference (the system improves its own components), or is it a fixed meta-agent improving a separate agent as an external artifact (ADAS-style)?** (affects: inclusion; see §3.2 (Meta-Agent vs task-specific agent), §5.1 (two levers), §6.1-6.3 (per-task runs))
+     - Option A: include. Evidence: The system RL-updates the task model's own weights on its own verifier-scored rollouts (§5.1, §6.1), like STaR/TTRL (self-reference at the weight level), and iteratively refines a single evolving agent lineage (Ag+1=F(Ag,...)), not a fresh archive; scaffold and weights are the system's own components. Highest depth achieved = R3.
+     - Option B: include as R0 borderline case. Evidence: The Feedback-Agent (Claude Sonnet 4.6) is distinct from and fixed relative to the improved task agent (gpt-oss-120b); by the annotation rule "a meta-agent designs other agents and does not change itself -> R0 ... the designed agents are external artifacts" (as applied to ADAS, P002).
+     - Option C: exclude. Evidence: If one reads the task-specific agent purely as an external optimisation target with no self-reference, the paper would meet only the closed-loop criterion.
+     - **Recommendation: A.** The weight updates genuinely modify the run model's own parameters from its own rollouts (self-reference at the weight level, exactly as STaR P001 is treated as R3), and the single accumulating lineage distinguishes SIA from ADAS's fresh-agent archive. Choose R0 borderline only if the confirmer judges that an improver distinct from the improved agent breaks self-reference regardless of the weight-level loop.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the self-reference depth R3 (weights + harness) or R4 (the improvement process itself is improved)?** (affects: self-reference depth; see §5.1 (Feedback-Agent selects levers/algorithms), §9 (Future Work))
+     - Option A: R3. Evidence: §9: making the selection policy learned "creates a genuinely recursive structure, a self-improving system whose improvement mechanism is itself self-improving" is stated as FUTURE work; currently the Feedback-Agent "selects ... using a frozen LLM prior". Highest achieved = weights/training pipeline.
+     - Option B: R4. Evidence: The Feedback-Agent dynamically chooses between harness and weight updates and picks the RL algorithm per task (§5.1, §7.3), which one could read as adapting the improvement process.
+     - **Recommendation: A.** The lever/algorithm selection is a fixed LLM prior, not itself updated by the loop; the paper explicitly reserves "recursive"/meta-RL over the selector for future work, mirroring how DGM (P006) is R2-not-R4 with meta-improvement left as future work. Choose R4 only if the confirmer counts a fixed-prior action selector as improving the improvement process.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **How should the domains/subfields be recorded given three application areas plus the domain-0 method?** (affects: subfield; see §6 tasks; §1.3 contributions)
+     - Option A: Agent self-improvement; Data and weight self-adaptation; Chip design and systems optimization; Biology and medicine; Law. Evidence: Harness edits (Agent self-improvement) + weight updates (Data and weight self-adaptation) + GPU kernels (systems optimization) + scRNA denoising (Biology and medicine) + LawBench (Law); consistent with SICA (P005) listing one subfield per tag.
+     - Option B: Agent self-improvement; Data and weight self-adaptation; Cross-subfield. Evidence: The experiments span many unrelated subfields, which is what Cross-subfield is for.
+     - **Recommendation: A.** Listing one subfield per domain tag is informative and matches how SICA (P005, tags 0;1;2) and ADAS (P004, tags 0;2) were annotated. Use Cross-subfield only if the maintainers prefer to avoid five subfields on one row.
+     - Choice: A (Agent self-improvement; Data and weight self-adaptation; Chip design and systems optimization; Biology and medicine; Law). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the in-loop feedback signal automated evaluation only, or should the Feedback-Agent count as a learned judge?** (affects: feedback source; see §3.1 (Grader), §3.3 (Analysis phase), §4.2)
+     - Option A: automated evaluation. Evidence: §3.1 Grader is "the deterministic verifier ... to compute the per-instance reward"; §4.2 "the reward is a deterministic task verifier". The verifier decides reward/fitness for both harness and weight updates.
+     - Option B: automated evaluation; learned judge. Evidence: The Feedback-Agent is Claude Sonnet 4.6, a different model from the improved gpt-oss-120b, and it reads full trajectories to diagnose failures and choose the next change (§3.3).
+     - **Recommendation: A.** The keep/discard signal inside the loop is the deterministic verifier score; the Feedback-Agent proposes changes and selects levers but does not itself score candidates. Add learned judge only if the confirmer treats the trajectory-analysis LLM as part of the scoring signal.
+     - Choice: A (automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Record the authors' claim as plain self-improvement, or note that recursion is explicitly deferred?** (affects: authors' claim; see Title, Keywords, Abstract, §9)
+     - Option A: self-improvement. Evidence: Title "Self Improving AI", Keywords "Self-Improving Agents", Abstract "a self-improving loop"; the word "recursive" never describes the current system.
+     - Option B: self-improvement (frames a recursive version, learning the improvement process, as future work). Evidence: §9 calls the future meta-RL selector "a genuinely recursive structure", implying the current system is not recursive.
+     - **Recommendation: A.** The title/abstract claim self-improvement, not RSI, and the paper does not make an explicit disclaimer sentence, so the plain value is accurate; the recursion-is-future nuance is captured in notes. Choose the parenthetical form if the confirmer wants that survey signal on the row itself.
+     - Choice: A (self-improvement). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P006 Darwin Godel Machine (R2, automated evaluation, fully automatic, open-ended archive) and P005 SICA (R2) both iterate a coding agent's scaffold with weights fixed; P001 STaR (R3, automated evaluation, multi-generation single lineage) updates model weights on self-generated, verifier-filtered data. SIA is consistent with these: its harness lever is DGM/SICA-style R2 and its weight lever is STaR/TTRL-style R3, so the combined system reaches R3. Its accumulation is multi-generation single lineage (like STaR), differing from the open-ended archives of DGM/SICA/ADAS. feedback=automated evaluation matches all four; evidence=in-task matches STaR/SICA (held-out splits of the same task). Table 1 in the paper itself positions SIA as the only entry editing both harness and weights, vs Hyperagents/DGM/Meta-Harness (harness only) and TTRL/Discover-TTT (weights only).
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: all gains are in-task, authors' own, apparently single-run with no variance; the LawBench verifier is the same "held-out test-split grader" that is optimised against and then reported (Table 2), so the reported test set is the optimisation target. The paper self-reports a "coupled co-evolutionary Goodhart" failure mode (§8): harness and weights co-optimise one fixed verifier, giving a Nash fixed point "fragile under any perturbation to either component" - a useful caution for RSI-via-shared-verifier. Algorithm-selection patterns (§7.3) are partly drawn from unreported "broader experimentation" and "deferred to v2". Recursion (improving the improver) is explicitly only future work (§9), making this a clean R3 example that stops short of R4. Reproducibility caveat: no code/round counts/timings reported.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
