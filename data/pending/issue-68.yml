@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #68. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: RISE: Self-Improving Robot Policy with Compositional World Model
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2602.11075
+
+# First released, YYYY-MM
+date: 2026-02
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Improve a dual-arm VLA manipulation policy on three real-world dexterous tasks: Dynamic Brick Sorting (moving conveyor), Backpack Packing (deformable objects), and Box Closing (bi-manual coordination)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The VLA policy weights (initialized from pi-0.5), trained with advantage-conditioned RL in imagination
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Appendix XI-C: "both dynamics model and value model are kept frozen during the self-improving loop for policy optimization"; Sec III-C Training Stage: "The on-policy rollout data ... form batch samples to optimize the policy. The VLA is trained to minimize the distance between its output and the proposed action". Only the policy (weights) is improved, which is R3; the dynamics and value models that drive the loop are not changed
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: about 10k policy-optimization steps in the self-improving stage (reported gains reached by ~9k steps); not framed as discrete generations
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On three real-world tasks RISE lifts success rate over the strongest baseline RECAP by +35/+45/+35% (brick sorting 50 to 85%, backpack packing 40 to 85%, box closing 60 to 95%) and over the base pi-0.5 policy from 35/30/35% to 85/85/95%
+
+# Failures and limitations: as reported in the paper
+limits: Imagination-realism gap: the world model can produce physically implausible transitions in rare/underrepresented scenarios; a non-trivial amount of real-world data remains essential and the optimal sim-real ratio needs tuning; the bottleneck shifts from physical cost to high compute cost of training the world model; generative video error accumulation limits consecutive imagined rollouts to at most two; residual failure modes (tracking failure, grasp slippage, deformable handling, bi-manual misalignment)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: tags/subclass from Sec IV-A and Fig.2 (real-world dual-arm manipulation). object/R from Sec III-C/III-D and Appendix XI-C (world model frozen, only policy weights trained). feedback from Sec III-A/III-C (compositional world model = dynamics + value model, both learned and frozen; advantage computed in imagination). loop from Sec III-B/III-C and Appendix XI-A (human demos/DAgger corrections are offline warm-up data, not inside the loop). accumulation/rounds from Sec III-C/III-D and Fig.8 (~10k steps, EMA rollout policy, single lineage). cost from Sec III-A (GE <2s per 25-obs rollout) with real-world eval = 20 trials (Appendix X-A) and ~10 days world-model training (Sec III-D). evidence/result from Table I (same target tasks, authors' own eval). reversibility from Abstract/Sec I (loop in imagination, no physical interaction). Open questions: (1) does learning a single domain policy against a fixed learned world model count as self-reference, or is it a closed-loop-only R0 case; (2) feedback = simulation vs simulation; learned judge (value model is a separate pi-0.5-initialized but distinct frozen network).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does RISE belong in the list, and is the self-reference criterion met (R3, weights) or is it a closed-loop-only R0 borderline case?** (affects: inclusion; see Sec III-C self-improving loop; Sec III-D (policy trained ~10k steps); Appendix XI-C (world model frozen); Title/Abstract claim 'self-improving')
+     - Option A: closed loop; self-reference; accumulation. Evidence: The policy generates its own rollouts in imagination and is retrained on them over ~10k steps, with the improved (EMA) policy driving the next rollouts; only the policy weights change (R3). This is the same 'bootstrap on self-generated experience' pattern as STaR (P001), which is listed as R3.
+     - Option B: closed loop. Evidence: The signal driving improvement (dynamics + value model) is a fixed external learned environment; one could read this as standard model-based RL that merely trains a policy against an environment, i.e. only a closed loop (R0 borderline), with no part of the improvement machinery improving itself.
+     - Option C: exclude. Evidence: If the confirmer judges this to be ordinary RL policy training with no genuine self-reference, it could be excluded; but the authors explicitly frame it as self-improvement and the pattern matches STaR.
+     - **Recommendation: A.** Recommend inclusion as R3 (closed loop; self-reference; accumulation): the policy bootstraps on experience it generates itself and its weights accumulate across iterations, exactly like STaR (P001) which is listed as R3. Choose the R0-borderline reading instead if the confirmer views the frozen learned world model purely as an external environment, making this indistinguishable from standard model-based RL.
+     - Annotator's choice: A (closed loop; self-reference; accumulation).
+
+  2. **What is the feedback signal inside the loop: simulation (world model), or simulation plus a learned judge (the value model)?** (affects: feedback source; see Sec III-A (dynamics model + progress value model); Sec III-C (advantage computed in imagination); Appendix XI-C (value model initialized from pi-0.5 but a separate frozen network))
+     - Option A: simulation. Evidence: The Compositional World Model is a learned simulator; the taxonomy explicitly lists 'world models' under simulation. The value model is the reward head of that simulated environment.
+     - Option B: simulation; learned judge. Evidence: The value model is a distinct network (Appendix XI-C, Table IX), separate from and frozen relative to the policy being improved, so scoring by a different model matches 'learned judge'; the dynamics model supplies the simulated states.
+     - **Recommendation: A.** Recommend 'simulation' because the whole world model (dynamics + value) is a learned simulator and the taxonomy maps world models to simulation. Switch to 'simulation; learned judge' if the confirmer wants to credit the separately trained value model as a distinct scoring model; either way the signal is weak (no real-world grounding inside the loop).
+     - Annotator's choice: A (simulation).
+
+  3. **Is the improvement loop fully automatic, or semi-automatic because humans supply demonstrations and corrections?** (affects: loop automation; see Sec III-B Policy Warm-up; Appendix XI-A (demos, policy rollouts, DAgger human corrections); Sec III-C self-improving loop)
+     - Option A: fully automatic. Evidence: Sec III-C: the rollout+training loop runs in imagination with no human step; human demos and DAgger corrections are collected beforehand as offline warm-up data.
+     - Option B: semi-automatic. Evidence: The loop depends on human demonstrations and human-intervened correction (DAgger) data for warm-up (e.g. Box Closing uses 540 human corrections, Appendix XI-A); without this human-provided data the self-improving stage is not seeded.
+     - **Recommendation: A.** Recommend 'fully automatic' because the self-improving loop itself has no human in it; the human data is offline preparation, matching how analogous bootstrapping papers (STaR) are annotated. Choose 'semi-automatic' if the confirmer counts the required upfront human demonstrations/corrections as a fixed human step seeding each run.
+     - Annotator's choice: A (fully automatic).
+
+  4. **What verification cost should be recorded for one trustworthy evaluation?** (affects: verification cost; see Sec III-A (GE <2s per 25-obs rollout); Sec III-D (world model 7+3 days training); Appendix X-A (20 physical trials per reported result))
+     - Option A: seconds to minutes. Evidence: In-loop evaluation is done in imagination; Sec III-A: GE 'only requires less than 2 seconds' to synthesize 25 multi-view observations.
+     - Option B: not reported. Evidence: The paper gives no wall-clock time for one full policy evaluation inside the loop, and the only trustworthy real check (20 autonomous physical trials, Appendix X-A) has no reported duration.
+     - Option C: requires humans. Evidence: If one treats the real-world 20-trial success rate as the only trustworthy evaluation, it needs physical robot operation and human setup/monitoring.
+     - **Recommendation: A.** Recommend 'seconds to minutes': the feedback used inside the loop is the world model, which evaluates an imagined rollout in under ~2s. Choose 'not reported' if the confirmer insists the relevant evaluation is a full policy benchmark whose per-run time the paper never states, or a stronger value if the real-world physical trials are taken as the verification signal.
+     - Annotator's choice: A (seconds to minutes).
+
+  5. **Is accumulation best described as multi-generation single lineage or single round?** (affects: accumulation; see Sec III-C (iterative rollout+training, EMA rollout policy); Sec III-D (~10k steps))
+     - Option A: multi-generation single lineage. Evidence: The policy is improved iteratively across ~10k steps, with the EMA rollout policy regenerating data from the improving weights; one continuously advancing lineage.
+     - Option B: single round. Evidence: It is a single continuous RL training run on one policy rather than discrete, separately evaluated generations, so it could be read as one round.
+     - **Recommendation: A.** Recommend 'multi-generation single lineage' because the loop is explicitly iterative (rollout then train, repeated) and the improved policy feeds the next rollouts, matching how STaR's iterative bootstrapping is annotated. Choose 'single round' only if the confirmer treats the whole 10k-step run as one undifferentiated training round.
+     - Annotator's choice: A (multi-generation single lineage).
+
+  **Comparison with the existing list:** Most similar listed paper is P001 STaR (R3, automated evaluation, in-task, multi-generation single lineage): both bootstrap a model's weights on its own self-generated data in a single lineage, so R3 / multi-generation single lineage / in-task are consistent. The key difference is the feedback signal: STaR filters self-generated rationales against ground-truth answers (automated evaluation), whereas RISE scores self-generated rollouts with a learned, frozen world model (simulation), a weaker signal. P004 Godel Agent and P005 SICA also carry a 'self-improvement' claim but improve scaffold/code (R2) for general agents, not domain policy weights. No existing entry is in robotics/embodied manipulation, so RISE would be the first domain-3 'Robot skill acquisition' row.
+
+  **Signals useful for the survey:** Useful signals: (1) Claim-evidence gap: titled 'self-improving' but gains are in-task on the same three target tasks, with no held-out transfer and no independent verification. (2) Not recursive and bounded by a fixed loop: the dynamics and value models that drive improvement are frozen (Appendix XI-C), so the improvement machinery never improves itself; a clean example of weight-level self-improvement that is explicitly non-recursive. (3) Authors' own stated limits reinforce the ceiling: an imagination-realism gap, continued dependence on real-world data, and generative-video error accumulation that caps consecutive imagined rollouts at two. (4) The feedback is a learned simulator (possibly plus a learned judge), i.e. no real-world grounding inside the loop, so reported improvement could reflect world-model bias rather than true capability gain.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
