@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #83. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: QuantEvolve: Automating Quantitative Strategy Discovery through Multi-Agent Evolutionary Framework
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2510.18569
+
+# First released, YYYY-MM
+date: 2025-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Economics and finance
+
+# Task: what the system does in the experiments
+task: Automated discovery of quantitative trading strategies as backtested Python code for 6 equities and 2 futures; a multi-agent evolutionary loop (MAP-Elites feature map, islands, migration) generates hypotheses, implements and backtests strategies, and keeps a diverse archive aligned with investor preferences
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Trading strategy code (LLM-generated hypothesis plus Python) kept in a quality-diversity archive, plus an accumulated insight repository the research agent reuses for later hypothesis generation
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Algorithm 1 line 19: 'I <- I U {a} Accumulate insights for future generations'; Sec 5.3 research-agent inputs: '(3) insights accumulated from previous generations'; Sec 5.5 Insight Management: 'curate accumulated insights-filtering redundancy, consolidating findings, and maintaining island-specific institutional memory to prevent repeated failures while reinforcing successful patterns'. The multi-agent system and its prompts (Appendix A) and the evolutionary loop are fixed; only the strategy archive and this insight memory accumulate. Strategies themselves are external artifacts, the argument for R0.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 150 generations (equities); 100 (futures)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On the held-out equity test (2022-08 to 2025-07) the evolved strategy reached Sharpe 1.52 / cumulative return 256% at Gen 150 vs Gen 0 0.99 / 100% and the best baselines (Risk Parity SR 1.22, MACD CR 171%); on the futures test, Gen 20 reached SR 1.03 / CR 37.4%, beating buy-and-hold ES (0.66 / 14.4%) and NQ (0.97 / 31.3%) (Tables 4-5)
+
+# Failures and limitations: as reported in the paper
+limits: Robustness not comprehensively tested and strategies 'may be susceptible to data snooping bias' (Sec 10); hypothesis quality not formally validated and may be 'post-hoc rationalizations for data-mined patterns' (Sec 10); 5-10 LLM inferences per cycle limit scalability (Sec 10); small evaluation scope - 6 equities, 2 futures, limited date ranges, simple non-SOTA baselines (Sec 10); added complexity degrades generalization past a point (futures gen >20 degrade, equity gen-80 pairs trading failed; Sec 7.2, 8.1); low bin resolution causes premature convergence (Sec 9.1); fully automated quant research 'remains an open challenge' (Sec 10)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback source: Sec 4.3 + Eq. 3 (keep in feature-map cell only if combined Score=SR+IR+MDD beats incumbent), Sec 6.1 (validation-set selection), Sec 5.4 (Zipline backtests with slippage/commissions on historical daily OHLCV) -> automated evaluation. Loop: Algorithm 1 fully autonomous; humans only set data universe/baselines/hyperparameters (Sec 6) -> fully automatic. Accumulation: feature map + rejected-strategy archive + islands with migration + curated insight repository (Sec 4-5) -> open-ended population or archive. Rounds: equities up to 150 generations (Table 4, Fig 5/12), futures up to 100 (Fig 9), optimum at Gen 20. Cost: not reported (only '5-10 LLM inferences per cycle', Sec 10; no backtest time). Reversibility: research-only backtest simulation, no real trades (Sec 12). Evidence: time-based train/val/test (Table 3), held-out test of same assets = in-task; futures is a separate in-domain run (Sec 8.3), not transfer; evaluations all authors' own. Models: ensemble of Qwen3-30B-A3B-Instruct-2507 and Qwen3-Next-80B-A3B-Instruct (Sec 5.1). Claim: no self-improvement/RSI claim for QuantEvolve itself (Sec 1). Venue: arXiv v1 21 Oct 2025, ACM-style formatting, no acceptance statement in PDF. Reading: full main text; Appendices A-B skimmed.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does the accumulated insight repository that the research agent reuses count as improving part of the system (R1), or are only external trading strategies improved (R0)?** (affects: self-reference depth; see Algorithm 1 line 19; Sec 5.3 research-agent inputs; Sec 5.5 Insight Management; Appendix A prompts)
+     - Option A: R1. Evidence: The insight repository I is accumulated across generations ('I <- I U {a}', Alg 1 line 19), curated into 'island-specific institutional memory' (Sec 5.5), and fed back as input (3) to the research agent for future hypotheses (Sec 5.3) - a growing experience/memory library the agent calls later, which the repo taxonomy maps to R1.
+     - Option B: R0. Evidence: The products are trading strategies (hypothesis + Python), i.e. external artifacts; the multi-agent system, its prompts (Appendix A) and the evolutionary loop never change - like AlphaEvolve and The AI Scientist (P003), which are R0 despite keeping reused archives.
+     - **Recommendation: A.** The insight memory is a genuine reused experience library (the taxonomy's R1 trigger), which distinguishes QuantEvolve from pure code optimizers. Choose R0 if, for consistency with P003/AlphaEvolve, you treat the insights as byproducts of evaluating external artifacts rather than a system component; that choice also flips 'criteria' (see next point).
+     - Annotator's choice: A (R1).
+
+  2. **Are the inclusion criteria 'closed loop; self-reference; accumulation', or only 'closed loop; accumulation' (R0 borderline)?** (affects: inclusion criteria; see Sec 4-5; Algorithm 1)
+     - Option A: closed loop; self-reference; accumulation. Evidence: Closed loop (generate->backtest->select, Alg 1) and accumulation (feature-map archive + insight memory reused later) are clear; self-reference holds if the reused insight memory is part of the system (the R1 reading).
+     - Option B: closed loop; accumulation. Evidence: If only external strategies are improved (the R0 reading), self-reference is not met and the paper is an R0 borderline case with accumulation, exactly like P002 ADAS and P003 The AI Scientist.
+     - **Recommendation: A.** This must stay in sync with the R decision in point 1: R1 -> keep self-reference; R0 -> drop it and treat as an R0 borderline+accumulation entry.
+     - Annotator's choice: A (closed loop; self-reference; accumulation).
+
+  3. **Is the demonstrated improvement in-task or cross-task?** (affects: evidence strength; see Table 3 (train/val/test split); Sec 7.4; Sec 8.3)
+     - Option A: in-task. Evidence: Each asset universe is evolved on its own training data, selected on its validation set, and reported on a held-out test period of the same assets (Table 3); the futures run is a separate in-domain evolution, not a transferred strategy.
+     - Option B: cross-task. Evidence: Sec 8.3 frames the futures run as 'scalability across asset classes' and 'cross-asset generalization-without manual recalibration of the framework', which could be read as the framework generalizing to a new domain.
+     - **Recommendation: A.** No single evolved strategy is tested on an unseen task; futures strategies are retrained on futures data, so it is a second in-task demonstration, not cross-task transfer, and all evaluations are the authors' own (not independently verified). Pick cross-task only if you count framework-level generalization as the unit of improvement.
+     - Annotator's choice: A (in-task).
+
+  4. **What verification cost should be recorded for one backtest evaluation?** (affects: verification cost; see Sec 6; Sec 10 'LLM Inference Cost')
+     - Option A: not reported. Evidence: The paper gives only '5-10 LLM inferences per cycle' (Sec 10) and no wall-clock time for a backtest or a generation.
+     - Option B: seconds to minutes. Evidence: Backtests are on daily OHLCV over a few years in Zipline, which in practice complete in seconds to minutes - but the paper does not state a time.
+     - **Recommendation: A.** The annotation rules forbid inferring cost from the kind of evaluator; record 'not reported' because no evaluation time is given, even though a daily backtest is clearly fast.
+     - Annotator's choice: A (not reported).
+
+  5. **Is the in-loop feedback 'automated evaluation' (backtest), or should 'simulation' be added for the Zipline market simulator?** (affects: feedback source; see Sec 4.3, 5.4, 6.3; Eq. 3)
+     - Option A: automated evaluation. Evidence: Strategies are kept only if they beat the incumbent on the backtest combined Score = SR + IR + MDD (Sec 4.3, Eq. 3); the taxonomy explicitly lists 'backtests' under automated evaluation.
+     - Option B: automated evaluation; simulation. Evidence: Zipline 'simulat[es] market mechanics (slippage, commissions)' (Sec 5.4), so the backtest engine is itself a market simulator.
+     - **Recommendation: A.** The rules place backtests under automated evaluation and reserve 'simulation' for physics/world/social simulators, so a historical-data backtest is automated evaluation; add simulation only if the maintainers want the market-mechanics simulator recorded separately.
+     - Annotator's choice: A (automated evaluation).
+
+  **Comparison with the existing list:** Most similar in method: P003 The AI Scientist (R0, automated evaluation + self-evaluation, open-ended archive, fully automatic) and P002 ADAS (R0, open-ended archive) - both optimizers producing external artifacts; QuantEvolve explicitly builds on AlphaEvolve and The AI Scientist (Sec 1-2). If treated as R0 it is fully consistent with P002/P003 (closed loop + accumulation, open-ended archive, automated evaluation, fully automatic) and differs only in the added reused insight memory, which is the single reason it could be R1. It is the first domain-4 (finance) entry; all existing rows are domains 0-2.
+
+  **Signals useful for the survey:** No self-improvement/RSI claim for the system itself (uses 'evolutionary'), unlike its cited lineage (DGM, The AI Scientist, AlphaEvolve). Honest reported failures useful for the survey: added complexity degrades out-of-sample performance past a point (futures gen >20 degrade; equity gen-80 pairs trading failed), low feature-map resolution causes premature convergence (Sec 9.1), acknowledged data-snooping risk and unvalidated hypothesis quality (possible post-hoc rationalization of data-mined patterns, Sec 10), and a small evaluation scope with non-SOTA baselines - a concrete example of overfitting/evaluator limits in an automated discovery loop.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
