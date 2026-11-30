@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #233. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: TextGrad: Automatic "Differentiation" via Text
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2406.07496
+
+# First released, YYYY-MM
+date: 2024-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 1;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Cross-subfield
+
+# Task: what the system does in the experiments
+task: Optimize variables of compound AI systems via LLM textual feedback: refine code (LeetCode-Hard), science/reasoning solutions (GPQA, MMLU), system prompts (BBH, GSM8k), drug molecules (DOCKSTRING SMILES) and radiotherapy treatment-plan hyperparameters
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: External artifacts optimized by a fixed optimizer: code, solutions, SMILES molecules, treatment-plan hyperparameters and system prompts
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2: 'Once implemented, the gradient operator for LLM calls are fixed throughout the framework for all applications' and 'TGD implementation is the same across all uses of the framework'; instance optimization treats external artifacts (code, molecules, solutions) as variables and prompt optimization optimizes the prompt of a separate model (gpt-3.5) using gpt-4o as the fixed gradient engine; the TextGrad optimizer never modifies itself (meta-learning the framework is listed as future work in Section 5)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; simulation; self-evaluation; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 3 to 12 iterations per task (code 5, solution QA 3, prompt 12, molecule 10, radiotherapy 5)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Lifts GPT-4o zero-shot GPQA 51% to 55% (reported SoTA) and MMLU-ML 85.7% to 88.4%, LeetCode-Hard completion 0.31 (Reflexion) to 0.36, and prompt-optimized gpt-3.5 on GSM8k 72.9% to 81.1% and Object Counting 77.8% to 91.9%; designs molecules and radiotherapy plans competitive with clinical ones in silico
+
+# Failures and limitations: as reported in the paper
+limits: Molecule and radiotherapy results are proof-of-concept with only in silico validation and the experimental/clinical test is out of scope (Section 5); the framework does not yet cover tool use or retrieval-augmented components (Section 5); LLM reliability in following natural-language constraints degrades with too many constraints (Section 2); optimization stability and adaptive-gradient/variance-reduction variants are left to future work (Section 5)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback varies by application: code (3.1) uses local unit-test results (automated evaluation) plus an LLM critique by the same model (self-evaluation); solution optimization (3.2) is 'self-supervised (does not depend on any ground truth)', i.e. pure self-evaluation; prompt optimization (3.3) optimizes gpt-3.5's system prompt using gpt-4o as the gradient engine (learned judge) and gates updates on validation accuracy vs ground truth (automated evaluation); molecule (3.4) uses AutoDock Vina docking (simulation) and QED; radiotherapy (3.5) uses the matRad numerical plan simulator and dose metrics (simulation). Loop fully automatic; users only supply the objective function (abstract). Accumulation: each iteration refines a single variable/prompt feeding the next, with optional momentum (Section 2) = multi-generation single lineage. Rounds per Tables/Sections 3.1-3.5. Cost: no time reported for any evaluation. Evidence in-task: instance optimization improves the test instances themselves and prompt optimization is scored on held-out test splits of the same benchmarks; no cross-task transfer, no independent verification. Claim: title/abstract frame it as an optimization framework, not RSI/self-improvement (Section 5 lists meta-learning the framework 'using methods such as TextGrad itself' only as future work). Venue: this is arXiv v1 (11 Jun 2024); a later peer-reviewed Nature 2025 version exists but is not this PDF. Reading: main text in full, appendices not read.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is TextGrad R0 (a fixed optimizer improving external artifacts) or R1 (because prompt optimization improves a reusable system prompt that is part of an AI system)?** (affects: self-reference depth; see Section 2 'Instance vs Prompt Optimization' and 'Optimization Techniques'; Section 3.3)
+     - Option A: R0. Evidence: The gradient operator and TGD are 'fixed throughout the framework for all applications'; instance optimization treats code/molecules/solutions (external artifacts) as variables, and the annotation rules state an optimizer that iteratively optimizes prompts, code or molecules without changing itself is R0. Criteria then = closed loop; accumulation (no self-reference).
+     - Option B: R1. Evidence: Section 3.3 optimizes a system prompt that 'works well across all the questions in a benchmark' and generalizes; the R1 category is explicitly 'Prompts, memory, skill and tool libraries', and the optimized prompt is a reusable component of the compound AI system. This would add self-reference to criteria.
+     - **Recommendation: A.** The annotation rules give an explicit borderline bullet: 'An optimizer iteratively optimizes prompts, code or molecules, and the optimizer itself does not change -> R0', which names exactly this case; the optimizer never modifies itself, matching ADAS (P002) and AI Scientist (P003). Choose R1 only if the confirmer regards the optimized system prompt as part of the system being improved rather than an external optimization target; even then, instance optimization (code/molecules/plans) is unambiguously R0, so R0 is the highest level the framework as a whole guarantees.
+     - Choice: A (R0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Which feedback sources drive the loop, given they differ across the five applications?** (affects: feedback source; see Sections 3.1-3.5)
+     - Option A: automated evaluation; simulation; self-evaluation; learned judge. Evidence: Code: local tests + same-model critique; solution QA: self-supervised LLM critique; prompt opt: gpt-4o feedback for gpt-3.5 (different model) + validation accuracy; molecule: Vina docking + QED; radiotherapy: matRad simulation.
+     - Option B: automated evaluation; simulation; self-evaluation. Evidence: If the gpt-4o-feeds-gpt-3.5 setup in 3.3 is treated as the system self-evaluating rather than a distinct learned judge, learned judge drops out.
+     - Option C: automated evaluation; self-evaluation. Evidence: If AutoDock Vina and matRad are read as 'automated evaluation' (computed scores) rather than 'simulation', only these two remain alongside self-evaluation.
+     - **Recommendation: A.** All four signals genuinely appear in different experiments and each drives its own loop; Vina/matRad are physics-based simulators (simulation) and 3.3 uses gpt-4o to critique a different model gpt-3.5 (learned judge). Narrow to option B if the confirmer counts the stronger-model feedback as self-evaluation of one system, or to C if docking/dose simulators are logged as automated evaluation.
+     - Choice: A (automated evaluation; simulation; self-evaluation; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Should the subfield be 'Cross-subfield' or an explicit list of the application subfields?** (affects: subfield; see Sections 3.1-3.5)
+     - Option A: Cross-subfield. Evidence: Experiments span Software engineering, Chemistry and materials, Biology and medicine, Mathematics and Physics, with no single subfield describing the paper.
+     - Option B: Software engineering; Chemistry and materials; Biology and medicine. Evidence: The three novel application demonstrations are code (3.1), molecules (3.4) and radiotherapy (3.5); the math/physics QA tasks mainly showcase the optimizer.
+     - Option C: Software engineering; Chemistry and materials; Biology and medicine; Mathematics; Physics and earth sciences. Evidence: Lists every application subfield that appears in Sections 3.1-3.5.
+     - **Recommendation: A.** The breadth (5 subfields across 2 domains) fits the 'Cross-subfield' rule, which exists for papers spanning many subfields. Prefer option B if the maintainers want to foreground the three headline application areas, or C for completeness at the cost of a long value.
+     - Choice: A (Cross-subfield). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should venue be 'arXiv preprint' or the peer-reviewed Nature 2025 publication?** (affects: publication status; see First page / arXiv metadata)
+     - Option A: arXiv preprint. Evidence: The downloaded PDF is arXiv:2406.07496v1 (11 Jun 2024) with no venue line.
+     - Option B: Nature 2025. Evidence: TextGrad was later published in Nature in 2025 ('Optimizing generative AI by backpropagating language model feedback'); the repo records the final venue for P002/P006 even when the link is arXiv.
+     - **Recommendation: A.** The annotated artifact is this v1 preprint, so 'arXiv preprint' is accurate for what was read; switch to 'Nature 2025' if the confirmer verifies the Nature publication and prefers to record the final venue as done for ICLR entries. I could not verify the Nature version from this PDF, so I did not assert it.
+     - Choice: A (arXiv preprint). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the verification cost 'not reported' or 'seconds to minutes'?** (affects: verification cost; see Sections 3.1-3.5)
+     - Option A: not reported. Evidence: No wall-clock time is given for any single evaluation; matRad is only called 'computationally expensive' without a figure.
+     - Option B: seconds to minutes. Evidence: Code/QA/prompt evaluations are a handful of LLM calls and local test runs, which are typically seconds to minutes, though the paper does not state this.
+     - **Recommendation: A.** The rules forbid inferring cost from the kind of evaluator, and the paper reports no time, so 'not reported' is correct. Choose 'seconds to minutes' only if the confirmer finds an explicit timing in the appendices (not read here).
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Should the domain tags include 0 (AI R&D itself) because prompt optimization improves an AI component?** (affects: domain tags; see Section 3.3; domain-tag rules)
+     - Option A: 1;2. Evidence: The experimental end-tasks are engineering (code) and natural-science/reasoning (chemistry, medicine, math, physics); TextGrad does not change its own scaffold/code and none of the 0-subfields (Agent self-improvement, Data and weight self-adaptation, Automated ML research) fits.
+     - Option B: 0;1;2. Evidence: The paper frames itself as 'optimizing compound AI systems' and prompt optimization improves an LLM's behavior, which could be read as AI-system improvement.
+     - **Recommendation: A.** Tag 0 requires the system to improve itself or the task to be AI R&D; TextGrad's optimizer is fixed and the end-tasks are application tasks, so 1;2 matches the rule. Add 0 only if the confirmer treats prompt optimization as improving an AI system in its own right, but note none of the 0-subfields describe it.
+     - Choice: A (1;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P002 ADAS (R0; automated evaluation; closed loop; accumulation; open-ended archive) and P003 The AI Scientist (R0; closed loop; accumulation) — both are fixed optimizers/pipelines that produce improved external artifacts without modifying themselves, exactly TextGrad's pattern, so R0 with criteria 'closed loop; accumulation' is consistent. Difference from ADAS/AI Scientist: TextGrad refines a single variable/prompt in one lineage (multi-generation single lineage) rather than maintaining a population archive, and its feedback set is broader (adds simulation and self-evaluation). The only place a higher R reading could arise is prompt optimization (Section 3.3), whereas ADAS and AI Scientist have no comparable self-component, so if anything TextGrad is at least as R0 as those two.
+
+  **Signals useful for the survey:** Useful survey signals: (1) The paper is framed modestly as an optimization framework, not as RSI/self-improvement, and explicitly lists meta-learning the framework 'using methods such as TextGrad itself' only as future work (Section 5) — a candidate for 'does not claim recursion'. (2) Solution optimization (Section 3.2) uses a purely self-supervised loss 'that does not depend on any ground truth' yet improves accuracy — a clean case of a self-evaluation-only loop that works but is in principle gameable. (3) Molecule and radiotherapy gains are in silico only (Vina/QED, matRad), with the authors stating experimental/clinical validation is out of scope — a gap between demonstrated and real-world evidence worth flagging for reliability analysis.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
