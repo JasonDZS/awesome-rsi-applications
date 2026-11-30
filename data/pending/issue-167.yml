@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #167. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-evolving AI agents for protein discovery and directed evolution
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2603.27303
+
+# First released, YYYY-MM
+date: 2026-03
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Biology and medicine
+
+# Task: what the system does in the experiments
+task: Multi-agent system (Principal Investigator, Machine Learning Specialist, Computational Biologist, Scientific Critic) that turns a natural-language prompt into protein-engineering workflows (literature/database retrieval, enzyme mining and discovery, directed-evolution mutational scanning) and autonomously synthesizes new predictive tools when it detects a capability gap
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's tool library: new predictive tools (LoRA-fine-tuned protein language models, Ridge/XGBoost-style regressors) packaged as MCP services and registered for reuse
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: R1 (growing tool/skill library the agent later calls). Autonomous Tool Creation section: "transforms static tool libraries into a dynamic repository ... packaging them as standard Model Context Protocol (MCP) services for future reuse"; Machine Learning Specialist: "registering them into the system library for immediate invocation by other agents". The models it fine-tunes are new tools in the library, NOT the agent's own reasoning weights (backbone is a fixed Claude-3.7-Sonnet), so it is not R3; the orchestration scaffold and role prompts do not change, so it is not R2.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On the authors' VenusAgentEval benchmark VenusFactory2 reaches a weighted Project-level score of 78.8% vs 18.2% for DeepSeek-V3.1; a self-synthesized allergenicity predictor reached 0.92 accuracy and 0.96 AUROC on a held-out set, and the system recapitulated the enzyme KbPETase (Tm 80.1 C, ~97x IsPETase activity at 50 C)
+
+# Failures and limitations: as reported in the paper
+limits: The paper reports few limitations of its own system; it notes deterministic research plans are needed to "minimize hallucinatory deviations during downstream execution". Reported weaknesses are of baselines: generalists collapse on long-horizon Project-level tasks (DeepSeek-V3.1 at 18.2%) and domain agents ProtAgent/SciToolAgent are architecturally rigid (<25% Question-level)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Backbone: fixed Claude-3.7-Sonnet (Selection of the Reasoning Backbone). R1 source: Autonomous Tool Creation and Self-Evolving Workflows + Machine Learning Specialist (Tool Registration). Feedback source: self-correction loop ("monitors runtime logs ... triggers a self-correction loop") and validation metrics (automated evaluation); Scientific Critic logical verification (self-evaluation, same backbone); the benchmark's GPT-4o-mini analyst+judge is final-eval only and not counted. Loop source: "without manual intervention"/"without human intervention", but VHH campaign has the human uploading first-round wet-lab data between phases ("the human researcher uploaded the results to the platform"). Accumulation source: "transforms static tool libraries into a dynamic repository"; "permanent, discoverable computational asset". Rounds: not reported (single-tool case studies). Cost: not reported (LoRA "two epochs", no times). Reversibility: software loop reversible; downstream wet-lab retryable at a cost. Evidence: author-run benchmark + case studies, LLM judges, no independent verification. Open questions in points to check: R0 vs R1 vs R3; tags 0;2 vs 2; accumulation open-ended vs single round; loop fully automatic vs semi-automatic; evidence in-task vs cross-task.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does the self-evolving tool synthesis reach? It fine-tunes protein language models (weights) and writes code, but the fine-tuned models become new tools in a library the agent calls, not changes to the agent's own reasoning model or scaffold.** (affects: self-reference depth; see Autonomous Tool Creation and Self-Evolving Workflows; Machine Learning Specialist (Tool Registration); Selection of the Reasoning Backbone)
+     - Option A: R1. Evidence: "transforms static tool libraries into a dynamic repository ... packaging them as standard Model Context Protocol (MCP) services for future reuse" and "registering them into the system library for immediate invocation by other agents" — a growing tool/skill library the agent later calls, which the annotation rules classify as R1.
+     - Option B: R0. Evidence: The synthesized predictors (e.g. an allergenicity model) are domain artifacts and the four-agent scaffold and role prompts never change; one could read the new tools as external artifacts like The AI Scientist's generated code (P003=R0).
+     - Option C: R3. Evidence: The Machine Learning Specialist "fine-tune[s] foundation models using parameter-efficient methods" (LoRA/DoRA/QLoRA), i.e. it updates weights and runs a training pipeline.
+     - **Recommendation: A.** R1 fits the rule 'A growing tool, skill or experience library -> R1' because the tools are registered into the registry the agents invoke. It is not R3: the weights trained belong to new library tools, not the agent's own fixed Claude-3.7 backbone, and the rule says to use the level actually achieved for the system itself. It is not R0 because, unlike The AI Scientist's idea/paper archive, these artifacts are tools the agent itself calls later. Choose R0 only if the confirmer judges the tools to be purely external deliverables; choose R3 only if the agent were shown updating its own reasoning model.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Does the paper belong in the list, and as a full entry or an R0 borderline (closed-loop-only) case? The self-evolving tool library is central, but cross-task reuse of accumulated tools is asserted rather than demonstrated.** (affects: inclusion; see Autonomous Tool Creation and Self-Evolving Workflows; case studies)
+     - Option A: include. Evidence: Meets closed loop ("closed-loop multi-agent system"), self-reference (grows the tool library it calls), and accumulation ("permanent, discoverable computational asset" / "dynamic repository" for "future reuse").
+     - Option B: include as R0 borderline case. Evidence: Only the closed loop and one-shot tool creations are actually demonstrated; no experiment shows a tool created in one task improving a later task, so accumulation+self-reference could be judged unproven.
+     - Option C: exclude. Evidence: If the synthesized tools are deemed external artifacts and the agent itself never changes, it would resemble a tool-using assistant rather than a self-improving system.
+     - **Recommendation: A.** The mechanism is explicitly a self-growing tool registry the agent reuses, which is the self-reference pattern the list collects; I recommend include as a full R1 entry. Fall back to the R0 borderline reading if the confirmer wants demonstrated (not just asserted) cross-task accumulation before granting self-reference+accumulation.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Should the paper carry the AI R&D (0) tag in addition to Natural sciences (2), given that the improvement is a tool library specialised entirely to protein science?** (affects: domain tags; see Abstract; Autonomous Tool Creation and Self-Evolving Workflows)
+     - Option A: 0;2. Evidence: The self-improvement is a growing agent tool library (subfield Agent self-improvement, domain 0), applied to protein discovery/directed evolution (domain 2); by analogy to P005 'self-improving coding agent' tagged 0;1;2.
+     - Option B: 2. Evidence: The agent only grows a protein-specific tool set and never changes its own scaffold/code; the rule notes work tied to a single application domain is not necessarily tag 0.
+     - **Recommendation: A.** The repository tags a self-improving agent with 0 plus its application domain (e.g. self-improving coding agent = 0;1), and here the R1 object is the agent's own tool library, so 0;2 with subfields 'Agent self-improvement; Biology and medicine' is consistent. Choose 2 only if the confirmer views the tool growth as purely a domain pipeline rather than agent self-improvement.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **How do improvements accumulate: an open-ended growing archive, or effectively single-round creations?** (affects: accumulation; see Autonomous Tool Creation and Self-Evolving Workflows; case studies)
+     - Option A: open-ended population or archive. Evidence: The tool registry is designed to grow open-endedly: "transforms static tool libraries into a dynamic repository"; each need becomes "a permanent, discoverable computational asset".
+     - Option B: single round. Evidence: Every reported case study synthesizes exactly one tool and uses it immediately; no experiment chains multiple accumulated tools across rounds.
+     - **Recommendation: A.** The system is architected as an append-only growing tool archive, matching 'open-ended population or archive'. If the confirmer weights demonstrated evidence over design intent, 'single round' is defensible since each case is a one-shot synthesis.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the loop fully automatic or semi-automatic? The self-evolving tool synthesis runs without intervention, but the directed-evolution campaign has the human upload wet-lab data mid-way.** (affects: loop automation; see Adaptive Directed Evolution of a VHH Antibody; allergenicity case)
+     - Option A: fully automatic. Evidence: "enabling open-ended discovery without manual intervention"; "autonomously fine-tuned it via LoRA for two epochs ... without human intervention" — the tool-synthesis/self-improvement loop runs unattended once prompted.
+     - Option B: semi-automatic. Evidence: In the VHH campaign "the human researcher uploaded the [first-round wet-lab] results to the platform to initiate the combinatorial optimization phase" — a person steps in at a fixed point.
+     - **Recommendation: A.** The self-improvement loop (tool library growth) is explicitly autonomous, so fully automatic describes the RSI mechanism. Choose semi-automatic if the confirmer treats the human's between-round wet-lab upload as part of the loop rather than application input.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Is the evidence in-task or cross-task? The system is a fixed scaffold (not trained on tasks) evaluated on the authors' own benchmark plus diverse real discovery tasks.** (affects: evidence strength; see Comparison with AI Agents; Protein Discovery case (KbPETase blind validation))
+     - Option A: in-task. Evidence: All quantitative results are on the authors' own VenusAgentEval benchmark, judged by their own GPT-4o-mini analyst/judge, with no independent verification and no ablation isolating the self-evolving benefit.
+     - Option B: cross-task. Evidence: The system is a scaffold not tuned on these tasks and succeeds on varied held-out campaigns, including a "blind validation benchmark" recapitulating KbPETase and VHH wet-lab correlations.
+     - **Recommendation: A.** Because the headline numbers come from the authors' own benchmark and judge with no independent evaluation and no isolation of the accumulation benefit, in-task is the conservative match (consistent with P003). Choose cross-task if the confirmer counts the blind recapitulation campaigns as generalisation evidence; it still would not reach 'independently verified'.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Closest listed paper is P003 (The AI Scientist) — also an autonomous scientific-discovery agent with feedback 'automated evaluation; self-evaluation' and a fully automatic loop, but P003 is R0 because its archive holds ideas/papers (external artifacts) and its pipeline never changes; VenusFactory2 grows a tool library it later invokes, one level up at R1 — the key difference to confirm. P005 (A Self-Improving Coding Agent) and P006 (Darwin Gödel Machine) are also 'Agent self-improvement' but R2 because they rewrite their own code/scaffold, whereas VenusFactory2 leaves its scaffold fixed and only extends a domain tool library, so R1 (not R2) is consistent. The feedback and loop values I assigned match how P003 was annotated for a comparable author-run scientific agent.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap worth noting for the survey: the paper claims a 'self-evolving' system but does not isolate the self-evolving contribution — there is no ablation and no experiment showing a tool created in one task raising performance on a later task, so accumulation/reuse is asserted rather than measured. The headline benchmark (VenusAgentEval, 78.8% Project-level) is author-built and scored by the authors' own GPT-4o-mini analyst+judge pipeline (self/learned-judge evaluation, no independent verification). Biological validations are retrospective recapitulations of already-known results (KbPETase enzyme; VHH antibody wet-lab correlation). The fine-tuning of protein language models is a likely source of confusion (looks like R3) but produces library tools, not updates to the agent's own reasoning model.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
