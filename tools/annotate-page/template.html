@@ -161,10 +161,10 @@ const $ = id => document.getElementById(id);
 const el = (tag, props = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v); } for (const c of [].concat(kids)) if (c != null) n.append(c); return n; };
 const MAX_CHARS = 150000, RETRY_CHARS = 60000, URL_LIMIT = 7000;
 const MULTI = { tags: ";", subclass: "; ", criteria: "; ", feedback: "; " };
-const KEYS = ["title","url","date","venue","tags","subclass","task","criteria","object","R","r_evidence","feedback","loop","accumulation","rounds","cost","reversibility","claim","evidence","result","limits","reading","confidence","notes"];
+const KEYS = ["title","url","date","venue","tags","primary","subclass","task","criteria","object","R","r_evidence","feedback","loop","accumulation","rounds","cost","reversibility","claim","evidence","result","limits","reading","confidence","notes"];
 const AREAS = new Set(["task","object","r_evidence","rounds","result","limits","notes"]);
 const SOURCED = ["R","feedback","loop","evidence"];
-const ZH = { title:"论文标题", url:"链接", date:"首发年月", venue:"发表状态", tags:"领域标签", subclass:"子类", task:"任务", criteria:"纳入标准", object:"改进对象", R:"自指深度", r_evidence:"自指深度的依据", feedback:"反馈来源", loop:"闭环程度", accumulation:"累积方式", rounds:"改进轮数", cost:"验证成本", reversibility:"失败可逆性", claim:"自称程度", evidence:"证据强度", result:"主要结果", limits:"失败与局限", reading:"阅读深度", confidence:"置信度", notes:"备注" };
+const ZH = { title:"论文标题", url:"链接", date:"首发年月", venue:"发表状态", tags:"领域标签", primary:"主领域", subclass:"子类", task:"任务", criteria:"纳入标准", object:"改进对象", R:"自指深度", r_evidence:"自指深度的依据", feedback:"反馈来源", loop:"闭环程度", accumulation:"累积方式", rounds:"改进轮数", cost:"验证成本", reversibility:"失败可逆性", claim:"自称程度", evidence:"证据强度", result:"主要结果", limits:"失败与局限", reading:"阅读深度", confidence:"置信度", notes:"备注" };
 const S = { text: "", origin: "", pages: 0, truncated: false, fields: {}, sources: {}, points: [], reason: "", scope: null, ready: false };
 let sample = null;
 
@@ -176,9 +176,14 @@ const canonical = u => { u = (u || "").trim(); return arxivId(u) ? `https://arxi
 const splitMulti = v => (v || "").split(/\s*[;；、]\s*/).map(x => x.trim()).filter(Boolean);
 const oneLine = v => String(v == null ? "" : v).replace(/\|/g, "/").replace(/\s+/g, " ").trim();
 const note = (cls, text) => el("div", { class: `note ${cls}`, text });
+// scripts/paperlib.py default_primary: tagged 0 -> 0; a single tag -> that tag; otherwise the annotator decides
+const defaultPrimary = tags => tags.includes("0") ? "0" : tags.length === 1 ? tags[0] : "";
+// after the tags change: the value they settle, or empty so that a judgement call is made afresh
+function syncPrimary() { S.fields.primary = defaultPrimary(splitMulti(S.fields.tags)); }
 
 function allowed(key) {
   if (key === "tags") return Object.keys(CFG.domains);
+  if (key === "primary") { const tags = splitMulti(S.fields.tags); return tags.length ? tags : Object.keys(CFG.domains); }
   if (key === "criteria") return CFG.criteria;
   if (key === "feedback") return CFG.feedback;
   if (key === "reading") return CFG.reading;
@@ -188,11 +193,15 @@ function allowed(key) {
 
 function validate() {
   const f = S.fields, e = [];
-  for (const k of ["title","url","date","tags","reading"]) if (!f[k]) e.push(`${ZH[k]}（${k}）必填`);
+  for (const k of ["title","url","date","tags","primary","reading"]) if (!f[k]) e.push(`${ZH[k]}（${k}）必填`);
   for (const k of KEYS) if (f[k] && /[|\n]/.test(f[k])) e.push(`${ZH[k]}（${k}）不能包含竖线或换行`);
   if (f.url && !/^https?:\/\/\S+$/.test(f.url)) e.push("链接不是合法的网址");
   if (f.date && !/^\d{4}(-\d{2})?$/.test(f.date)) e.push("首发年月应写成 YYYY-MM");
   if (f.R && !/^(R[0-4]|unclear)/.test(f.R)) e.push("自指深度应以 R0–R4 开头，或写 unclear");
+  const tagList = splitMulti(f.tags);
+  if (f.primary && !/^[0-4]$/.test(f.primary)) e.push("主领域应为一个 0–4 的数字");
+  else if (f.primary && tagList.length && !tagList.includes(f.primary)) e.push(`主领域 ${f.primary} 不在领域标签（${f.tags}）里`);
+  else if (f.primary && tagList.includes("0") && f.primary !== "0") e.push("带领域标签 0 的论文，主领域必须是 0");
   for (const k of ["feedback","criteria"]) for (const item of splitMulti(f[k])) if (!allowed(k).includes(item)) e.push(`${ZH[k]}里有不允许的取值：${item}`);
   for (const k of Object.keys(CFG.enums)) if (f[k] && !CFG.enums[k].includes(f[k])) e.push(`${ZH[k]}（${k}）的取值不在允许范围内：${f[k]}`);
   if (f.claim && !CFG.claims.some(c => f.claim === c || f.claim.startsWith(c + " ("))) e.push(`自称程度应为 ${CFG.claims.join(" / ")}，后面可以加括号说明`);
@@ -252,10 +261,11 @@ function buildPrompt(text, coverage) {
     "Reply with ONLY one JSON object: no prose before or after it, no code fence.",
     "## Annotation rules of the repository\n" + CFG.rules,
     "## Allowed values\n" + JSON.stringify({ tags: CFG.domains, subfields_by_tag: CFG.subfields, R_levels: CFG.levels, feedback: CFG.feedback, criteria: CFG.criteria, claim: CFG.claims, ...CFG.enums }),
-    "## Papers already in the list (calibrate against the closest ones)\n" + JSON.stringify(CFG.papers.map(p => ({ id: p.id, title: p.title, tags: p.tags, subclass: p.subclass, R: p.R, feedback: p.feedback, evidence: p.evidence, claim: p.claim }))),
+    "## Papers already in the list (calibrate against the closest ones)\n" + JSON.stringify(CFG.papers.map(p => ({ id: p.id, title: p.title, tags: p.tags, primary: p.primary, subclass: p.subclass, R: p.R, feedback: p.feedback, evidence: p.evidence, claim: p.claim }))),
     "## Hard rules\n" + [
       "All values in English. No '|' and no line breaks inside a value.",
       "tags: digits joined by ';' (e.g. \"0;1\"). subclass, criteria, feedback: allowed values joined by '; '. Only subfields listed for the chosen tags; never invent a subfield or any other value.",
+      "primary: a single digit, one of the tags. \"0\" whenever tags include 0; the tag itself when there is only one; otherwise the domain the experiments mainly serve (add a point when the paper leaves that open).",
       "R starts with R0..R4 (a short qualifier in parentheses is allowed) or is \"unclear\". date is YYYY-MM. cost is only what the paper reports, otherwise \"not reported\"; never infer it.",
       "Do not infer what the paper does not say. When you cannot decide, write \"unclear\" in the field and add a point.",
       "sources: for R, feedback, loop and evidence give the section or page and a short quotation from the paper. Put the R source in fields.r_evidence too; put the other sources and feedback details in fields.notes.",
@@ -305,6 +315,7 @@ function applyDraft(d, origin) {
   S.fields = {}; for (const k of KEYS) S.fields[k] = oneLine(f[k]);
   S.fields.url = canonical($("url").value);
   S.fields.tags = [...new Set((S.fields.tags.match(/[0-4]/g) || []))].sort().join(";");
+  S.fields.primary = defaultPrimary(splitMulti(S.fields.tags)) || (S.fields.primary.match(/^[0-4](?!\d)/) || [""])[0];
   for (const k of ["subclass","criteria","feedback"]) S.fields[k] = splitMulti(S.fields[k]).join("; ");
   const short = !S.text && ($("paste").value.trim().length < 4000);
   S.fields.reading = short ? "abstract only" : (S.truncated || !S.text ? "partial text" : "full text");
@@ -326,10 +337,10 @@ function control(k) {
   const v = S.fields[k] || "", set = val => { S.fields[k] = val; save(); renderSubmit(); };
   if (k in MULTI) {
     const cur = splitMulti(v), opts = [...new Set([...allowed(k), ...cur])];
-    return el("div", { class: "checks" }, opts.map(o => el("label", {}, [el("input", { type: "checkbox", id: `f-${k}-${o}`, checked: cur.includes(o), onchange: () => { const picked = [...document.querySelectorAll(`[id^="f-${k}-"]:checked`)].map(x => x.id.slice(`f-${k}-`.length)); set(picked.join(MULTI[k])); if (k === "tags") renderLedger(); } }), k === "tags" ? `${o} ${CFG.domains[o]}` : o])));
+    return el("div", { class: "checks" }, opts.map(o => el("label", {}, [el("input", { type: "checkbox", id: `f-${k}-${o}`, checked: cur.includes(o), onchange: () => { const picked = [...document.querySelectorAll(`[id^="f-${k}-"]:checked`)].map(x => x.id.slice(`f-${k}-`.length)); set(picked.join(MULTI[k])); if (k === "tags") { syncPrimary(); save(); renderSubmit(); renderLedger(); } } }), k === "tags" ? `${o} ${CFG.domains[o]}` : o])));
   }
   const opts = allowed(k);
-  if (opts) return el("select", { id: `f-${k}`, onchange: e => set(e.target.value) }, ["", ...new Set([...opts, v].filter(Boolean))].map(o => el("option", { value: o, selected: o === v, text: o || "（未填）" })));
+  if (opts) return el("select", { id: `f-${k}`, onchange: e => set(e.target.value) }, ["", ...new Set([...opts, v].filter(Boolean))].map(o => el("option", { value: o, selected: o === v, text: !o ? "（未填）" : k === "primary" ? `${o} ${CFG.domains[o] || ""}` : o })));
   if (AREAS.has(k)) { const t = el("textarea", { id: `f-${k}`, rows: 2, oninput: e => set(oneLine(e.target.value)) }); t.value = v; return t; }
   const list = k === "R" ? [...Object.keys(CFG.levels), "unclear"] : k === "claim" ? CFG.claims : null;
   const inp = el("input", { type: "text", id: `f-${k}`, list: list ? `dl-${k}` : null, oninput: e => set(oneLine(e.target.value)) }); inp.value = v;
@@ -338,7 +349,8 @@ function control(k) {
 function renderLedger() {
   const rows = [];
   for (const k of KEYS) {
-    const extra = k === "R" ? Object.entries(CFG.levels).map(([a, b]) => `${a} ${b}`).join(" · ") : null;
+    const extra = k === "R" ? Object.entries(CFG.levels).map(([a, b]) => `${a} ${b}`).join(" · ")
+      : k === "primary" ? "论文在综述里展开讨论的那一章：带 0 时为 0，只有一个标签时等于该标签，否则按实验的主要目的选（随领域标签自动更新）" : null;
     rows.push(el("div", { class: "k" }, [el("b", { text: ZH[k] }), el("code", { text: `${k} · ${CFG.labels[k]}` })]));
     rows.push(el("div", { class: "v" }, [control(k), extra ? el("span", { class: "hint", text: extra }) : null, S.sources[k] ? el("div", { class: "src", text: `出处：${S.sources[k]}` }) : null]));
   }
@@ -410,7 +422,7 @@ function restore() {
   try {
     const d = JSON.parse(localStorage.getItem("rsi-annotate-draft") || "null");
     if (!d || !d.fields || !d.fields.title) return;
-    Object.assign(S, d, { ready: true }); $("url").value = S.fields.url || ""; checkDup();
+    Object.assign(S, d, { ready: true }); if (!S.fields.primary) syncPrimary(); $("url").value = S.fields.url || ""; checkDup();
     $("s1msg").append(el("div", { class: "note info" }, ["已恢复上次没提交的草稿：" + S.fields.title + "。", el("button", { style: "margin-left:10px", text: "清空，重新开始", onclick: () => { try { localStorage.removeItem("rsi-annotate-draft"); } catch (err) {} location.reload(); } })]));
   } catch (err) {}
 }

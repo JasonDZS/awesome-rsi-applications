@@ -8,6 +8,8 @@ Handles .tsv data files and data/pending/*.yml annotation files. Only fields wit
 vocabulary are converted (status, tags-adjacent enums, feedback, criteria, subfield, venue,
 reading, ...). Free text (task, object, r_evidence, rounds, result, limits, notes, review_points)
 must be translated by a person; the script lists every field that still contains Chinese.
+A .tsv written before the primary-domain column existed comes out with that column empty; fill it
+in with scripts/migrate_primary.py.
 """
 import argparse
 import re

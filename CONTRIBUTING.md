@@ -53,7 +53,8 @@ r_evidence: Section 3.2, the agent edits its own Python code base directly
 
 While filling it in:
 
-- **Required:** title, link, first-release date, domain tags, reading depth. Fill in the other fields as far as you can.
+- **Required:** title, link, first-release date, domain tags, primary domain, reading depth. Fill in the other fields as far as you can.
+- **Primary domain** is the one domain, among the tags, whose chapter of the survey discusses the paper in full. It is `0` whenever the tags include 0, and the tag itself when there is only one; in both cases you may leave it empty and the scripts fill it in. A paper with several of domains 1–4 and no 0 needs a decision: the domain the experiments mainly serve (see [`annotation-rules.md`](.agents/skills/paper-reading/references/annotation-rules.md#primary-domain-primary)).
 - **Report your reading depth honestly.** If you read only the abstract, write `abstract only`. Such an annotation can be submitted, but it cannot be confirmed until the paper has been read in full.
 - **Do not infer.** Do not add what the paper does not say. If you cannot decide, write `unclear`; if the verification cost is not reported, write `not reported`.
 - **Cite the paper for every judgement.** For self-reference depth, feedback source, loop automation and evidence strength, give the section or page.

@@ -48,6 +48,8 @@ def build(body):
         row["url"] = sec.get(FORM["url"], "")
     if not row.get("tags"):
         row["tags"] = ";".join(re.findall(r"- \[[xX]\] ([0-4])", sec.get(FORM["tags"], "")))
+    if not row.get("primary"):
+        row["primary"] = pl.normalise({"tags": row["tags"]})["primary"]
     row["url"] = pl.canonical_url(row.get("url", ""))
     dropped = sorted(k for k in raw if k not in pl.PENDING_KEYS)
     return row, dropped

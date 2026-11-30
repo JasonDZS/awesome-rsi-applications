@@ -24,6 +24,9 @@ HELP = {
     "date": "First released, YYYY-MM",
     "venue": "Publication status: arXiv preprint, or venue and year",
     "tags": "Domain tags, one or more, separated by ; : " + ", ".join(f"{k} {v}" for k, v in pl.DOMAINS.items()),
+    "primary": "Primary domain, one digit: 0 if the tags include 0; the tag itself if there is only one; "
+               "otherwise the domain the experiments mainly serve. Left empty, it is filled in from the tags "
+               "where they settle it",
     "subclass": "Subfield(s), separated by ; . Use a subfield already in the README; "
                 "if none fits, raise it in review_points",
     "task": "Task: what the system does in the experiments",
@@ -80,6 +83,7 @@ def main():
         except (OSError, subprocess.CalledProcessError, ValueError):
             print("Could not read the issue (needs the gh CLI). Writing an empty template; "
                   "fill in the title and link by hand.", file=sys.stderr)
+    known["primary"] = pl.default_primary(known["tags"])
 
     path = pl.PENDING_DIR / f"issue-{args.issue}.yml"
     if path.exists():

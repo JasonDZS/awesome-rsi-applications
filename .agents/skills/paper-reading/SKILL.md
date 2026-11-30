@@ -34,7 +34,7 @@ Search `data/papers.tsv` and `data/pending/` by link and title. If the paper is 
 - What role do people play in the loop? How many rounds were run?
 - Where is the improvement shown: only on the tasks used for training or tuning, or on held-out or other tasks? Is there an independent evaluation?
 - What does the paper call itself: recursive self-improvement, self-improvement or self-evolving, or neither? Does it explicitly disclaim either?
-- What tasks are the experiments on, and which application domains do they belong to?
+- What tasks are the experiments on, and which application domains do they belong to? If they span several, which one are the results meant to advance?
 
 Also look for failures the paper reports itself: the evaluator being gamed, performance dropping after some rounds, goal drift.
 
@@ -59,6 +59,7 @@ Reading: <full text / partial text / abstract only>. <What was not read>
 | Field | Value | Source |
 | --- | --- | --- |
 | Domain tags | ... | Experimental tasks: Section x |
+| Primary domain | ... | Settled by the tags, or: the main purpose of the experiments, Section x |
 | Subfield | ... | |
 | Inclusion criteria | closed loop; self-reference; accumulation | |
 | What is improved | ... | Section x |
