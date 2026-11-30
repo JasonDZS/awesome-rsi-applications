@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #224. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Using a GPT-5-driven autonomous lab to optimize the cost and titer of cell-free protein synthesis
+
+# Link; prefer the arXiv abstract page
+url: https://doi.org/10.64898/2026.02.05.703998
+
+# First released, YYYY-MM
+date: 2026-02
+
+# Publication status: arXiv preprint, or venue and year
+venue: bioRxiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Biology and medicine
+
+# Task: what the system does in the experiments
+task: Optimize E. coli cell-free protein synthesis (CFPS) reaction compositions to minimize specific cost ($/g) while keeping/raising titer (g/L) for sfGFP, via iterative wet-lab experimentation on an automated cloud lab; the best composition is also tested on a panel of 12 other proteins
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: CFPS reaction compositions (reagent identities and concentrations) — external artifacts
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2: "GPT-5 only leveraged intrinsic knowledge stored in model weights to generate experimental reaction compositions" (Step 0, zero-shot) — weights are not updated across steps; Discussion: "We chose not to use GPT-5 to write the Catalyst protocols ... all Catalyst protocols were written by Ginkgo personnel" and GPT-5 is "constrain[ed] ... via the Pydantic schema, to produce experimental designs within a predefined operational envelope". The improved objects are CFPS reaction compositions (external artifacts), matching the R0 rule "an optimizer iteratively optimizes ... molecules, and the optimizer itself does not change"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 6 iterative steps (Step 0-5)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: The GPT-5-driven autonomous lab reduced sfGFP CFPS specific cost from $698/g (prior SOTA, Olsen 2025) to $422/g (40% reduction) while raising titer 27% (3.04 vs 2.39 g/L in 2-mL tubes), over 6 steps testing 29,527 reaction compositions in 6 months
+
+# Failures and limitations: as reported in the paper
+limits: LLM "heuristic" scoring did not clearly correlate with better designs and gains occurred even without scoring (Steps 3-4 random); only 6/12 other proteins reached titer visible by SDS-PAGE (9/12 by HiBiT), so per-protein re-optimization is needed; 2/480 plates had design flaws (a volume-overwrite and a unit-conversion bug), <1% hallucination; GPT-5's mechanistic rationales "require further experimental validation"; humans wrote all Catalyst protocols and GPT-5 was confined to a predefined envelope; the Step 3 performance jump was enabled by human-provided internet/computer/tools, the SOTA preprint, and human DNA-template/lysate process improvements, not the AI loop alone
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: real-world experiment — wet-lab sfGFP titer/cost returned to GPT-5 (Figure 1, Section 2). An LLM "principal investigator"-persona heuristic score (Steps 0-2) and a human-crafted rubric (Step 5) were used only to SELECT which Pydantic-validated designs to run, not to decide fitness, and "did not obviously correlate with superior designs" (Section 2) — so not counted as the deciding signal. Loop: semi-automatic — between-step human engineering (reagent sourcing, plasmid/lysate changes, scoring-method changes, k-means down-selection, providing the SOTA preprint and extra metadata); within a step the cloud lab is automated and human work is "primarily limited to ... reagents and consumables" (Section 2/3; Author Contributions: "ran the GPT-5 plate design experiments"). Accumulation: six sequential steps each build on all prior data (Section 2). Rounds: 6 steps / 480 plates / 29,527 compositions / 6 months (Section 2). Cost: 20 h (up to 30 h) incubation per plate (Section 4). Evidence: in-task on sfGFP vs external SOTA; weak 12-protein transfer (Section 2). Claim: no RSI/self-improvement wording in title/abstract. Reading: Supplementary Material (sections 7.x) not in the downloaded PDF. Open question: whether a human-orchestrated LLM self-driving lab with no self-reference should be listed at all (recommend include as R0 borderline, per the R0 rule covering optimizers that improve external molecules without changing themselves)
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should this paper be in the list at all? It is an LLM-driven self-driving lab with a closed loop over external biochemical recipes and no self-reference (the LLM/scaffold are never modified by the system), with heavy between-step human engineering.** (affects: inclusion; see Figure 1 and Section 2 (loop); Section 3 Discussion (GPT-5 confined to a predefined envelope; humans wrote all Catalyst protocols))
+     - Option A: include. Evidence: Meets closed loop (Figure 1: data "returned to GPT-5 ... [for] design of the next round") plus accumulation (each step uses prior data). The R0 rule explicitly covers "an optimizer [that] iteratively optimizes ... molecules, and the optimizer itself does not change". Consistent with P002/P003, which are R0 and listed.
+     - Option B: exclude. Evidence: Nothing in the system self-improves; it is a conventional LLM-in-the-loop active-learning/self-driving lab (the references cite many such "closed-loop" / "self-driving laboratory" works), and much of the gain came from human process engineering (plasmid, lysate, tool access, the SOTA preprint provided in Step 3).
+     - **Recommendation: A.** Include as an R0 borderline case: it clearly has a closed loop and accumulation, and the annotation rules place molecule-optimizing loops whose optimizer is unchanged at R0, matching listed R0 papers. Choose exclude if the maintainers decide pure application self-driving labs with no self-reference and this much human orchestration fall outside the list's scope.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the loop semi-automatic or human-in-the-loop, given the substantial human work between steps?** (affects: loop automation; see Section 2 and Section 3 Discussion; Author Contributions)
+     - Option A: semi-automatic. Evidence: "Human intervention ... was primarily limited to the preparation, loading and unloading of reagents and consumables"; the measured-titer fitness signal is automated/wet-lab, not human. People step in at fixed points (between steps).
+     - Option B: human-in-the-loop. Evidence: Between steps humans sourced and added reagents, switched the plasmid and improved lysate, changed the scoring method (heuristic/random/rubric), k-means-clustered and down-selected designs, and provided the SOTA preprint and extra metadata in Step 3 — contributions the paper credits for the Step 3 performance jump; Author Contributions: humans "ran the GPT-5 plate design experiments".
+     - **Recommendation: A.** Per the rules, human-in-the-loop requires people to be part of the feedback signal; here the deciding signal is the automated wet-lab titer, and humans intervene at fixed inter-step points, which is semi-automatic. Choose human-in-the-loop if the maintainers weigh the heavy inter-step human engineering as continuous participation in the loop.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which subfield (and whether to add domain tag 3) best fits a wet-lab CFPS optimization whose loop runs through the physical world?** (affects: subfield; see Abstract/Intro (CFPS as recombinant protein production); Section 4 (wet-lab execution))
+     - Option A: Biology and medicine. Evidence: CFPS is "a method for recombinant protein production" in E. coli lysate; the optimized target is a protein (sfGFP). Tag 2 (Natural sciences).
+     - Option B: Chemistry and materials. Evidence: The actual optimized object is a chemical reaction composition (buffers, salts, nucleotides, cofactors, concentrations), i.e. formulation chemistry. Tag 2.
+     - **Recommendation: A.** Biology and medicine fits best because the task is protein production. Chemistry and materials is defensible since GPT-5 optimizes a reagent formulation. Separately, note the loop runs through a physical wet lab, so the maintainers may consider adding tag 3; I recommend tag 2 only, since tag-3 subfields are robotics/embodied-learning and the task domain is a natural science.
+     - Choice: A (Biology and medicine). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What accumulation pattern best describes the six-step campaign?** (affects: accumulation; see Section 2 (Steps 0-5, each using prior data))
+     - Option A: multi-generation single lineage. Evidence: Six sequential steps, each informed by all prior experimental data, advancing one improving line of designs; no competing archive of agents with selection/branching.
+     - Option B: open-ended population or archive. Evidence: Each step tests a large, diverse population of thousands of compositions and a growing dataset is accumulated and provided to the model (29,527 compositions over 6 steps), resembling a growing archive.
+     - **Recommendation: A.** Multi-generation single lineage captures the six sequential improvement rounds along one line; there is no evolutionary population-with-selection of carried-forward artifacts. Choose open-ended population/archive if the accumulating experiment dataset is treated as an archive the model searches.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see Section 4 Materials and Methods (incubation times); Section 2 (campaign duration))
+     - Option A: hours. Evidence: Reactions are "incubated at 30C for 20 hours" (sometimes up to 30 h) per plate, then read — i.e. many hours but under a day for the dominant step.
+     - Option B: days to weeks. Evidence: Counting reagent-stock preparation, lysate fermentation (overnight growth plus fed-batch), plate setup, 20-30 h incubation and readout, a single end-to-end trustworthy evaluation spans roughly 1-2 days; the full campaign took 6 months.
+     - **Recommendation: A.** The explicitly reported bottleneck is the ~20 h incubation, which falls in the "hours" bucket. Choose days to weeks if the end-to-end turnaround including lysate/reagent preparation per evaluation is taken as the unit (it is close to the hours/days boundary).
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P003 The AI Scientist (R0; automated evaluation, self-evaluation; closed loop; accumulation; "not claimed", self-reference listed only as future work) — both are autonomous-discovery loops where the LLM optimizes external artifacts and never modifies itself. P002 ADAS (R0; automated evaluation; closed loop; accumulation; not claimed) — also an LLM optimizer over external artifacts. This paper is consistent with those (R0, closed loop; accumulation, not claimed) but differs in feedback source: it uses real-world wet-lab experiments rather than digital automated evaluation, and it is a pure application (biology, tag 2) with much heavier human orchestration than P002/P003 (tag 0). Unlike P004/P005/P006 (R2-R4 self-modifying agents), nothing here is self-referential.
+
+  **Signals useful for the survey:** Claim-vs-reality gap: the paper never claims self-improvement or RSI — it is explicitly framed as an "autonomous lab" doing "iterative optimization," making it a clean R0 datapoint (LLM optimizer over external molecules, optimizer unchanged). Reported failures useful for the survey: (1) the LLM "heuristic" scoring did not correlate with better designs and improvements occurred even with no scoring (Steps 3-4 random), undercutting the value of the in-loop LLM judge; (2) the biggest performance jump (Step 3) was driven by human-provided tools/internet, the competitor's SOTA preprint, and human wet-lab process changes (plasmid, lysate), not by the AI loop alone — a caution about attributing gains to the AI; (3) weak cross-protein transfer (only 6/12 proteins visibly produced); (4) rare but real design errors (volume overwrite, unit-conversion bug) caught only post-execution. Possible counterexample to "autonomous": humans wrote all lab protocols and ran the design experiments, so autonomy is bounded by a predefined Pydantic envelope.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
