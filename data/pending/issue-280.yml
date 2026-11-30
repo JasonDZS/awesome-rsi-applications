@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #280. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Agent Hospital: A Simulacrum of Hospital with Evolvable Medical Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2405.02957
+
+# First released, YYYY-MM
+date: 2024-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Biology and medicine
+
+# Task: what the system does in the experiments
+task: Doctor agents diagnose auto-generated patient agents in a hospital simulacrum (medical examination selection, diagnosis, treatment recommendation); evaluated in the virtual world and on the real MedQA USMLE benchmark
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The doctor agent's medical case base and experience base: a growing RAG memory of past successful cases and reflected rules from failures; the base LLM is frozen
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Doctor Agent Evolution: "our work uses proprietary LLMs as the base model of doctor agents, which are frozen during training and inference, we add two important modules to support agent evolution: medical case base and experience base" and "Medical case base and experience base grow with the increase of patient agents being treated." The agent only accumulates and retrieves memory; base weights never change -> R1 (memory/skill library), not R3.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; simulation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: up to 50,000 patient agents treated in the scaling study; up to 20,000 patients per department for training
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: GPT-4o doctor agents reach the top MedQA score (~93% vs 92.2% Medprompt, 88.2% base); in cardiology, rheumatic-heart-disease diagnosis rose from 9% (GPT-3.5 base) to 82%; respiratory diagnosis rose from ~66% to ~96% over the first ~10,000 patients
+
+# Failures and limitations: as reported in the paper
+limits: Base LLM frozen/non-evolvable; AI doctors recommend only high-level treatment plans; no cross-department consultation; risk of inheriting and amplifying data biases
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Method name MedAgent-Zero / paradigm SEAL (not to be confused with MIT's SEAL weight-editing paper). tags source: tasks are medical (domain 2, Biology and medicine); the hospital simulacrum is a workflow/world simulation, so tagged by task domain like AgentCourt (domain 4 Law) rather than domain 3. feedback: keep/discard signal is comparison with simulacrum-generated ground-truth decisions (automated evaluation) inside the Agent Hospital simulation (simulation). loop source: MedAgent-Zero "does not use any manually labeled data". accumulation source: Doctor Agent Evolution + Fig. 5b. evidence source: MedQA transfer, Scaling Laws in Evolution. cost: not reported (only relative-speed claim). Minor internal discrepancy: main text says 32 departments / 339 diseases, Appendix A says 21 departments / 339 diseases.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R1 (memory/skill library) or R0 (external artifacts only)?** (affects: self-reference depth; see Doctor Agent Evolution section and Appendix B.1)
+     - Option A: R1. Evidence: Each doctor agent has its own medical case base and experience base "utilized during reasoning through Retrieval-Augmented Generation (RAG)" (App. B.1); these bases are part of the agent and are reused in later rounds, and they "grow with the increase of patient agents being treated."
+     - Option B: R0. Evidence: One could argue the bases are just accumulated data (external artifacts) rather than part of the system, since the LLM weights never change.
+     - **Recommendation: A.** The case/experience base is retrieved into the agent's own reasoning prompt and reused on every later case, which is exactly the "growing memory / skill library" criterion for R1 (cf. P033 AgentCourt, P018 STELLA). Choose R0 only if one treats the retrievable memory as a dataset external to the agent.
+     - Annotator's choice: A (R1).
+
+  2. **What is the feedback signal inside the loop that decides whether an experience rule is kept?** (affects: feedback source; see Doctor Agent Evolution: rule keep/discard rule; Patient Agent Generation)
+     - Option A: automated evaluation; simulation. Evidence: A rule is kept only if the agent then "successfully treat[s] the patient agent by using this rule," judged against the simulacrum's ground-truth disease label, all inside the Agent Hospital simulation.
+     - Option B: automated evaluation. Evidence: The decisive signal is a match against a known ground-truth answer, which the rules define as automated evaluation; the simulation merely supplies the labels.
+     - Option C: simulation. Evidence: Treatment outcomes (recovery/complaint) and all ground truth are produced by the hospital world model, so the signal is entirely simulated.
+     - **Recommendation: A.** The keep/discard decision is a ground-truth comparison (automated evaluation) carried out within a world-model simulation, so both tags fit; drop "simulation" if the confirmer considers the synthetic ground truth to be plain automated evaluation.
+     - Annotator's choice: A (automated evaluation; simulation).
+
+  3. **Is accumulation an open-ended archive or a single-lineage, multi-generation process?** (affects: accumulation; see Doctor Agent Evolution and Fig. 5b)
+     - Option A: open-ended population or archive. Evidence: The case base and experience base are ever-growing retrievable libraries that expand monotonically over tens of thousands of patients (Fig. 5b).
+     - Option B: multi-generation single lineage. Evidence: There is a single doctor agent per department whose memory is improved step by step, which resembles a single evolving lineage (cf. Reflexion P036, AgentCourt P033).
+     - **Recommendation: A.** The object that accumulates is a growing retrievable archive of cases/rules (like VOYAGER's skill library and STELLA's tool library, both tagged open-ended archive), not discrete full-system generations. Choose single lineage if the confirmer weights the one-agent-per-department framing more heavily.
+     - Annotator's choice: A (open-ended population or archive).
+
+  4. **Is the evidence cross-task or in-task?** (affects: evidence strength; see Scaling Laws in Evolution; Fig. 5c)
+     - Option A: cross-task. Evidence: Agents are trained on synthetic simulacrum patients and improvement transfers to the held-out MedQA USMLE benchmark: "we do not use the training data of MedQA."
+     - Option B: in-task. Evidence: The headline virtual-world accuracy gains are measured on the same synthetic distribution the agents trained on; MedQA is still medical QA, a closely related task.
+     - **Recommendation: A.** MedQA is a separate, externally-built benchmark not used for tuning, which meets cross-task; it is authors'-own evaluation so not independently verified. Pick in-task if the confirmer views MedQA transfer as too narrow to count as a different task.
+     - Annotator's choice: A (cross-task).
+
+  5. **Should the paper be included in the list?** (affects: inclusion; see Whole paper)
+     - Option A: include. Evidence: Meets all three criteria: closed treatment cycle, a self-referential growing memory used in later reasoning, and accumulation across tens of thousands of patients.
+     - Option B: include as R0 borderline case. Evidence: If the memory is judged to be external data only, the paper would meet just the closed-loop criterion.
+     - **Recommendation: A.** The RAG memory is part of the agent and is reused across rounds, satisfying self-reference and accumulation, so a full include at R1 is warranted; fall back to R0 borderline only if the memory is reclassified as external.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar listed papers: P033 AgentCourt (domain 4 Law, R1, self-evaluation, evolvable retrievable knowledge bases, multi-generation, cross-task) and P018 STELLA (domain 0;2 Biomedicine, R1, self-evaluation, growing template/tool library, open-ended archive, in-task). Agent Hospital matches their R1 "growing retrievable memory, frozen base model" pattern; it is consistent with them except that its feedback is a ground-truth comparison inside a simulation (automated evaluation; simulation) rather than self-evaluation, and like AgentCourt it shows cross-task transfer (to MedQA). P036 Reflexion and P035 ForeDreamer are also comparable experience-memory agents (R1), both with cost "not reported" and "fully reversible", matching this annotation.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the paper invokes an "AlphaGo Zero"-style superhuman trajectory and "scaling laws of evolution," but the base LLM is frozen (so no weight-level self-improvement), improvement saturates after the first ~10,000 patients, and the only real-world transfer evidence is a modest MedQA gain (~93% vs 92.2% prior SOTA) on an author-run evaluation. The ground truth and patient data are all model-generated (potential circularity: the same family of LLMs generates patients, diagnoses, and the labels used to judge success). Useful as a self-evolving medical agent example where the "evolution" is purely RAG-memory accumulation.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
