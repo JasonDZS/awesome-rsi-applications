@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #74. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: FINCON: A Synthesized LLM Multi-Agent System with Conceptual Verbal Reinforcement for Enhanced Financial Decision Making
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2407.06567
+
+# First released, YYYY-MM
+date: 2024-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: NeurIPS 2024
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Economics and finance
+
+# Task: what the system does in the experiments
+task: Single-stock trading on 8 stocks and portfolio management on two 3-asset portfolios, using a manager-analyst multi-agent LLM system (GPT-4-Turbo) that distills multi-modal market data and updates investment beliefs by verbal reinforcement
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The manager (and selected analyst) agents' prompts: conceptualized investment beliefs updated across training episodes by textual-gradient-descent verbal reinforcement and stored in episodic memory, reused in later episodes and at test time
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 2.2: "All policies Πθ = ({πθi}, πθa) are parameterized by textual prompts θ ... By updating prompts via the risk-control component Mr, the whole system optimizes policies Πθ in a verbal reinforcement manner." Algorithm 1 (training): "Update the prompts by textual gradient-descent: θ ← Mr(θ, τ, meta prompt)." Sec 3.1.2: beliefs are "distilled into conceptual perspectives ... selectively back-propagated from the manager to relevant analyst agents" and stored in episodic memory (Sec 3.2). No change to agent code/scaffold or model weights is reported.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 4 training episodes
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: FINCON beats LLM and DRL baselines, e.g. TSLA single-stock cumulative return 82.9%/Sharpe 1.97 vs buy-and-hold 6.4%/0.15, and portfolio CR 113.8%/SR 3.27 vs Markowitz MV 12.6%/0.61; ablation: over-episode belief updates raise GOOG CR from -11.9% to 25.1% and portfolio CR from 28.4% to 113.8%
+
+# Failures and limitations: as reported in the paper
+limits: Multi-asset portfolio management raises hallucination (e.g. non-existent memory-event indices) due to longer, more complex context; limited to small portfolios; scaling to tens of assets while balancing context-length vs performance is left to future work
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R/object Sec 2.2, Sec 3.1.2, Algorithm 1. Feedback = automated evaluation (PnL/objective comparison between consecutive episodes, Eq. 2, Algorithm 1; within-episode CVaR/negative-PnL trigger, Sec 3.1.2); the LLM's self-critique/self-reflection generates the content of each belief update (Sec 3.1, Abstract "self-critique") but does not decide which episode is better, so self-evaluation is a candidate secondary source. Loop fully automatic during training (Algorithm 1); best-of-5-epoch test selection is outside the loop (Appendix A.14). Accumulation multi-generation single lineage (Fig. 8). Rounds = 4 training episodes (Sec 4.3, A.7.2). Cost not reported (no time/compute/API figures). Reversibility fully reversible for the reported backtests; real-money deployment would be retryable at a cost or irreversible. Claim not claimed (no self-improvement/recursive wording in title/abstract). Evidence in-task: test is a held-out time period of the same assets, authors' own eval, single data vendor, best-of-5-epoch selection. Backbone GPT-4-Turbo, temperature 0.3 (Appendix A.5). Code repo stated: github.com/The-FinAI/FinCon.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is FINCON's self-reference depth R1 (it improves the agents' own prompts/beliefs that it reuses) or R0 (a fixed optimizer Mr tunes prompts, analogous to an external-artifact optimizer)?** (affects: self-reference depth; see Sec 2.2, Sec 3.1.2, Algorithm 1; compare R0/R1 borderline rules in annotation-rules.md)
+     - Option A: R1. Evidence: The optimized prompts are the manager/analyst agents' own operating prompts and episodic-memory investment beliefs that the system itself uses to act in later episodes and at test time (Sec 2.2: policies are parameterized by prompts θ, updated via verbal reinforcement; Sec 3.2: beliefs stored in episodic memory and reused). This matches the rule 'a growing experience library the agent calls later -> R1'.
+     - Option B: R0. Evidence: A fixed risk-control component Mr acts as a prompt optimizer that edits θ by textual gradient descent and never itself changes (Algorithm 1; Table 1 analogy to a gradient optimizer), matching the rule 'an optimizer iteratively optimizes prompts ... and the optimizer itself does not change -> R0'.
+     - **Recommendation: A.** Unlike ADAS (R0), whose meta-agent produces separate external agents, the prompts FINCON edits are the running agents' own beliefs/memory that it reuses to make its own decisions, so the thing improved includes part of the system itself. Choose R0 if the confirmer judges the belief store to be an external optimization target rather than the agent's own reused memory.
+     - Annotator's choice: A (R1).
+
+  2. **Should FINCON be included, and if so as a full R1 case or only as an R0 borderline (closed-loop-only) case?** (affects: inclusion; see Inclusion criteria in annotation-rules.md; Algorithm 1)
+     - Option A: include. Evidence: Meets all three criteria: episodes evaluated by PnL drive the next belief update (closed loop); the updated beliefs are the agents' own prompts/memory (self-reference); beliefs accumulate across episodes (Fig. 8).
+     - Option B: include as R0 borderline case. Evidence: If the belief update is read as a fixed optimizer tuning prompts (external target), only the closed loop clearly holds, making it an R0 borderline case.
+     - Option C: exclude. Evidence: If the belief updates are judged to be ordinary per-episode prompt engineering with no genuine reuse of self-produced improvements, none of self-reference/accumulation would hold.
+     - **Recommendation: A.** The beliefs are stored in episodic memory and demonstrably carried and enriched across the 4 training episodes and into testing, so accumulation and reuse are real; include as a full R1 case. Fall back to the R0 borderline only if Q1 is resolved as R0.
+     - Annotator's choice: A (include).
+
+  3. **Is the in-loop feedback purely automated evaluation, or should self-evaluation also be listed because the LLM performs self-critique to form each belief update?** (affects: feedback source; see Sec 3.1.2, Algorithm 1, Abstract)
+     - Option A: automated evaluation. Evidence: Algorithm 1 decides which episode is better by comparing objective (PnL) values from a historical backtest, and within-episode adjustments trigger on CVaR drop / negative PnL - all computed from market outcomes.
+     - Option B: automated evaluation; self-evaluation. Evidence: The abstract and Sec 3.1.2 describe updating beliefs 'through self-critique', where the same LLM conceptualizes and attributes performance to produce the prompt update, so self-evaluation feeds the loop content.
+     - **Recommendation: A.** The signal that actually decides whether a change is kept is the PnL/objective comparison (automated evaluation); the LLM self-critique only authors the update text. Add self-evaluation if the confirmer counts the belief-conceptualization step as part of the deciding signal.
+     - Annotator's choice: A (automated evaluation).
+
+  4. **Do the title and abstract claim self-improvement, or only verbal reinforcement / self-critique (not a self-improvement claim)?** (affects: authors' claim; see Title and Abstract)
+     - Option A: not claimed. Evidence: Title/abstract use 'Conceptual Verbal Reinforcement', 'self-critique' and 'experience refinement' but never 'self-improvement', 'self-evolving' or 'recursive'.
+     - Option B: self-improvement. Evidence: The abstract frames the system as iteratively refining its own investment beliefs through self-critique to improve future decisions, which a reader may count as a self-improvement claim under 'and similar'.
+     - **Recommendation: A.** No explicit self-improvement/self-evolving/recursive wording appears, so 'not claimed' is the literal reading; choose 'self-improvement' if the confirmer treats self-critique + verbal reinforcement + experience refinement as an equivalent claim.
+     - Annotator's choice: A (not claimed).
+
+  5. **Should failure reversibility be 'fully reversible' (reported backtests) or flagged as higher-risk for real deployment?** (affects: failure reversibility; see Sec 4.1 (backtest setup), Appendix A.8)
+     - Option A: fully reversible. Evidence: All reported experiments are backtests on historical data with no real capital; a bad belief/prompt update is text and is simply discarded.
+     - Option B: retryable at a cost. Evidence: The system is designed for real trading decisions; if actually deployed, losing trades move real money, which is at best retryable at a cost (or irreversible).
+     - **Recommendation: A.** Reversibility is annotated from what the paper actually does (backtesting), which is fully reversible; note the real-deployment risk only in the signals/notes, not as the recorded value.
+     - Annotator's choice: A (fully reversible).
+
+  **Comparison with the existing list:** No finance paper and no R1 paper currently exist in the list, so FINCON would be the first of both. By mechanism it is closest to the self-improvement-via-experience family: P001 STaR (self-improvement loop, but R3 weights, automated evaluation, in-task) and P004 Gödel Agent / P005 SICA (self-referential agents, R2-R4). Those improve weights or code; FINCON improves only prompts/beliefs (R1), a lower depth. Its R0-vs-R1 tension mirrors how P002 ADAS and P003 AI Scientist were annotated R0 (fixed optimizer/meta-agent producing external artifacts) - but FINCON differs because the optimized prompts are the agents' own reused beliefs, which pushes it to R1. Feedback (automated evaluation), fully-automatic loop and in-task evidence are consistent with P001/P005.
+
+  **Signals useful for the survey:** Gap between claim and evidence: strong profit numbers (e.g. portfolio CR 113.8%) but only in-task backtests on a single data vendor, authors' own evaluation, and best-of-5-epoch test-phase selection (Appendix A.14) with no independent verification. Reported self-failures: multi-asset portfolios induce hallucination of non-existent memory-event indices from long context (Sec 4.2.2). Very short improvement horizon (4 episodes) and trading-action overlap converging to ~82% (Fig. 8), suggesting quick saturation. Real-money deployment would make the loop retryable-at-a-cost/irreversible even though the paper's backtests are fully reversible.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
