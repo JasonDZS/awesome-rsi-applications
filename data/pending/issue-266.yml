@@ -1,0 +1,117 @@
+# Annotation for the paper recommended in issue #266. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Help Without Being Asked: A Deployed Proactive Agent System for On-Call Support with Continuous Self-Improvement
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2604.09579
+
+# First released, YYYY-MM
+date: 2026-02
+
+# Publication status: arXiv preprint, or venue and year
+venue: FSE 2026 Companion (to appear)
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Deployed service agents
+
+# Task: what the system does in the experiments
+task: Proactive on-call support agent for a cloud platform: monitors analyst-customer chats, identifies in-scope customer questions, answers them via RAG, and continuously updates its knowledge base from resolved cases.
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's RAG knowledge base: question-answer pairs and extracted documents, maintained by Keep/Update/Delete operations.
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2 'Continuous Self-Improvement': 'enabling continuous refinement of its knowledge base'; Section 3.2.2 Keep/Update/Delete operations on knowledge-base entries; Section 4.1: 'It autonomously enriches its knowledge base from all the dialogues' (272,325 knowledge entries). The improved object is a retrieval knowledge base (memory/skill-library level), so R1; no scaffold code or model weights are modified.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: human review; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: human-in-the-loop
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported (continuous online learning over 10+ months; 131,433 on-calls processed, 272,325 knowledge entries collected, 136,234 proactive responses)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Ablation (Table 2): the self-improvement module raises proactive-answer accuracy from 0.154 to 0.591 (+282.6%) for the deployed Seed-1.6, with 60.3%-282.6% gains across 7 LLMs; question-identification F1w improves up to 203.2% (Table 1); 40.5% of on-calls received extended post-escalation assistance.
+
+# Failures and limitations: as reported in the paper
+limits: Unaccepted answers are ambiguous (not necessarily wrong), risking a conservative bias; performance strongly depends on the foundation model; real-time latency precludes multi-step reasoning/planning; autonomously extracted answers are initially context-constrained; evaluation limited to 300 non-sensitive on-calls; the loop handles answers only, not actions.
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: Accept button = human verification ('verified ground truth', Section 3.1.4/4.2.2); answer-review agent (Appendix A.3, same seed-1.6 model) decides Keep/Delete/Update from follow-up human dialogue = self-evaluation grounded in human analyst answers. Loop: humans (analysts/customers) continuously supply the feedback signal (Section 3.2). Accumulation: growing knowledge archive, Section 4.1. Rounds: continuous, Section 4.1 counts. Cost: requires humans (on-call participation). Reversibility: KB Keep/Update/Delete reversible but answers reach real customers. Result/evidence: Tables 1-2, 300-sample dataset, Section 4.2. Claim: Title/Abstract. Limits: Sections 6-7. LLM-as-a-Judge is used only for final Q3 evaluation (Section 4.3.2), not inside the loop.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does Vigil belong in the RSI list?** (affects: inclusion; see Abstract; Section 3.2; Section 4.1)
+     - Option A: include. Evidence: Closed loop (reviews each answer against follow-up dialogue and acts), self-reference (refines the RAG knowledge base it itself retrieves from), and accumulation (272,325 reusable knowledge entries over 10+ months) are all met; it is an R1 memory/knowledge-library self-improvement loop.
+     - Option B: include as R0 borderline case. Evidence: If one holds that the improved knowledge base is an external data artifact rather than part of the agent, only the closed-loop criterion is clearly met, making it an R0 borderline case.
+     - **Recommendation: A.** The knowledge base is retrieved and used by the agent to answer (RAG), so it is self-referential memory, not an external artifact; this matches how other R1 memory/library papers in the list are treated. Choose R0 only if the maintainers decide a retrieval KB counts as external.
+     - Annotator's choice: A (include).
+
+  2. **Is the self-improvement loop human-in-the-loop, semi-automatic, or fully automatic?** (affects: loop automation; see Section 3.2; Section 4.1)
+     - Option A: human-in-the-loop. Evidence: The feedback signals are continuous real human actions - customers/analysts clicking Accept and analysts giving follow-up resolutions - which the system harvests as ground truth (Section 3.1.4, 3.2.2).
+     - Option B: fully automatic. Evidence: Section 4.1 stresses 'automated, continuous self-improvement' and 'autonomously enriches its knowledge base'; no operator maintains the KB and the extract/update step runs without dedicated human intervention.
+     - Option C: semi-automatic. Evidence: Humans intervene only at fixed points (resolving escalated tickets, clicking Accept) rather than continuously steering the loop.
+     - **Recommendation: A.** Per the rules, humans being part of the feedback signal makes it human-in-the-loop, and here the signal is literally the analysts' and customers' on-call behaviour. Choose fully automatic if the maintainers treat passively-harvested user signal as environment feedback rather than human-in-the-loop participation (note this differs from most R1 rows, which are fully automatic).
+     - Annotator's choice: A (human-in-the-loop).
+
+  3. **What are the feedback source(s) inside the loop?** (affects: feedback source; see Section 3.1.4, 3.2.2; Appendix A.3)
+     - Option A: human review; self-evaluation. Evidence: Accept clicks are 'verified ground truth' (human review); the Keep/Delete/Update decision is made by a seed-1.6 review agent (the same model that generated the answer) analysing the follow-up dialogue (self-evaluation).
+     - Option B: human review. Evidence: The decisive correctness signal is always human-origin: the Accept click and the human analyst's follow-up resolution; the LLM only parses that human signal.
+     - Option C: self-evaluation. Evidence: For unaccepted answers the system relies on an LLM review agent to judge Keep/Delete/Update (Section 3.2.2, Appendix A.3).
+     - **Recommendation: A.** Both signals are present: explicit human verification (Accept) plus an LLM reviewing its own answers against human follow-ups. Drop self-evaluation (option B) if the review agent is regarded as merely transcribing the human analyst's answer rather than scoring; note that including self-evaluation makes it the weakest source for reliability.
+     - Annotator's choice: A (human review; self-evaluation).
+
+  4. **What verification cost should be recorded?** (affects: verification cost; see Section 3.2, 4.2.2)
+     - Option A: months or longer, or requires humans. Evidence: A trustworthy per-answer signal requires real human on-call participation (analyst resolution or customer Accept), which cannot be obtained without humans.
+     - Option B: not reported. Evidence: The paper never states a verification-cost figure or latency for obtaining the learning signal.
+     - Option C: seconds to minutes. Evidence: Within a live on-call the Accept click or analyst follow-up typically arrives during the same short session.
+     - **Recommendation: A.** The signal inherently requires humans, which the enum bundles under 'months or longer, or requires humans'. Choose 'not reported' if the maintainers prefer to record only explicitly stated costs and not infer the human requirement from the loop design.
+     - Annotator's choice: A (months or longer, or requires humans).
+
+  5. **Which domain tag(s) apply?** (affects: domain tags; see Abstract; Section 4.1)
+     - Option A: 4. Evidence: The task is deployed customer on-call support for a cloud platform, matching the 'Deployed service agents' subfield under domain 4 (Social sciences).
+     - Option B: 4;1. Evidence: The support concerns a cloud software/engineering platform (databases, SDKs, STS tokens, service outages), arguably an engineering domain as well.
+     - **Recommendation: A.** The matching subfield 'Deployed service agents' sits under domain 4, and the loop runs through a deployed service rather than engineering artifact discovery. Add tag 1 only if the maintainers consider cloud-ops support an engineering-domain task.
+     - Annotator's choice: A (4).
+
+  **Comparison with the existing list:** Most similar listed rows are the R1 memory/knowledge-library agents: P035 (0;4 Forecasting, R1, open-ended archive, fully reversible, in-task), P037/P041/P034 (domain 4 Economics/finance, R1), and P033 (Law, R1, self-evaluation). Vigil matches them on R1 and open-ended-archive accumulation, and like them is in-task. It differs on two fields: those rows are nearly all 'fully automatic' with automated-evaluation/self-evaluation signals, whereas Vigil is a real production deployment whose feedback signal is continuous human on-call interaction (hence human-in-the-loop and requires-humans cost) and whose outputs reach real customers (retryable at a cost rather than fully reversible). No existing row uses the 'Deployed service agents' subfield yet, so these differences are consistent with it being the first deployed-service R1 example rather than contradictions.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper claims continuous 'self-improvement' but evidence is in-task only - an ablation on 300 non-sensitive production samples scored by the authors' own human labels and an LLM-as-a-Judge, with no independent verification. The headline 60-282% gains are inflated by very weak w/o-self-improvement baselines (accuracy 0.154-0.389). Reported failure modes useful for the survey: ambiguity of implicit negative feedback causing a conservative bias in knowledge retention; strong dependence on foundation-model capability; a hard latency ceiling that forbids multi-step reasoning in the loop; and the loop being limited to answering (not acting), i.e. not yet 'fully closing the loop' (Section 7). It is a rare example of a long-horizon (10+ month) deployed R1 loop driven by real human operational signal.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
