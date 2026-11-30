@@ -16,13 +16,13 @@ Work that has only a closed loop is a borderline case and gets `R0`. A paper tha
 
 One or more, written like `0;2`.
 
-- **0 AI R&D itself**: general-purpose AI that improves itself, not tied to one application domain. Applies when the task itself is AI research and development, or when what changes is the agent's own scaffold, code or improvement process. Work that only trains a policy for one application domain (such as a robot policy) is not tagged 0.
+- **0 AI R&D itself**: general-purpose AI that improves itself, not tied to one application domain. Tag 0 only when (a) the task itself is AI research and development (ML research, building or optimizing agents, training general-purpose models), or (b) what changes is the scaffold, code or improvement process of a general-purpose agent, shown by evaluation that is not confined to one application domain. Do not tag 0 when the system is a domain agent that accumulates its own memory, skills or tools (a biology, chemistry, robotics, forecasting or theorem-proving agent), or when the weights being trained are those of a domain model (a theorem prover, an RTL or algorithm-design policy, a forecaster, a robot policy), even if the paper describes its method as general. Judge by what is actually improved and evaluated, not by how general the method is said to be.
 - **1 Engineering**: software engineering, algorithm discovery, chip design and systems optimization. The loop runs only through digital environments.
 - **2 Natural sciences**: mathematics, chemistry and materials, biology and medicine, physics and earth sciences.
 - **3 Physical and embodied systems**: the loop runs through the physical world or a simulation of it. Embodied agents in game environments also belong here.
 - **4 Social sciences**: economics and finance, social simulation, forecasting, deployed service agents, policy and education, law.
 
-Domain 0 and domains 1–4 are not mutually exclusive. A self-improving coding agent is tagged `0;1`. Tag 1–4 by the domain of the experimental tasks; a paper with experiments in three domains gets three tags.
+Domain 0 and domains 1–4 are not mutually exclusive. A self-improving coding agent is tagged `0;1`. A self-evolving biomedical agent is tagged `2` only: how it improves itself is recorded in the self-reference depth and the improved object, not in the domain tag. Subfields of domain 0 are used only on papers tagged 0. Tag 1–4 by the domain of the experimental tasks; a paper with experiments in three domains gets three tags.
 
 ## Subfield (subclass)
 
