@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #206. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: EvolveTrade: Experience-Driven Policy Refinement for Self-Evolving LLM Trading Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.17632
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Economics and finance
+
+# Task: what the system does in the experiments
+task: Daily portfolio allocation (target percentage weights) over 15 US blue-chip stocks plus cash in a daily-close backtest simulation based on LiveTradeBench, across six post-cutoff one-month market regimes and a 50-trading-day run
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The trading agent's tool-use policy, implemented as its natural-language system prompt (a text-parameterized policy); the backbone LLM and tool interfaces are left unchanged
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3 and Section 1: the only object learned is the agent's natural-language system prompt / tool-use policy, which the same agent reuses on later days; the LLM weights and tools are untouched
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Policy updated every N=5 trading days: about 4 refinements per one-month run and about 10 over the 50-trading-day run; Table 3 also tests 1/3/5/7-day intervals
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Over a 50-trading-day GPT-5-mini run EvolveTrade reaches Sharpe 4.00 / cumulative return 10.56% vs the Static Tool-Calling Agent's 2.94 / 8.88% (best of all baselines); across six one-month post-cutoff regimes it is the best LLM method on SR and CR in 3 model-regime pairs (e.g. GPT-5-mini Sep 2025 CR 6.84% vs 4.86%), while fixed-policy agents remain stronger in 2
+
+# Failures and limitations: as reported in the paper
+limits: Fixed-policy baselines remain stronger in 2 of the model-regime pairs (e.g. GPT-5-mini Apr 2025 drawdown, Gemini Apr 2026); the policy-update interval is fixed throughout each run (dynamic scheduling left to future work); daily updates overfit short-horizon noise and give the lowest SR/CR (Table 3); repeated updates lengthen the policy (mitigated by periodic consolidation, Fig. 6); transaction-cost estimates omit slippage, market impact and liquidity (Appendix D)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Tags/domain: Section 6.1 investment universe is 15 US blue-chip stocks + cash -> Economics and finance (4); not tagged 0 because the improved object is a domain-specific trading policy. R/self-reference: Section 1 "the LLM refines its own tool-use policy from its own trading experience" and "The only object EvolveTrade learns is the policy text itself ... without retraining the model or modifying its tools"; Section 3 "The policy is implemented as the natural-language system prompt" -> R1. Feedback: Section 5.1 post-trade feedback g_t = daily portfolio return, per-asset returns, allocations and portfolio state, from a daily-close backtest (Section 6.1, LiveTradeBench) -> automated evaluation; the Policy Agent that rewrites the prompt shares the Trading Agent's backbone (Section 6.1 "the Trading Agent and Policy Agent sharing a backbone within each run"), so a self-evaluation reading is possible. Loop: Eq (5) f_update is an LLM call with a fixed update instruction (Iupdate); people only write the initial policy template and update prompt (Appendix G) -> fully automatic. Accumulation: Eq (4) pi_{kN+1} = f_update(pi_{kN}, B_k), single evolving policy text (Fig. 6) -> multi-generation single lineage. Rounds: N=5 (Section 6.1); ~4 refinements per one-month run, ~10 over the 50-day run; Table 3 tests 1/3/5/7-day intervals. Cost: no running/evaluation time reported -> not reported. Reversibility: backtest simulation + text policy -> fully reversible. Evidence: Section 6.1 same trading task over post-cutoff time periods (in-task), authors' own evaluation, 3 runs each, no independent verification. Reading: full main text; Appendices A-G not read closely.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is improving the trading agent's own system prompt R1 (a prompt the agent reuses), or R0 (an external artifact produced by a separate optimizer)?** (affects: self-reference depth; see Sections 1, 3, 5; annotation-rules R table and the 'optimizer optimizes prompts -> R0' borderline)
+     - Option A: R1. Evidence: Section 3: "The policy is implemented as the natural-language system prompt that guides the agent's tool use"; Section 1: "The only object EvolveTrade learns is the policy text itself" — the agent's own operating prompt, reused on later days, which the rules list under R1 (prompts/memory/skill libraries).
+     - Option B: R0. Evidence: annotation-rules borderline: "An optimizer iteratively optimizes prompts ... and the optimizer itself does not change -> R0." The Policy Agent rewrites the prompt and never changes itself, so the refined policy could be read as an external artifact the optimizer produces.
+     - **Recommendation: A.** The improved object is the trading agent's own operating system prompt, reused by the same agent on later days; the rules list prompts explicitly under R1, and the paper frames it as the LLM refining 'its own' policy. The R0 'optimizer optimizes prompts' case fits methods whose optimized prompt targets a separate downstream task. Choose R0 (and the R0-borderline inclusion below) only if the confirmer judges the policy text to be an external artifact rather than part of the agent.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be included as a full entry, or only as an R0 borderline (closed-loop-only) case?** (affects: inclusion; see Sections 1, 5; inclusion-criteria definitions)
+     - Option A: include. Evidence: Meets all three criteria if the policy is R1: closed loop (Eq 4 refinement from realized feedback), self-reference (improves its own system prompt), accumulation (policy carried forward across batches, Fig. 6).
+     - Option B: include as R0 borderline case. Evidence: If the policy prompt is treated as an external artifact (optimizer view, see R question), only the closed loop is clearly met, making it an R0 borderline case.
+     - **Recommendation: A.** Inclusion follows the R decision. If R1 stands, all three criteria are met and it is a full include; it drops to an R0 borderline case only if the prompt is judged an external artifact. Recommend full include.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the in-loop feedback purely automated evaluation (realized backtest returns), or should self-evaluation be added because the same-backbone Policy Agent interprets the traces?** (affects: feedback source; see Sections 5.1, 5.2, 6.1)
+     - Option A: automated evaluation. Evidence: Section 5.1: feedback g_t is "the daily portfolio return, the per-asset returns ... and portfolio state" from a daily-close backtest (Section 6.1); backtests are automated evaluation.
+     - Option B: automated evaluation; self-evaluation. Evidence: Section 6.1: "the Trading Agent and Policy Agent sharing a backbone within each run" — the same model reads its own traces and decides "which aspects of the current prompt most contributed to good or poor performance" (Section 5.2), which could count as self-evaluation.
+     - **Recommendation: A.** The signal driving each update is the realized portfolio return from the backtest (automated evaluation); the Policy Agent conditions on that ground-truth return rather than scoring candidates, and no update is ever rejected, so a separate self-evaluation signal is not clearly in the loop. Add self-evaluation if the confirmer counts the same-backbone Policy Agent's performance attribution as a feedback signal.
+     - Choice: A (automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the paper be tagged 4 (Economics and finance) only, or 0;4 (also Agent self-improvement)?** (affects: domain tags; see Section 6.1; domain-tag rules)
+     - Option A: 4. Evidence: Section 6.1: trading over "15 major US blue-chip stocks ... and a cash component"; the improved policy is entirely a trading strategy, tied to one application domain.
+     - Option B: 0;4. Evidence: Section 1: "the LLM refines its own tool-use policy from its own trading experience" — a self-improving agent, which could warrant domain 0 (Agent self-improvement).
+     - **Recommendation: A.** The rules tag 0 only for general-purpose self-improvement 'not tied to one application domain' and exclude policies for a single domain; EvolveTrade's policy is wholly a trading strategy, so tag 4. Use 0;4 only if the maintainers decide self-evolving an agent's own prompt counts as Agent self-improvement regardless of domain.
+     - Choice: A (4). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Section 6.1; Table 1; evidence-strength rules)
+     - Option A: in-task. Evidence: Section 6.1: all evaluations are the same daily-trading task on post-cutoff time periods; held-out time periods count as in-task; evaluations are the authors' own.
+     - Option B: cross-task. Evidence: Six distinct market regimes and two backbones (Table 1) could be read as generalization across settings.
+     - **Recommendation: A.** Different market regimes are held-out time periods of the same trading task (the rules count held-out periods as in-task), and there is no independent evaluator, so in-task. Choose cross-task only if different regimes/backbones are treated as genuinely different tasks.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** The list currently holds only domain-0 self-improving agents (P001-P006). EvolveTrade would be the first finance (domain 4) entry and the first whose improved object is a prompt (R1). Closest in mechanism are P005 (SICA) and P006 (Darwin Godel Machine): both are closed, fully-automatic, accumulating loops where an agent improves itself under automated evaluation — but both edit their own code (R2) and maintain open-ended archives, whereas EvolveTrade edits only its system-prompt policy (R1) in a single lineage. Its automated-evaluation feedback and fully-automatic loop are consistent with how P005/P006 were annotated; it differs in depth (R1 vs R2), accumulation (single lineage vs archive) and evidence (in-task vs P006's cross-task). P002 (ADAS) is the relevant R0 counterpoint for the self-reference question.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: framed as "self-evolving" but gains are regime-dependent — fixed-policy agents win 2 of the model-regime pairs, results are in-task (same task, held-out periods), authors' own backtests, no independent verification, 3 runs each. The paper reports self-evolution can hurt: daily updates give the lowest SR/CR (overfitting short-horizon noise, Table 3) and the policy text tends to bloat (Fig. 6). Useful for the survey as a borderline R1 "prompt self-evolution" case and a counterpoint that online self-evolution does not uniformly beat a static prompt. Also a clean example of the R0-vs-R1 line (optimizer rewriting an agent's own prompt).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
