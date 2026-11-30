@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 111 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 112 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 111 / 111.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 112 / 112.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 111 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 112 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -24,7 +24,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 
 | Domain | R0 | R1 | R2 | R3 | R4 | Unclear | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0. AI R&D itself | 6 | 18 | 16 | 16 | 5 | 0 | 61 |
+| 0. AI R&D itself | 6 | 19 | 16 | 16 | 5 | 0 | 62 |
 | 1. Engineering | 3 | 5 | 11 | 2 | 3 | 0 | 24 |
 | 2. Natural sciences | 10 | 25 | 3 | 8 | 4 | 0 | 50 |
 | 3. Physical and embodied systems | 3 | 10 | 3 | 13 | 1 | 0 | 30 |
@@ -68,7 +68,7 @@ R0 marks a borderline case. R0–R4 is not the same scale as the L0–L5 levels 
 
 ## Papers
 
-### 0. AI R&D itself (61)
+### 0. AI R&D itself (62)
 
 General-purpose AI that improves itself, not tied to one application domain. May be tagged together with domains 1–4.
 
@@ -77,6 +77,7 @@ General-purpose AI that improves itself, not tied to one application domain. May
 | P001 | [STaR: Bootstrapping Reasoning With Reasoning](https://arxiv.org/abs/2203.14465) (also 2) | 2022-03 | Data and weight self-adaptation; Mathematics | Model weights, fine-tuned on self-generated rationales; each iteration retrains from the original model | R3 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P046 | [Large Language Models Can Self-Improve](https://arxiv.org/abs/2210.11610) (also 2) | 2022-10 | Data and weight self-adaptation; Mathematics | Model weights, fine-tuned on self-generated CoT reasoning paths selected by self-consistency (no ground-truth labels) | R3 | self-evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
 | P036 | [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366) (also 1, 3) | 2023-03 | Agent self-improvement; Software engineering | Episodic long-term memory of verbal self-reflections appended to the agent's context; no weight updates | R1 | automated evaluation; self-evaluation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
+| P112 | [ExpeL: LLM Agents Are Experiential Learners](https://arxiv.org/abs/2308.10144) | 2023-08 | Agent self-improvement | A library of natural-language insights (maintained by ADD/EDIT/UPVOTE/DOWNVOTE) and an experience pool of successful trajectories, both retrieved into the agent prompt at inference; no model weights are updated | R1 | automated evaluation; self-evaluation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P048 | [Large Language Models as Optimizers](https://arxiv.org/abs/2309.03409) (also 2) | 2023-09 | Automated ML research; Mathematics | Natural-language prompts (optimized instructions) in the main application, and candidate solutions (regression coefficients, TSP tours) in the case studies; the optimizer LLM itself is not modified | R0 | automated evaluation | fully automatic | cross-task | not claimed | full text | ✅ @JasonDZS |
 | P049 | [Promptbreeder: Self-Referential Self-Improvement via Prompt Evolution](https://arxiv.org/abs/2309.16797) (also 2) | 2023-09 | Agent self-improvement; Mathematics | Prompts: task-prompts, the mutation-prompts that generate them, and few-shot context examples | R4 (limited to the prompt level) | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P010 | [Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation](https://arxiv.org/abs/2310.02304) (also 1) | 2023-10 | Agent self-improvement; Algorithm discovery | The improver scaffolding program itself (its own Python code that queries the LM to generate and select improvements) | R4 (limited to the scaffold/code level; the underlying LM is unchanged) | automated evaluation | fully automatic | cross-task | RSI (states it is not full RSI because the LM is unchanged) | partial text | ✅ @JasonDZS |
