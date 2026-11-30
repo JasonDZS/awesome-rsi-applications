@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #180. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Autonomous heterogeneous catalyst discovery with a self-evolving multi-agent digital twin
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2606.05050
+
+# First released, YYYY-MM
+date: 2026-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chemistry and materials
+
+# Task: what the system does in the experiments
+task: From a bulk crystal and a natural-language reaction description, autonomously build a condition-aware digital twin of a working catalyst (facet ranking, surface reconstruction, UniMech pathway discovery, NEB transition-state barriers, microkinetics); validated on seven gas-solid benchmarks and used to design propane-dehydrogenation catalysts
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Persistent external memory for Agents 4/5: a case bank, distilled KnowledgeBank rules and SkillBank templates, plus a trained parametric retriever and an epsilon-greedy workflow-strategy bandit; the foundation LLM weights are not changed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: R1 (growing experience/skill library) — Sec 2.3; note Sec 4.5 trains a parametric retriever and bandit on self-generated triples, which could argue R3
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: simulation; automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 60 RL episodes (each aggregates 10 design-validation runs) over 600 catalytic surfaces; inner feedback-and-reject loop iterates up to 10 times per endpoint
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: A memory-augmented RL loop raises held-out NEB-endpoint PASS rate from 41.2% to 83.5% over 60 episodes across 600 surfaces (stateless baseline 49%); the full pipeline matches experiment within 0.5–2x on seven gas-solid benchmarks and proposes a Ni@ZrO2 SMSI propane-dehydrogenation catalyst with simulated TOF 1.63 s-1 at ~100% selectivity (~5x the PtSn reference)
+
+# Failures and limitations: as reported in the paper
+limits: Two transient PASS/reward dips at episodes 25 and 45 coincide with bank-extraction events; a stateless agent reaches only 49% PASS and without the harness a frontier coding agent is scientifically sound on only 15/60 runs (falls back on EMT or hardcoded energies); liquid-solid (electrocatalytic) interfaces need a constant-potential ML potential that is not an off-the-shelf universal backend and requires per-system training; reliability is attributed to the engineered harness and bounded by the UMA potential; code and RL trajectories to be released only upon publication
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Models (Methods 4.4): Agents 1/2/3/6 use DeepSeek V4 Pro, Agents 4/5/M1 use GPT-5.5, Agent 7 uses Codex (GPT-5.5 backend) — all config entries, model-agnostic. R depth: recommend R1 (growing case/knowledge/skill memory consulted by Agents 4/5; LLM not retrained, Sec 2.3), but Sec 4.5 trains a parametric retriever on supervised triples and updates an epsilon-greedy bandit's Q-values, so a stricter reading of "weights and training pipeline" could support R3 — top point to check. Feedback (Sec 4.5): reward r=0.4*NEB-convergence+0.6*barrier-plausibility from UMA ML-potential NEB (simulation) plus deterministic overlap/element-count gates (automated evaluation); Agent 5 reasoning plausibility advisory only (Sec 2.3). Loop fully automatic (Sec 2.1; user supplies only the initial bulk crystal + reaction description). Accumulation: growing case bank (~600), KnowledgeBank (171), SkillBank (141), reuse fraction 0.08->0.39 (Fig 4d). Rounds: 60 RL episodes x 10 runs over 600 OC20 surfaces; inner loop up to 10 iterations (Sec 2.3, 4.5). Cost: full twin 5–30 min/catalyst on a single GPU (Sec 2.1); per-endpoint evaluation time not separately reported. Evidence: PASS gain on a fixed 50-case held-out set from the training distribution = in-task (Sec 4.5). Tags: recommend 2 only; could argue 0;2 since the self-improving object is agent memory, but it is tied to one application domain (catalysis).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does CatDT actually achieve — a growing memory/skill library (R1) or a trained-parameter pipeline (R3)?** (affects: self-reference depth; see Section 2.3 and Methods 4.5 (Supplementary Section 3 for retriever/bandit details, not read))
+     - Option A: R1. Evidence: Sec 2.3: improvement is a growing case bank distilled into "reusable KnowledgeBank rules and SkillBank templates"; "The entire memory mechanism lives outside the LLM, with structured cases stored and retrieved rather than parameters updated, so upgrading the foundation model immediately upgrades reasoning quality without rebuilding the bank." The task LLM is never retrained.
+     - Option B: R3. Evidence: Sec 4.5: "after 200 trajectories, the scorer is replaced by a parametric retriever trained on supervised triples mined from the case bank"; a separate epsilon-greedy bandit updates Q-values from a composite episode reward. These are learned parameters updated by a training pipeline inside the loop.
+     - Option C: R1 or R3 (unclear). Evidence: Both library-growth (R1) and the trained retriever/bandit (R3) operate simultaneously; the paper frames the mechanism as memory "rather than parameters updated" yet also trains a parametric retriever to 0.92 validation accuracy.
+     - **Recommendation: A.** Recommend R1: the dominant, paper-emphasized mechanism is a growing experience/skill library the agents consult, and the main reasoning LLM is explicitly not retrained (matching the rule "A growing tool, skill or experience library -> R1"). Choose R3 if the confirmer judges that training an auxiliary parametric retriever and updating bandit Q-values on self-generated data is a weights/training-pipeline improvement of the system itself, even though it is a retrieval/strategy helper rather than the task model.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be tagged only 2 (Natural sciences), or also 0 (AI R&D itself) because the self-improving object is the agent's own memory?** (affects: domain tags; see Abstract, Section 2.1 (harness), Section 2.3 (memory self-evolution))
+     - Option A: 2. Evidence: Every experiment is catalysis; the self-improving memory serves only Agents 4/5's catalysis endpoint construction. Rule: domain 0 is "not tied to one application domain" and work training a policy for one domain is not tagged 0.
+     - Option B: 0;2. Evidence: What changes is the agent's own harness memory/skill library and a learned retriever (agent-self-improvement flavour); the broad claim is about the "engineered harness around" any multi-stage scientific simulator.
+     - **Recommendation: A.** Recommend 2: the self-improvement is embedded in and specific to the catalysis pipeline, so per the rules domain 0 (general-purpose, not tied to one application domain) does not apply. Choose 0;2 only if the maintainers treat an application-bound agent-memory self-evolution as also Agent self-improvement.
+     - Choice: A (2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What feedback source(s) decide whether an endpoint change is kept inside the loop?** (affects: feedback source; see Section 2.3 and Methods 4.5 (reward definition))
+     - Option A: simulation; automated evaluation. Evidence: Reward r=0.4*NEB-convergence+0.6*barrier-plausibility computed on the UMA ML interatomic potential (simulation); deterministic overlap/element-count/collision gates (automated evaluation). Sec 2.3: "NEB convergence and barrier plausibility, not prompt compliance, drive the gradient."
+     - Option B: simulation; automated evaluation; self-evaluation. Evidence: Agent 5 also performs "reasoning-based plausibility checks" with the same LLM family, though Sec 2.3 says "reasoning-only objections are retained as advisory feedback" (not decisive).
+     - **Recommendation: A.** Recommend simulation; automated evaluation, because the reward updating the retriever/bandit is tied to physical outcomes from the ML-potential NEB plus deterministic gates; the LLM's plausibility opinions are explicitly advisory. Add self-evaluation only if the confirmer counts those advisory checks as part of the keep/discard signal.
+     - Choice: A (simulation; automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the self-improvement shown in-task or cross-task?** (affects: evidence strength; see Methods 4.5 (held-out protocol) and Section 2.3)
+     - Option A: in-task. Evidence: The 41.2%->83.5% PASS gain is measured on a "fixed 50-case holdout" drawn from the same 600-surface HER/OER/NRR/CO2RR training distribution (Methods 4.5).
+     - Option B: cross-task. Evidence: Sec 2.3 claims both learning loops "generalize naturally across chemistries" (a CO2-reduction case primes a CO-hydrogenation run), and the full pipeline reproduces experiment on seven distinct benchmark families within 0.5–2x.
+     - **Recommendation: A.** Recommend in-task: the quantitative self-improvement metric is a held-out split of the same reaction-type distribution used for training. Choose cross-task if the confirmer credits the cross-chemistry transfer and the seven-benchmark experimental validation as the evidence of improvement rather than the PASS-rate curve.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which accumulation pattern fits the memory mechanism?** (affects: accumulation; see Section 2.3 / Fig 4d)
+     - Option A: open-ended population or archive. Evidence: A retained, growing archive: case bank grows to ~600 entries, KnowledgeBank to 171 and SkillBank to 141 items, all kept and retrieved (Fig 4d).
+     - Option B: multi-generation single lineage. Evidence: The retriever and bandit form a single evolving line of parameters refined episode after episode over one training run.
+     - **Recommendation: A.** Recommend open-ended population or archive: the defining accumulation is a growing bank of all past cases/skills retrieved in later rounds. Choose multi-generation single lineage only if the confirmer views the single trained retriever/bandit as the accumulating artifact rather than the memory archive.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Section 2.3 (closed loop, self-reference, accumulation))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (candidates generated, evaluated by gates/NEB, reward drives next round), self-reference (agents consult a memory/skill library they build), accumulation (case/knowledge/skill banks grow and are reused).
+     - Option B: include as R0 borderline case. Evidence: If one reads the improved memory as an external artifact the agents merely read, only the closed loop would clearly hold.
+     - **Recommendation: A.** Recommend include: the improved object (case/knowledge/skill memory consulted by the same agents in later rounds) is part of the system, satisfying self-reference and accumulation beyond a bare closed loop; downgrade to R0 borderline only if the confirmer treats the memory bank as a purely external artifact.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No existing row is a close match by subfield — this is the first Chemistry and materials paper in the list. By mechanism it is closest to the agent-self-improvement rows P005 (A Self-Improving Coding Agent, R2) and P006 (Darwin Godel Machine, R2), which also keep an archive and let improvements feed later improvement, but those rewrite the agent's own code (R2) whereas CatDT grows a memory/skill library without changing code or LLM weights (R1). By domain it is nearest P001 (STaR, natural sciences, R3) and P003 (AI Scientist, automated science, R0). My R1 differs from all of these: lower than P005/P006 because no scaffold/code is edited, and lower than P001 because the task LLM is not retrained — consistent with the rule that a growing skill/experience library is R1. The open-ended-archive accumulation and automated/simulation feedback are consistent with how P002/P003/P005/P006 were annotated.
+
+  **Signals useful for the survey:** Useful claim-vs-evidence signal: the paper's headline thesis is that "the decisive factor ... is not raw LLM capability but the engineered harness around it" — a testable claim that self-improvement lives in memory/verification rather than the model, backed by an ablation (stateless 49% -> full stack 84%) and a harness-off coding-agent baseline (sound on only 15/60 runs). Reported self-improvement pathology: two PASS/reward dips at episodes 25 and 45 tied to bank-distillation events (recovered afterward), a concrete failure-mode datapoint. Also note the forward-dated environment (June 2026 preprint using DeepSeek V4 Pro / GPT-5.5 / Codex) and that code and RL trajectories are promised only upon publication, so independent verification is not yet possible.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
