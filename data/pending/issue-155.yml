@@ -1,0 +1,118 @@
+# Annotation for the paper recommended in issue #155. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: S1-NexusAgent: a Self-Evolving Agent Framework for Multidisciplinary Scientific Research
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2602.01550
+
+# First released, YYYY-MM
+date: 2026-02
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Biology and medicine; Chemistry and materials
+
+# Task: what the system does in the experiments
+task: Multidisciplinary scientific research via a Plan-and-CodeAct dual-loop agent with dynamic tool retrieval, tested on Biomni-Eval1 (biology), ChemBench (chemistry) and MatSciBench (materials)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Scientific Skills / experience repository (reusable tool sequences and decomposition patterns) distilled by a Critic Agent; separately, the inner-loop Code Agent weights via SFT+RL (Qwen3-8B to Qwen3-8B-Sci)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.5: "are further abstracted and distilled into reusable Scientific Skills ... All skills are stored in an experience and skill repository in the form of (trajectory, experience, outcome) triples, constituting a continuously expanding body of scientific knowledge assets"; Section 4 additionally trains the Code Agent weights (R3) in a one-shot SFT+RL pipeline (Qwen3-8B to Qwen3-8B-Sci)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (states "self-evolving", not "recursive")
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: With Claude-4.5-Sonnet reaches SOTA 76.07 avg on Biomni-Eval1 (vs 66.9 Biomni-R0-32B), 86.1 on ChemBench and 82.9 on MatSciBench; agentic SFT+RL lifts the Qwen3-8B Code Agent from 33.63 to 42.42 on Biomni-Eval1
+
+# Failures and limitations: as reported in the paper
+limits: Agentic training was applied only to the inner-loop CodeAct module, not the Planner, and joint inner-outer loop learning is left for future work; Critic-validated trajectories are positioned as a foundation for 'subsequent' RL/offline optimization of the Planner (not yet done)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Self-evolution loop (TE-SE): §3.5, Figure 6 caption. feedback: §4.2 reward (automated evaluation = correctness) and §3.5 Critic Agent (self-evaluation; may be a learned judge if a distinct model). loop: §3.1/§3.5 autonomous; §5.1 Planner uses DeepSeek-V3/Claude, CodeAct uses API or trained Qwen3-8B-Sci. accumulation: §3.5 "continuously expanding" experience repository. rounds: self-evolution rounds not reported; training = SFT 3 epochs + RL 1 epoch (§4.1-4.2). cost: §5.1 fixed step/execution budgets; case-study task ~236878ms. evidence/result: Tables 1-5; all author-run, some baselines copied from Li et al. 2025b / ChemBench leaderboard / Zhang et al. 2025b. Open questions: (1) is the system's self-improvement the R1 skill library or the R3 agentic weight training; (2) is the Critic the same model as the agent (self-evaluation) or different (learned judge); (3) is the self-evolution loop actually run across rounds anywhere, or only described
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the system's self-reference depth the R1 Scientific-Skills library (the described self-evolution loop) or R3 (the agentic weight training of the Code Agent)?** (affects: self-reference depth; see Section 3.5 (TE-SE / Scientific Skills, experience repository) and Section 4 (agentic SFT+RL training, Qwen3-8B -> Qwen3-8B-Sci))
+     - Option A: R1. Evidence: §3.5: high-quality trajectories are "distilled into reusable Scientific Skills ... stored in an experience and skill repository" that the agent later calls — the only artifact that lives in a (described) accumulating loop; the paper's "self-evolving" claim refers to this.
+     - Option B: R3. Evidence: §4: "we replace the original Code Agent with a learned model ... resulting in Qwen3-8B-Sci" via SFT+RL, and Table 5 shows the weight update raises accuracy 33.63->42.42 — weights are actually trained and evaluated, so by 'use the highest level actually achieved' this is R3.
+     - Option C: R0. Evidence: If the skill repository is judged to be only an external store that is never shown to feed back into later improvement, and the one-shot teacher-distilled training is not treated as self-improvement, only a closed loop remains (R0 borderline).
+     - **Recommendation: A.** The recursive/looping, self-referential artifact is the skill library (R1): the agent accumulates and reuses its own distilled skills. The weight training reaches R3 but is a one-shot pipeline (teacher-distilled SFT + one epoch GRPO), not a multi-round self-improvement loop, and the paper frames Planner policy optimization from these trajectories as future work. Choose R3 if the confirmer applies 'highest level actually achieved' literally, since weights are genuinely trained and evaluated (Table 5).
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be included, given the self-evolution (skill-accumulation) loop is described but never isolated in an experiment?** (affects: inclusion; see Section 3.5 (described loop, no ablation) vs Sections 5 and 7 (experiments measure backbone, dual-loop architecture and SFT+RL training, not skill accumulation))
+     - Option A: include. Evidence: It has a genuine self-referential artifact (skills the agent calls) plus accumulation and a closed loop (§3.5), and also performs real weight self-training (§4) — at least as includable as P003 The AI Scientist (R0, loop described but not fully run).
+     - Option B: include as R0 borderline case. Evidence: Only the closed loop is clearly exercised; self-reference and accumulation (the skill repository) are described but not empirically demonstrated with any round-over-round result.
+     - Option C: exclude. Evidence: No experiment measures self-improvement over iterations; the demonstrated gains come from agent design + one-shot training, so one could argue no RSI is actually shown.
+     - **Recommendation: A.** The skill repository is architecturally self-referential (the agent reuses its own distilled skills) and the paper additionally trains its own weights, clearing the bar used for existing entries. Downgrade to R0 borderline if the confirmer wants empirical isolation of the skill loop; exclude only if neither the skills nor the weight training is accepted as self-improvement.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the feedback signal inside the loop, and is the Critic Agent self-evaluation or a learned judge?** (affects: feedback source; see Section 3.5 (Critic Agent trajectory evaluation) and Section 4.2 (RL outcome reward))
+     - Option A: automated evaluation; self-evaluation. Evidence: §4.2 reward is "0.9 if and only if the final execution result is correct" (automated); §3.5 Critic scores "scientific soundness, reasoning consistency, tool usage efficiency, and reproducibility" with no stated distinct judge model (treated as self-evaluation).
+     - Option B: automated evaluation; learned judge. Evidence: If the Critic Agent runs on a different foundation model from the agent being improved, its trajectory scoring is a learned judge rather than self-evaluation.
+     - Option C: automated evaluation. Evidence: If only the ground-truth-correctness reward used for SFT selection and RL is counted as the in-loop signal, and the Critic's qualitative scores are treated as outside the measured loop.
+     - **Recommendation: A.** Both an automated correctness signal (RL reward, outcome field of the stored triples) and an LLM Critic quality score drive what is kept. The paper does not name a separate judge model, so self-evaluation is the default; pick 'learned judge' if the Critic is confirmed to be a different model.
+     - Choice: A (automated evaluation; self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the improvement in-task or cross-task?** (affects: evidence strength; see Tables 2, 3 and 5 (Qwen3-8B-Sci gains across Biomni-Eval1, ChemBench, MatSciBench) and Section 4.1 (training data construction))
+     - Option A: cross-task. Evidence: The trained Qwen3-8B-Sci improves over Qwen3-8B on all three different-domain benchmarks (Table 5 biology, Table 2 chemistry, Table 3 materials), suggesting transfer beyond any single training task.
+     - Option B: in-task. Evidence: The §4.1 training data is "500 high-quality trajectories" from rejection sampling on unspecified "scientific tasks"; if these overlap the evaluation benchmarks, the gains are in-task, and the SFT+RL ablation (Table 5) is on Biomni-Eval1 only.
+     - **Recommendation: A.** Improvement appears across three distinct scientific domains, which reads as cross-task, but the training-data source is only loosely described and all evaluations are author-run (not independently verified). Choose in-task if the confirmer finds the training set overlaps the test benchmarks.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **How do improvements accumulate — as a growing skill archive, a single training round, or is it unclear?** (affects: accumulation; see Section 3.5 (expanding experience repository) and Section 4 (one SFT+RL run))
+     - Option A: open-ended population or archive. Evidence: §3.5: the experience/skill repository is "a continuously expanding body of scientific knowledge assets" that "expands to cover an increasing range of scientific domains" — a growing archive of skills.
+     - Option B: single round. Evidence: The only executed improvement is the one-shot SFT+RL training producing a single Qwen3-8B-Sci; the skill accumulation is never run across measured rounds.
+     - Option C: unclear. Evidence: The repository is described as accumulating but no rounds or growth curve are reported, so the accumulation pattern is not actually observed.
+     - **Recommendation: A.** The described self-evolution artifact is a growing skill/experience repository (closest to open-ended archive). If the confirmer annotates the actually-executed weight training instead, it is a single round; 'unclear' is acceptable given no rounds are reported.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P003 The AI Scientist (R0; automated evaluation + self-evaluation; open-ended archive) — like S1-NexusAgent it describes a closed self-improvement loop whose feedback step is not fully exercised in the reported experiments, and it keeps an accumulating archive; S1 differs by having a self-referential skill library the agent calls (pushing it to R1) plus actual weight training. P001 STaR (R3; automated evaluation; multi-generation single lineage) is the closest for the weight-training path, but STaR iterates self-training 16-36 rounds on self-generated filtered data, whereas S1 does a single teacher-distilled SFT + one-epoch GRPO run. P005 SICA / P006 DGM (R2, open-ended archive) are self-improving agents that iteratively rewrite their own code and empirically show round-over-round gains; S1 does not demonstrate round-over-round self-improvement. My R1/cross-task call is consistent with these only if the skill library is accepted as the self-improvement artifact; if the confirmer weights the executed weight training, R3 (as in STaR) is the consistent choice.
+
+  **Signals useful for the survey:** Good claim-vs-evidence gap for the survey: the paper is titled and framed as "self-evolving" and presents a "closed loop for continuous self-evolution" (TE-SE skill distillation), yet no experiment isolates or measures that loop — there is no round-over-round result, no with/without-skill-repository ablation, and driving the Planner from accumulated trajectories is explicitly deferred ("subsequent reinforcement learning or offline policy optimization of the Planner Agent"). The empirically demonstrated improvement instead comes from (a) agent design (dual-loop ablation, Table 4 — gains are uneven, dropping on some sub-tasks) and (b) a one-shot agentic SFT+RL training of the inner loop distilled from a teacher model (DeepSeek-V3.2). This is a useful example of a "self-evolving agent" whose self-evolution is architectural/aspirational rather than measured.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
