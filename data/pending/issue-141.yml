@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #141. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ALITA-G: Self-Evolving Generative Agent for Agent Generation
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2510.23601
+
+# First released, YYYY-MM
+date: 2025-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Biology and medicine
+
+# Task: what the system does in the experiments
+task: A master agent repeatedly runs a target task set and synthesizes MCP tools from successful trajectories; the tools are abstracted into parameterized primitives and curated into an MCP Box; a specialized agent then does retrieval-augmented MCP selection and invokes them at inference, evaluated on GAIA, PathVQA and HLE
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's MCP (Model Context Protocol) tool library, the "MCP Box" of reusable, abstracted, parameterized tools
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.2: "our method specifically targets the accumulation and reuse of functional capabilities in the form of executable tools, representing a distinct dimension of self-evolution centered on capability expansion"; Section 3.3-3.5: MCPs are abstracted into an MCP Box and the specialized agent "runs a CodeAct loop to retrieve and invoke the selected MCPs". The master agent's prompts, scaffold code and weights are not modified; only the tool library grows
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Main results use K=1 (ALITA-G1x) and K=3 (ALITA-G3x) executions over the task set; the scalability study varies generation iterations k from 1 to 5
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On GAIA validation, ALITA-G (3x) pass@1 reaches 83.03% (89.09% pass@3), vs 75.15% (87.27%) for the original agent system and 55.15% for ODR-smolagents, while cutting mean tokens/example ~15% (10,394 vs 12,305); PathVQA 60% vs 52% and HLE 33% vs 24% (pass@1)
+
+# Failures and limitations: as reported in the paper
+limits: Diminishing returns past k=3 as redundancy accumulates (effective-coverage #Clusters/#MCPs drops from 1.00 to 0.51 by k=5, Section 5.2); some baseline-correct answers flip to wrong at 1-2 generations, attributed to LLM reasoning-robustness limits (Section 5.5); gains on PathVQA/HLE smaller than on GAIA (Table 1); both too-high and too-low selection thresholds hurt performance (Section 5.3); PathVQA and HLE use only 100 sampled examples (Section 4.1); Conclusion calls broader self-evolution future work
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Models: Manager Agent = Claude-Sonnet-4, Web Agent = GPT-4.1, embeddings = OpenAI text-embedding-3-large, threshold tau=0.7 (Section 4.1). Feedback source: Section 3.2 (MCPs kept only from successful runs, πmaster(xi)=yi; automated evaluation vs ground truth). Loop: abstract "minimal explicit human intervention", Section 3.5 "minimal manual intervention" (fully automatic). Accumulation: Sections 3.2-3.3 and Table 4 (growing MCP Box, all MCPs retained, diversity preserved). Evidence: Section 5.2 (box built from and evaluated on the same validation set -> in-task); the abstract's claim of "robust generalization to new but related tasks" is not shown on held-out sets. Rounds: Table 1 (1x/3x), Table 4 (k=1..5). Cost: only tokens reported, no time. Open questions: whether the accumulated box ever feeds back into the master's generation (it appears not), and whether the medical/academic benchmarks warrant domain tag 2 (a prior local scratch pass used tag 0 only). Reference [16] for HLE looks like a possible citation error (does not match the actual Humanity's Last Exam paper)
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R1 (a growing tool library the agent reuses), and should the paper be included?** (affects: self-reference depth; see Sections 2.2, 3.2-3.5; Figure 1)
+     - Option A: R1. Evidence: Section 2.2: "accumulation and reuse of functional capabilities in the form of executable tools"; the specialized agent "runs a CodeAct loop to retrieve and invoke the selected MCPs" (Section 3.5). A growing tool library the agent calls later is R1 by the rules.
+     - Option B: R0. Evidence: The master agent that generates MCPs is fixed (Claude-Sonnet-4 + GPT-4.1) and never consumes the growing MCP Box during generation; one could read the box as an external artifact built once, making this a closed-loop-only / R0 borderline case.
+     - **Recommendation: A.** annotation-rules.md explicitly maps "a growing tool, skill or experience library" to R1 because the agent itself calls those tools later, and the specialized agent does exactly that. Choose R0 only if the confirmer judges the MCP Box to be an external artifact rather than part of the agent (because the generator is fixed and does not use the box).
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Does the paper meet all three inclusion criteria, or only closed loop + self-reference (accumulation borderline)?** (affects: inclusion criteria; see Sections 3.2-3.3, 5.2; Table 4)
+     - Option A: closed loop; self-reference; accumulation. Evidence: MCPs are filtered by task success (closed loop), the tool library is part of the agent (self-reference), and the MCP Box grows and is retained across generation passes k=1..5 (Table 4: 26->128 MCPs), feeding the final agent.
+     - Option B: closed loop; self-reference. Evidence: Each generation pass re-runs the fixed master independently; the accumulated box does not take part in later generation rounds, only in final inference, so "improvements take part in later rounds of improvement" is only weakly satisfied.
+     - **Recommendation: A.** The box is kept and grown across rounds and is the artifact whose richness drives the reported accuracy gains, so accumulation holds in substance. Pick the two-criteria reading if the confirmer requires that accumulation feed back into the generator, which it does not here.
+     - Choice: A (closed loop; self-reference; accumulation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which domain tags apply, given GAIA (general), PathVQA (medical) and HLE (academic)?** (affects: domain tags; see Section 4.1 (Benchmarks))
+     - Option A: 0;2. Evidence: Domain 0 for the agent-self-improvement method; domain 2 because PathVQA is "a medical visual question answering benchmark" and HLE is academic reasoning that includes natural-sciences questions (consistent with how P002/P004 tagged science/QA benchmarks).
+     - Option B: 0. Evidence: GAIA is the headline, domain-agnostic general-assistant benchmark; the method is a general agent-self-improvement framework. A prior local scratch pass used tag 0 only.
+     - **Recommendation: A.** PathVQA is unambiguously medical, matching the precedent of tagging science/medical benchmarks as domain 2. Use 0 only if the confirmer treats the benchmarks as generic reasoning tests rather than domain tasks.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Section 5.2; Section 1 (generalization claim))
+     - Option A: in-task. Evidence: Section 5.2: the MCP Box is harvested from the validation set and "Downstream agent performance is evaluated with the accumulated MCP Box" on that same validation set; no held-out split; all evaluations authors' own.
+     - Option B: cross-task. Evidence: Section 1 claims the specialists support "robust generalization to new but related tasks", and PathVQA/HLE show the method works across three different benchmarks.
+     - **Recommendation: A.** The box is built on and tested on the same validation set per benchmark, which is in-task; the across-benchmark results use a separately built box each time and the generalization claim is not demonstrated on a held-out set. Choose cross-task only if a held-out evaluation is identified that I missed.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is accumulation best described as an archive or a single round?** (affects: accumulation; see Sections 3.2-3.3, 5.2; Table 4)
+     - Option A: open-ended population or archive. Evidence: The MCP Box is a growing collection where all abstracted MCPs are retained and "diversity of MCP implementations" is preserved; #MCPs grows 26->128 over k=1..5 (Table 4).
+     - Option B: single round. Evidence: The main-table configuration builds the box in a fixed number of passes (1x or 3x) and could be viewed as a single curation step rather than open-ended evolution.
+     - **Recommendation: A.** The box is an accumulating archive of retained tools grown over multiple passes, closer to an archive than a one-shot build; it is not population-style evolution with selection/mutation, so note that caveat. Choose single round if the confirmer regards the fixed-K main setting as the paper's real method.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar in the list: P005 (SICA, A Self-Improving Coding Agent) — also agent self-improvement with automated-evaluation feedback and in-task evidence, but SICA edits its own Python codebase (R2), deeper than ALITA-G, which only grows a tool library (R1). P002 (ADAS) — archive-based and fully automatic with automated evaluation, but R0 because its meta-agent designs external agents; ALITA-G's tools are called by the same agent, giving self-reference (R1). P006 (Darwin Gödel Machine) — also archive + automated evaluation but R2 (edits agent code). My R1/automated-evaluation/fully-automatic/in-task calibration is consistent with these neighbours (one notch shallower than SICA/DGM on R, one notch deeper than ADAS). It also matches the prior local scratch row for this paper (R1, automated evaluation, fully automatic, in-task).
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper claims self-evolution into a domain expert with "robust generalization to new but related tasks" (Section 1), but every result is in-task (MCP Box built from and evaluated on the same validation set, Section 5.2) with no held-out generalization. Shallow recursion: the generator (master agent) is fixed and never uses the growing box during generation, so the "self-evolution" is a one-directional tool-library accumulation. Reported saturation/redundancy: gains flatten after k=3, effective-coverage ratio #Clusters/#MCPs falls from 1.00 to 0.51 by k=5 (Section 5.2). No wall-clock verification cost reported (tokens only). Possible citation error for HLE (reference [16] does not match the actual Humanity's Last Exam paper). Useful counterexample candidate for the survey: a case where "self-improvement" reduces to curating a retrieval-augmented tool library without changing prompts, scaffold or weights.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
