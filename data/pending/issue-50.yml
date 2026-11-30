@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #50. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-Modifying Lean Proof Agents with Verifier-Grounded Benchmark Coevolution
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2607.17352
+
+# First released, YYYY-MM
+date: 2026-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Mathematics
+
+# Task: what the system does in the experiments
+task: A self-evolving Lean theorem-proving agent: starting from a minimal seed (one proof attempt, no repair/search/decomposition), it rewrites its own proof workflow, prompts and tools across 15 generations; evaluated on a coevolving 76-task active benchmark (L1 single-tactic lemmas, L2 miniF2F valid split, L3 PutnamBench) and on a fixed held-out miniF2F test split (244 problems), against a fixed-benchmark baseline
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's own mutable workspace: the Lean proof workflow (control-flow code such as solve_task), prompts, and tools (e.g. lemma-name checkers, bounded repair loop, subgoal_prover.py), plus the meta-level logic that adapts them; the selected champion produces the next children. The trusted runtime (Lean verification, evaluation, benchmark management/coevolution, parent-selection rules) stays fixed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.1: 'The mutable workspace holds the agent-facing proof workflow together with the meta-level logic that adapts it, and is the sole object of evolution: across generations, agents rewrite this workspace through a constrained edit interface while the trusted runtime remains untouched.' The reported changes (Section 4.3-4.5, Table 3, Appendix C) are the proof workflow, mutable tools and proof-context code (e.g. c141's meta agent 'added a subgoal_prover.py module'); the trusted runtime and the coevolution and parent-selection rules (Sections 3.3-3.4, Algorithm 1) are fixed. Following Hyperagents, the architecture integrates a meta agent that can modify 'the mechanism that generates future improvements' (Section 1, 2), which is the argument for R4, but no reported change modifies that meta-level logic
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: formal verification; automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 15 active generations (both the coevolving and the fixed-benchmark run); up to 3 accepted children and at most 6 mutation attempts per generation (Appendix A); global mutation-attempt IDs run to about c146
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On the held-out miniF2F test split (244 problems), the best coevolving agent reaches 45.1% at generation 15, up from 12.7% for the seed, versus 32.0% (and 26.6%) for the two best fixed-benchmark baseline agents; the active-benchmark difficulty coefficient rose from 1.00 to 3.17
+
+# Failures and limitations: as reported in the paper
+limits: Single-run study with no variance estimates (Appendix A); held-out solve rate is non-monotonic because selection optimizes active-benchmark score not held-out performance (Section 4.1); the winning workflow is repair-centered, and decomposition-based workflows repeatedly appear but are pruned because final assembly is fragile under the sparse final-theorem-only reward (Sections 4.3, 4.5); remains well below hand-designed agents (Goedel-Architect 99.2% on miniF2F-test, different backend, Section 5); proof contexts stay shallow and rarely become deep verified graphs (Section 4.5); the c22 branch crashed by hitting the mutable-process guard (Appendix D); large repair loops saturate/time out (Section 4.3); even at temperature 0 the backend shows output instability (Appendix A)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback details: the trusted runtime re-verifies every returned proof under a trusted Lean 4 + Mathlib snapshot and rejects sorry/admit and top-level command substitution (Section 3.2); agents are selected by Lean-verified solve rate (Section 3.4). Loop: people write the seed agent, the three-level candidate pool, the fixed update rules (gamma=0.30, tau=0.70, kappa=6) and hyperparameters (Appendix A); no human step during a run; diffs inspected afterwards (Appendix D). Accumulation: streaming within-generation archive/tree, parents sampled proportional to w = max(q,0) x 1/(1+n_c) (Section 3.4), none removed (Figure 2). Backend: a single DeepSeek deepseek-v4-pro API drives both the proof workflow and its self-modification; evaluation is real Lean 4 with Mathlib v4.30.0 (Appendix A). Benchmark coevolution: the champion drives a mastery-throttled update with single-anchor recalibration c_{t+1}=c_t*r_t/max(r_{t+1},eps) (Section 3.3, Algorithm 1); this is a change to the evaluation environment, not to the agent, and the update rules are fixed. Evidence: miniF2F test (244) is a held-out split of the same benchmark whose valid split is in the curriculum -> in-task; the paper calls it a 'stable yardstick for generalization', not an independent benchmark; single run, authors' own evaluations. Cost: per-task wall-clock cap 1200s, API timeout 600s; total time for one agent evaluation not reported. Inconsistency: text says Polyglot-style... (none); Table 1 vs Section 4.1 report the same held-out rates. The seed per-level solve rates are ~0.52 (L1), ~0.18 (L2), ~0.00 (L3) (Appendix A). Reading: Sections 1-5 and Appendices A-D read in full; references only skimmed
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Do the reported self-modifications change how the system improves (R4), or only the agent's proof workflow and tools (R2)?** (affects: self-reference depth; see Section 3.1 (mutable workspace holds 'the meta-level logic that adapts it'); Section 1-2 (Hyperagents framing); Table 3 and Appendix C (what actually changed))
+     - Option A: R2. Evidence: Every reported change in Table 3, Section 4.3-4.5 and Appendix C is the task proof workflow (repair vs decomposition control flow), mutable tools (lemma-name checkers) or proof-context code; the trusted runtime, coevolution update rules (Algorithm 1) and parent-selection weight (Section 3.4) are fixed. This matches how DGM (P006), SICA (P005) and the HGM annotation (issue #19) were set to R2.
+     - Option B: R4 (architecture only; no reported change to the meta-level logic). Evidence: Section 3.1 says the mutable workspace holds 'the meta-level logic that adapts it', and the paper follows Hyperagents, which 'modifies both itself and the task agent ... the mechanism that generates future improvements' (Section 1); so the system is architecturally able to rewrite its own improvement logic.
+     - **Recommendation: A.** The R4 reading is architectural; no experiment is reported in which the meta-level logic that generates modifications is itself rewritten (c141's meta agent only adds a task module), and the coevolution/selection rules are fixed. This is the same situation as DGM and HGM, both annotated R2. Choose R4 only if you count the Hyperagents-style self-referential architecture as achieving R4 even without a demonstrated change to the improvement logic.
+     - Annotator's choice: A (R2).
+
+  2. **Is the in-loop feedback formal verification, automated evaluation, or both?** (affects: feedback source; see Section 3.2 (Lean re-verification) and Section 3.4 (selection by solve rate))
+     - Option A: formal verification; automated evaluation. Evidence: Per-task success is decided by a Lean proof checker under a trusted snapshot (Section 3.2) = formal verification; agents are then ranked and parent-sampled by their aggregate benchmark solve rate (Section 3.4) = automated evaluation.
+     - Option B: formal verification. Evidence: The only correctness signal is Lean verification; the 'solve rate' is just a count of Lean-verified solves, so the loop is grounded entirely in the proof checker (Section 3.2: 'a success counts only when its behavior yields Lean-verified proofs').
+     - Option C: automated evaluation. Evidence: What selection actually optimizes is a benchmark solve rate (Section 3.4: w depends on raw solve rate r), the same quantity annotated as 'automated evaluation' for other benchmark-driven agents (DGM, SICA).
+     - **Recommendation: A.** Lean is a proof checker, which the rules define as formal verification, and it is explicitly the in-loop arbiter; the selection quantity is nonetheless a benchmark solve rate (automated evaluation). Listing both is most faithful. Drop 'automated evaluation' if you treat the solve-rate aggregation as merely counting formal-verification outcomes; drop 'formal verification' if you want consistency with how DGM/SICA (whose tests are also effectively checks) were labelled.
+     - Annotator's choice: A (formal verification; automated evaluation).
+
+  3. **Is the held-out miniF2F test result in-task or cross-task?** (affects: evidence strength; see Section 4.1-4.2, Appendix A)
+     - Option A: in-task. Evidence: The eval is the miniF2F test split; the curriculum includes the miniF2F valid split, so test is a held-out split of the same benchmark, which the rules count as in-task. Single run, authors' own evaluations (Appendix A).
+     - Option B: cross-task. Evidence: The 244 test problems are 'never used for selection' and 'disjoint from the valid-split curriculum' (Appendix A), and the curriculum also spans single-tactic lemmas and PutnamBench, so the test tasks are entirely unseen.
+     - **Recommendation: A.** miniF2F-valid (training) and miniF2F-test (eval) are splits of one benchmark, which the rules explicitly treat as in-task; DGM got cross-task only because it was tested on a different benchmark (SWE-bench->Polyglot), which does not happen here. Choose cross-task if you treat the never-seen test split plus the mixed-benchmark curriculum as a genuinely different task distribution. Either way it is not independently verified (single run, authors' own).
+     - Annotator's choice: A (in-task).
+
+  4. **Is the verification cost 'not reported' or 'hours'?** (affects: verification cost; see Appendix A (Compute cost; timeouts))
+     - Option A: not reported. Evidence: The paper gives only a per-task wall-clock cap (1200s), a 600s API timeout, and 'wall-clock scales roughly linearly with generations'; it never states the time to score one agent on the 76-task benchmark.
+     - Option B: hours. Evidence: A full agent evaluation is 76 tasks at up to 1200s each, so one trustworthy evaluation is on the order of hours.
+     - **Recommendation: A.** 'hours' requires multiplying the per-task cap, which the rules forbid ('do not infer'); DGM (P006) and SICA (P005), which likewise report only per-task limits, were annotated 'not reported'. Choose 'hours' only if the confirmer is willing to treat the per-task cap as a reported evaluation time.
+     - Annotator's choice: A (not reported).
+
+  5. **Should the paper be included in the list?** (affects: inclusion; see Whole paper)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (agents Lean-evaluated, solve rate drives selection), self-reference (agent rewrites its own workspace code), accumulation (archive/evolution tree). Direct follow-up to DGM (P006) and Hyperagents/HGM applied to Lean theorem proving, with a novel coevolving benchmark.
+     - Option B: exclude. Evidence: None applies; the paper clearly satisfies the criteria.
+     - **Recommendation: A.** It is squarely in scope and extends the DGM/Hyperagents line into formal mathematics; no reason to exclude.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar: P006 Darwin Gödel Machine (R2; automated evaluation; fully automatic; open-ended population or archive; self-improvement) — nearly identical architecture (archive of self-rewriting code-level agents, DGM-style parent weight), and this paper explicitly builds on DGM. Consistent on R2, loop, accumulation and claim. Differs on domain (2 Mathematics vs 1 Software engineering), feedback (adds formal verification because Lean is the in-loop checker), and evidence (in-task: only a held-out miniF2F split, versus DGM's cross-benchmark SWE-bench->Polyglot transfer). Also similar: the HGM annotation in issue #19 (R2, in-task, self-improvement) and P005 SICA (R2). Contrast with P004 Gödel Agent (R4), which this paper resembles architecturally (Hyperagents-style self-referential meta agent) but, like DGM/HGM, does not demonstrate a change to its own improvement logic, so I recommend R2 not R4.
+
+  **Signals useful for the survey:** Useful for the survey: (1) a clear sparse-reward pathology — the structurally 'correct' decomposition-based proof workflows (plan-prove-assemble, node-level verification) repeatedly evolve but are competed away because only final Lean-verified theorems are rewarded and assembly is fragile (Sections 4.3, 4.5, Appendix C); (2) claim-vs-evidence gap — single-run, no variance, non-monotonic held-out curve, and 45.1% vs 99.2% for a hand-designed agent (Goedel-Architect), so self-evolution alone is far below engineered workflows (Section 5); (3) a concrete 'verifier-grounded' design against reward hacking — the agent rewrites code adjacent to scoring, so all solves are Lean re-verified, sorry/admit and theorem substitution rejected, and mutable code runs in isolated workers (Section 3.2), a counterpoint to the objective-hacking reported for DGM (P006); (4) coevolving benchmark/curriculum (self-hardening difficulty with single-anchor recalibration) as a distinct axis from agent self-modification (Section 3.3); (5) possible under-reported concern — a discovered self-modification whose new 'tests' pass while only logging intended fixes is a pattern worth watching, though not highlighted here as it was for HGM.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
