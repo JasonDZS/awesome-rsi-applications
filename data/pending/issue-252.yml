@@ -1,0 +1,120 @@
+# Annotation for the paper recommended in issue #252. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Advancing Automated Algorithm Design via Evolutionary Stagewise Design with LLMs
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2603.07970
+
+# First released, YYYY-MM
+date: 2026-03
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chip design and systems optimization; Algorithm discovery
+
+# Task: what the system does in the experiments
+task: Evolves multi-stage heuristics (code) with LLM agents to design parameter configuration schedules (learning rate, optimization step, density weight) for the Adam optimizer in chip global placement, and acquisition functions for Bayesian optimization
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The designed algorithm components as code (learning-rate/optimization-step/density-weight schedules for Adam; acquisition functions for BO) — external artifacts run inside a fixed placer/BO; the LLM agents, operators, coordinator and framework are unchanged
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 2.1: "we maintain a pool of M algorithms produced by the LLMs ... iteratively improves them by selection and reproduction"; Sec 2.4: three fixed operators (Stagewise-Design, Global-Explore, Global-Enhance) applied 1:1:1. Only the designed external algorithms evolve; the LLMs, operator prompts, coordinator and framework are fixed — external artifacts only, as in AlphaEvolve (P014) and CoEvoP&R (P015).
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 5 generations / 25 evaluations for chip global placement; 3 generations / 9 evaluations for Bayesian optimization
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On all 16 chip cases of ISPD 2005 + ICCAD 2015 EvoStage beats SOTA expert placers (DREAMPlace, Xplace) in 25 evaluations and outperforms LLM baselines EoH/AlphaEvolve; on a commercial 3D chip it improves logic-die HPWL 9.24% and optimization iterations 52.21%; for BO it attains the best optimal gap and pass rate (avg rank 1) on all 8 synthetic/NAS benchmarks
+
+# Failures and limitations: as reported in the paper
+limits: Stagewise Design degenerates to traditional black-box modeling for one-time-execution algorithms or algorithms that cannot be paused for intermediate information; future intermediate info may need more modalities (e.g., 3D visualizations) and better multi-agent communication; gains are smaller on well-studied open benchmarks where experts left little room, larger on understudied industrial cases; EoH-style natural-language descriptions can exacerbate hallucination in unfamiliar tasks
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: high
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Base LLM gpt-4o for both coder and coordinator agents (Tables 6-7). Feedback: Sec 3.1/4, automated runs of the placer (HPWL/overflow) and BO (optimal gap). Loop: Sec 2.2-2.3 autonomous; human seeds/prompts only. Accumulation: Sec 2.1 fixed-size population + rank-based selection. Rounds: Tables 6-7. Cost: Intro mentions 'several hours' for PPA signoff as motivation, not the actual loop-eval wall-clock -> not reported. Evidence: Sec 4 per-instance online design, no transfer -> in-task. Claim: title/abstract. Same author group as CoEvoP&R (P015): Xue, Gao, Shi, Yuan, Qian, Zhou. Open questions in review_points.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does EvoStage belong in the list, and if so at what self-reference level?** (affects: inclusion; see Sec 2.1 (evolutionary loop), Sec 2.5 (comparison), whole method)
+     - Option A: include. Evidence: Closed loop + accumulation: a population of LLM-produced algorithms is iteratively evaluated, selected and reproduced over generations (Sec 2.1). Same inclusion basis as AlphaEvolve (P014) and CoEvoP&R (P015).
+     - Option B: exclude. Evidence: Nothing of the system itself is improved; the LLM only designs external optimizer schedules / acquisition functions, so there is no self-reference at all.
+     - **Recommendation: A.** It meets closed loop and accumulation exactly as the already-confirmed AlphaEvolve and CoEvoP&R do; those set the precedent for including LLM-evolutionary algorithm-design papers at R0. Exclude only if the maintainers decide that closed-loop+accumulation without any self-reference should no longer be listed.
+     - Annotator's choice: A (include).
+
+  2. **Is the self-reference depth R0, or does the maintained 'multi-stage heuristic population' count as a reused library (R1)?** (affects: self-reference depth; see Sec 2.1 (population as 'a dynamic database produced by the LLMs'))
+     - Option A: R0. Evidence: Sec 2.1: the population stores external candidate algorithms (schedules/acquisition functions) used as references for reproduction; the LLMs, operator prompts and coordinator are fixed. This matches AlphaEvolve's program database (P014, R0) and CoEvoP&R's MAP-Elites archive (P015, R0).
+     - Option B: R1. Evidence: Sec 2.1 calls the population 'a dynamic database produced by the LLMs during the iterative algorithm generation process' that is fed back to the LLMs as references.
+     - **Recommendation: A.** The database holds external candidate solutions the system is searching over, not a skill/tool/memory library the agent calls to do its own work; the annotation rules and the P014/P015 precedents map this to R0. Choose R1 only if one reads the reference population as a reused skill library.
+     - Annotator's choice: A (R0).
+
+  3. **Is accumulation an open-ended population/archive or a multi-generation single lineage?** (affects: accumulation; see Sec 2.1 (population, selection, update), Tables 6-7 (sizes))
+     - Option A: open-ended population or archive. Evidence: Sec 2.1 maintains a population of M algorithms with a rank-based selection strategy (p ∝ 1/(r+M)) that keeps diversity and a top-M update — a population, not a single chain. Matches AlphaEvolve (P014) and CoEvoP&R (P015).
+     - Option B: multi-generation single lineage. Evidence: The population is small and fixed (M=5 over 5 generations for GP; M=3 over 3 for BO) and the per-instance run is short, closer to a short multi-generation search than an open-ended archive.
+     - **Recommendation: A.** It is population-based with a diversity-preserving selection strategy, so 'open-ended population or archive' matches the family even though the population is small and runs few generations. Pick single lineage if the maintainers treat the fixed tiny population as effectively one lineage.
+     - Annotator's choice: A (open-ended population or archive).
+
+  4. **Is the in-loop feedback purely automated evaluation, or should running the placer / commercial 3D tool also count as simulation?** (affects: feedback source; see Sec 3.1 (HPWL/overflow from the placer), Sec 3.2 (commercial 3D tool), Sec 4 (BO optimal gap))
+     - Option A: automated evaluation. Evidence: Candidates are scored by running a deterministic placement/optimization algorithm and reading its metrics (HPWL, overflow, optimal gap) — benchmark-style automated scoring, as CoEvoP&R (P015) was annotated.
+     - Option B: automated evaluation; simulation. Evidence: The score comes from running a physical-design placement engine / commercial 3D chip tool, which models the behaviour of a real chip layout, arguably a simulation (AlphaEvolve P014 added 'simulation' for its data-center simulator).
+     - **Recommendation: A.** Running an analytical placer or BO is executing the designed algorithm and measuring its output, which the list has treated as automated evaluation (P015). Add 'simulation' if the confirmer judges the placement engine to be a simulation of real chip behaviour, as was done for AlphaEvolve.
+     - Annotator's choice: A (automated evaluation).
+
+  5. **Should verification cost be 'not reported' or 'hours'?** (affects: verification cost; see Intro (expensive-evaluation motivation), Sec 3 (no per-eval wall-clock))
+     - Option A: not reported. Evidence: The paper gives no wall-clock for its actual loop evaluation (one GP run's HPWL/overflow, or one BO run); the '25 evaluations' budget is a count, not a time.
+     - Option B: hours. Evidence: Intro: 'in chip placement, it usually takes several hours to evaluate the power, performance, and area (PPA) of a concrete placement result', used to justify the limited evaluation budget.
+     - **Recommendation: A.** The 'several hours' figure describes full PPA signoff as motivation, not EvoStage's in-loop signal, and the rules forbid inferring cost; so 'not reported' is safest. Choose 'hours' if the confirmer decides the PPA-evaluation statement does describe the loop's real evaluation.
+     - Annotator's choice: A (not reported).
+
+  6. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Sec 4 (online per-instance design), Sec 3 (per-case results))
+     - Option A: in-task. Evidence: Sec 4: EvoStage 'adaptively generate[s] acquisition functions according to the target problem instance at hand' and is evaluated on that same instance; for GP each schedule is evolved and scored on the same chip case — no held-out transfer.
+     - Option B: cross-task. Evidence: Results span many distinct cases (16 chip cases, 8 BO benchmarks, a real 3D chip), showing the method generalizes across problems even if each algorithm is instance-specific.
+     - **Recommendation: A.** Unlike CoEvoP&R (P015), which demonstrated zero-shot cross-technology transfer and was marked cross-task, EvoStage explicitly designs and evaluates a tailored algorithm per instance with no transfer, so improvement is in-task. Choose cross-task only if the confirmer counts 'works across many benchmark instances' as cross-task generalization of the method.
+     - Annotator's choice: A (in-task).
+
+  **Comparison with the existing list:** Most similar: P014 AlphaEvolve (R0; automated evaluation; simulation; open-ended population or archive; in-task; not claimed; fully reversible) and P015 CoEvoP&R (R0; automated evaluation; open-ended population or archive; chip design; not claimed; fully reversible) — the latter shares most of EvoStage's author group. My draft (R0, automated evaluation, open-ended population or archive, fully reversible, not claimed, in-task) is consistent with both. Two deliberate differences from P015: I kept feedback as automated-evaluation only (no 'simulation') and evidence as in-task (P015 was cross-task because it showed zero-shot transfer, which EvoStage explicitly does not — it designs per instance). Also comparable: EoH and FunSearch are the baselines EvoStage beats; FunSearch is noted as not yet in the list in P014's notes.
+
+  **Signals useful for the survey:** Useful gap-between-claim-and-evidence and failure signals for the survey: (1) Honest claim calibration — the paper does not claim self-improvement/RSI; it cites Google's white paper that labels the LLM-evolutionary paradigm as 'Level 4 ... self-evolving agents', a nice example of the paradigm being marketed as self-evolving while the concrete system only evolves external artifacts. (2) Reported failure modes: Stagewise Design collapses to plain black-box modeling for one-shot/non-pausable algorithms; and the authors note gains shrink on well-tuned open benchmarks where experts left little room, which bounds where the method helps. (3) Possible counterexample angle: strong results come from per-instance online search (no cross-instance transfer), so 'beats human experts' is instance-specific, not a transferable artifact.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
