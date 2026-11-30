@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #256. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: BEHAVE: Functional Behavior Modeling Enables Self-Improving Agents for Hardware Design and Verification
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.34785
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Chip design and systems optimization
+
+# Task: what the system does in the experiments
+task: Multi-turn joint generation of RTL designs and executable behavior-model verification references from natural-language hardware specifications, trained by verifiable RL while autonomously acquiring new specification-behavior tasks from public high-level implementations
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The policy's model weights (Qwen3.8-27B, continued GRPO RL) and the cumulative training-task pool self-acquired as specification-behavior pairs guided by capability gaps
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.4 Verifiable RL and Self-Improvement: "Given (S, B*) pairs, we train the agent with GRPO on multi-turn joint-development rollouts" and "Training continues from πt, yielding an updated policy πt+1 that uses rollout feedback to guide subsequent acquisition" — the persistent change is the model's weights (R3). The acquisition workflow, reward and GRPO procedure themselves are fixed; only weights and an auxiliary Analyst experience memory change.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: self-improvement: 5 acquisition rounds / 18 GRPO updates (adds 100 tasks); fixed-dataset RL baseline: 40 updates
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Self-improvement from 60 seed tasks plus 100 self-acquired tasks raises Qwen3.8-27B's BEHAVE-Eval RTL pass@1 from 55.0% to 75.0% and Behavior pass@1 from 56.7% to 71.7% (44/60 tasks pass both vs 31 before training), matching fixed-dataset RL on a 540-task pool
+
+# Failures and limitations: as reported in the paper
+limits: BEHAVE-Sim supports only a bounded set of interfaces/protocols and refuses or returns unresolved for unsupported symbolic cases (no conclusion drawn); strong frontier models approach saturation on the external benchmarks, limiting headroom; smaller models still struggle with both artifacts and testbench coverage is uneven; fixed-dataset RL loses learning signal as more sampled groups become all-correct (motivating self-improvement)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources — feedback: Sections 3.2/3.4 (BEHAVE-Sim score vs hidden golden behavior model for RL reward = automated evaluation; self-acquired tasks admitted via agent cross-construction + agent Reviewer + BEHAVE-Sim = self-evaluation). loop: Section 3.4/App D.6 (policy runs Analyst/Builder/Implementer/Reviewer; humans only build seed set and source library). accumulation: Section 3.4 (single continued-trained lineage, cumulative task pool). evidence: Table 1 (SI model gains on external VerilogEval/RTLLM/CVDP, not independently verified). cost: Figure 5(b,d), Table 9. result: Abstract, Section 4.5. limits: App B.4, Section 4.2, Figure 7(d). Open questions: (1) domain-0 tag — weight/data self-adaptation vs a policy trained for one application domain; (2) R3 vs R4 given capability-gap-driven acquisition and accumulated Analyst experience memory; (3) evidence cross-task vs in-task; (4) whether per-evaluation verification cost is reported or should be 'not reported'. Model trained: Qwen3.8-27B; GRPO; 128K context, ≤60 turns/rollout. Datasets released: BEHAVE-Train (540) and BEHAVE-Eval (60), 600 human-reviewed specification-behavior pairs.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should the paper carry domain tag 0 (AI R&D itself, via weight/data self-adaptation) in addition to 1 (Engineering / chip design), or only 1?** (affects: domain tags; see Abstract, Section 3.4 (verifiable RL + self-improvement), Section 4 (hardware experiments))
+     - Option A: 0;1. Evidence: The system updates its own weights via RL and self-generates its own training curriculum (capability-gap-driven task acquisition) — a 'Data and weight self-adaptation' mechanism (domain-0 subfield). Closest analog P016 (RL self-evolution for chip design) is tagged 0;1, and P001/P007 (STaR/SEAL, self-training) carry tag 0.
+     - Option B: 1. Evidence: The annotation rule states 'Work that only trains a policy for one application domain... is not tagged 0'. BEHAVE trains a policy specifically for hardware design/verification; the loop runs entirely through the hardware-design domain. P029 (self-rewarding robot policy) is tagged only 3, not 0.
+     - **Recommendation: A.** The most similar listed paper, P016, is a self-evolving RL policy for chip design tagged 0;1, and BEHAVE's self-acquired-curriculum + weight-update mechanism is a general self-adaptation contribution, not just a domain policy. Choose 1 only if the reviewer judges the self-improvement to be inseparable from the hardware domain (as P029 was treated).
+     - Annotator's choice: A (0;1).
+
+  2. **Is the self-reference depth R3 (weights/training pipeline) or R4 (the improvement process itself), given that the improved policy itself drives capability-gap task acquisition and keeps an accumulating Analyst experience memory?** (affects: self-reference depth; see Section 3.4 (Feedback-guided task acquisition; Analyst experience), Appendix D.6)
+     - Option A: R3. Evidence: The persistent change is the model's weights, updated by GRPO on new self-generated tasks. The acquisition workflow, reward and training algorithm are fixed; the model produces new data, it does not rewrite the procedure that produces data. Rules: 'Only retraining on new data is R3'; 'retrains on data produced by the previous round's model → still R3'.
+     - Option B: R4 (limited to the training-pipeline/curriculum level). Evidence: The improved policy acts as Analyst to decide which new tasks (training data) to acquire based on its own capability gaps, and 'records useful findings as experience to guide subsequent acquisition rounds' — arguably changing which improvements are proposed in later rounds, with that model being the one that keeps improving.
+     - Option C: R3 or R4 (unclear). Evidence: The curriculum generation is model-driven and feeds back into training the same model, but the acquisition code/prompts and reward are fixed; only weights and an auxiliary memory change.
+     - **Recommendation: A.** The whole family of self-generated-curriculum weight updaters in this list (P001 STaR, P007 SEAL, P016) is annotated R3; BEHAVE changes data, not the improvement procedure. Choose R4 only if the reviewer judges the accumulating Analyst experience + capability-gap targeting to constitute a self-modified improvement process rather than ordinary self-generated data.
+     - Annotator's choice: A (R3).
+
+  3. **Is the improvement cross-task or in-task?** (affects: evidence strength; see Table 1 (base vs -SI across four benchmarks), Section 4.5, Figure 7)
+     - Option A: cross-task. Evidence: Table 1 shows the self-improved model gains over base not only on held-out BEHAVE-Eval but also on external benchmarks not used for tuning: VerilogEval-v2 97.4→98.7, RTLLM-v2 90.0→96.0, CVDP-cid003 81.7→93.0 (RTL pass@1).
+     - Option B: in-task. Evidence: The headline gain (55.0→75.0) is on BEHAVE-Eval, a held-out split of the same 600-pair dataset as BEHAVE-Train — a held-out test set of the same benchmark counts as in-task. Gains on external benchmarks are small because the base model is already near-saturated there.
+     - **Recommendation: A.** Gains are demonstrated on genuinely external benchmarks not used for tuning, which qualifies as cross-task; this differs from P001/P007/P016 (all in-task). Choose in-task if the reviewer considers the external-benchmark gains too small/near-saturation to count and treats only BEHAVE-Eval as the real measure. Not independently verified either way.
+     - Annotator's choice: A (cross-task).
+
+  4. **Should the feedback source be 'automated evaluation' alone, or 'automated evaluation; self-evaluation'?** (affects: feedback source; see Section 3.2 (BEHAVE-Sim scoring), Section 3.4 (task construction and admission))
+     - Option A: automated evaluation; self-evaluation. Evidence: RL reward is BEHAVE-Sim comparison against a golden model (automated), but the 100 self-acquired tasks' golden references are agent-constructed and admitted via an independent agent reconstruction cross-checked by BEHAVE-Sim plus an agent Reviewer — the model (being improved) acts as its own ground-truth source/judge.
+     - Option B: automated evaluation. Evidence: Every kept/discarded decision ultimately runs through BEHAVE-Sim's executable comparison (tests against a reference), which is automated evaluation; the agent roles only propose artifacts that BEHAVE-Sim then checks.
+     - **Recommendation: A.** For self-acquired tasks the 'ground truth' is produced by the model itself (Builder/Implementer/Reviewer are the current policy), so self-evaluation is genuinely in the loop alongside automated evaluation. Choose automated-evaluation-only if the reviewer treats the BEHAVE-Sim cross-check as the sole decision signal and the agent roles as mere generators.
+     - Annotator's choice: A (automated evaluation; self-evaluation).
+
+  5. **Is the verification cost 'seconds to minutes' or 'not reported'?** (affects: verification cost; see Figure 5(b,d) tool time per task, Table 9 resource accounting)
+     - Option A: seconds to minutes. Evidence: Figure 5(b) reports median tool time per task on the order of 10–1000 s; BEHAVE-Sim is automated executable checking within a bounded time budget.
+     - Option B: not reported. Evidence: The paper never labels a per-evaluation 'verification cost'; Figure 5(b) is development tool time (many BEHAVE-Sim calls), and Table 9 reports only aggregate training GPU-hours and total API cost, not the time for one trustworthy evaluation.
+     - **Recommendation: A.** A single BEHAVE-Sim evaluation is a fast automated executable check and the reported tool times are in the seconds-to-minutes band. Choose 'not reported' if the reviewer insists the cost of one evaluation is never stated explicitly and should not be inferred from tool-time figures.
+     - Annotator's choice: A (seconds to minutes).
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Section 3.4, Section 4.5 (self-improvement loop and results))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (self-generated tasks/rollouts evaluated by BEHAVE-Sim driving the next round), self-reference (own weights improved by RL), accumulation (cumulative task pool and continued-trained lineage); explicitly framed as self-improvement with quantitative gains (55→75 RTL pass@1).
+     - Option B: exclude. Evidence: If one reads the self-improvement as ordinary RL on a curated dataset with the 'acquisition' being a dataset-construction convenience rather than a genuine self-improvement loop.
+     - **Recommendation: A.** This is a clear R3 self-improvement application in the mold of STaR/SEAL/P016 — the model expands its own training curriculum from its capability gaps and updates its own weights on it. Exclusion is not warranted.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Most similar listed papers: (1) P016 Self-Evolving Algorithm-Design Agents (R3, tags 0;1, 'Data and weight self-adaptation; Chip design and systems optimization', automated evaluation, multi-generation single lineage, in-task) — nearly the same shape: an RL policy that self-evolves for chip/algorithm design; BEHAVE differs mainly by its executable behavior-model reward and by cross-task gains. (2) P001 STaR (R3, tags 0;2, 'Data and weight self-adaptation', multi-generation single lineage, in-task) — same self-generated-data-then-retrain mechanism. (3) P007 SEAL (R3, tag 0, 'Data and weight self-adaptation') — model generates its own training data; note SEAL is the explicit R3-not-R4 example in the rules, which supports keeping BEHAVE at R3. My R3 / multi-generation single lineage / automated evaluation choices are consistent with all three; I diverge from them on evidence (cross-task rather than in-task) because BEHAVE shows gains on external benchmarks, which is flagged as a point to check.
+
+  **Signals useful for the survey:** Useful for the survey: (a) a self-generated-curriculum RSI case where starting from 60 seed tasks + 100 self-acquired tasks matches full 540-task RL — evidence that self-acquisition substitutes for human-curated data. (b) Explicit motivation that fixed-dataset RL loses signal as reward groups saturate (Figure 7(d)), with self-improvement adding non-constant-reward tasks — a concrete account of why an expanding self-generated task pool helps. (c) A correctness-signal subtlety worth noting: for self-acquired tasks the 'golden' reference is agent-constructed (validated only by a second agent reconstruction + BEHAVE-Sim cross-check, no human), so the reward's ground truth is partly self-generated — a potential reward-reliability gap. (d) Claims 'self-improvement' but not 'recursive', and the improvement process (acquisition workflow, reward, GRPO) stays fixed — a clean R3, not R4, data point. (e) Gains on external benchmarks are modest due to base-model saturation; the strong gain is on the authors' own held-out BEHAVE-Eval.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
