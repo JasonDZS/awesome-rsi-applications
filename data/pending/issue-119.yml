@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #119. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: rStar-Math: Small LLMs Can Master Math Reasoning with Self-Evolved Deep Thinking
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2501.04519
+
+# First released, YYYY-MM
+date: 2025-01
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Mathematics
+
+# Task: what the system does in the experiments
+task: Math reasoning: MCTS-guided System 2 deep thinking with a policy SLM and a process reward model, evaluated on MATH, AIME 2024, AMC 2023, Olympiad Bench, College Math, GSM8K and Gaokao
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights: the policy SLM and the process preference model (PPM), both retrained each round on self-generated MCTS trajectories
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: R3
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 4 rounds of self-evolution
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On MATH, rStar-Math boosts Qwen2.5-Math-7B from 58.8% to 90.0% and Phi3-mini-3.8B from 41.4% to 86.4% (64 trajectories), surpassing o1-preview by +4.5%/+0.9%; on AIME 2024 it solves 53.3% (8/15)
+
+# Failures and limitations: as reported in the paper
+limits: 8 unsolved AIME problems were geometry-based requiring visual understanding, which rStar-Math does not support (Sec. 4.2); focus is on word problems, not theorem proving, due to dataset limits (Sec. 5); ~10% of the 747k problems remain unsolved, largely low-quality synthetic (19/20 sampled were mislabeled, Sec. 3.4.2); the feedback relies on ground-truth final answers, so extending to other domains needs a new verification mechanism (test cases or human labeling, Sec. 5); test-time accuracy saturates around 64 trajectories on MATH/AIME/Olympiad (Sec. 4.2)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R3 via self-generated data retraining, as P001 STaR (App. A.1: fine-tuned from the base model each round on the previous round's data). Feedback = automated evaluation: Python execution filter + ground-truth terminal reward (Sec. 3.2); the PPM scores steps to guide MCTS in rounds 3-4 but the training-data gate is ground-truth correctness, so it is not counted as self-evaluation. Loop fully automatic (Sec. 3.4.2); humans only set up the corpus/GPT-4 synthesis and made a one-off manual review of 20 problems to terminate at round 4. Accumulation multi-generation single lineage (Tables 2-3). Rounds = 4 (Abstract). Cost: paper reports ~3 days/round data generation (bootstrap ~2 weeks, final ~1 week) on large clusters (App. A.1), but not the time for a single evaluation. Evidence: trained on general math corpus, evaluated on 7 benchmarks incl. OOD Gaokao (Sec. 4.2); authors' own evaluations only. Claim: self-improvement/self-evolution, not "recursive" (Title/Abstract). Code/data release promised at github.com/microsoft/rStar.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the improvement in-task or cross-task? The models are trained on a broad public math corpus and tested on seven math benchmarks, some overlapping the training distribution and one (Gaokao) explicitly out-of-domain.** (affects: evidence strength; see Sec. 3.4.1 (training corpus: NuminaMath/MetaMath + GPT-4 synthesized from MATH and AMC-AIME train splits) and Sec. 4.1-4.2 (evaluation benchmarks))
+     - Option A: cross-task. Evidence: Evaluation spans College Math, Olympiad Bench and the explicitly out-of-domain Gaokao, which were not tuned for; Sec. 4.2: "no specific optimizations for these benchmarks" and the paper stresses generalizability.
+     - Option B: in-task. Evidence: The training corpus synthesizes from the MATH and AMC-AIME training splits, and MATH-500 / AIME 2024 are held-out test sets or held-out time periods of the same task, which the rules count as in-task; the task family (math reasoning) is the same throughout.
+     - **Recommendation: A.** Improvement is shown on benchmarks not used for tuning, including OOD Gaokao, which satisfies cross-task; but if the confirmer judges that the headline MATH/AIME gains (held-out test/time period of the trained task) dominate, in-task is the stricter reading and matches how P001 (STaR) was labeled.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should this be tagged domain 0 (Data and weight self-adaptation) in addition to domain 2 (Mathematics), or domain 2 only?** (affects: domain tags; see Abstract and Sec. 3.4 (self-evolution recipe); Sec. 5 ("general methodology ... applicable to various domains"); taxonomy rule that work training a policy for one application domain is not tagged 0)
+     - Option A: 0;2. Evidence: The system generates its own training data and retrains its own weights (weight self-adaptation = a domain-0 subfield), a general self-evolution method; this is how P001 (STaR), a very similar self-training method, was tagged (0;2).
+     - Option B: 2. Evidence: All experiments only train a math reasoning policy + reward model in a single application domain; AGENTS rule: "Work that only trains a policy for one application domain ... is not tagged 0."
+     - **Recommendation: A.** The self-reference is in the weights/training pipeline (a general data-and-weight self-adaptation method), which the existing list places under domain 0 for the analogous STaR; choose 2-only if the maintainers treat a single-domain math policy as outside domain 0.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the loop fully automatic or semi-automatic, given the manual review used to decide to stop at round 4?** (affects: loop automation; see Sec. 3.4.2: "We manually review a random sample of 20 problems ... and thus terminate the self-evolution at round 4")
+     - Option A: fully automatic. Evidence: Each round's MCTS data generation and retraining run with no human in the loop; the manual review was a one-off stopping judgment, and STaR (P001), which ran to saturation, is labeled fully automatic.
+     - Option B: semi-automatic. Evidence: A human inspected a sample and decided to terminate the evolution, a fixed-point human intervention; GPT-4 was also used to synthesize/filter the training problems during setup.
+     - **Recommendation: A.** The improvement loop itself runs without human input; the human only decided when to stop, so fully automatic matches the list's convention. Choose semi-automatic if the confirmer counts the stop decision as an in-loop intervention.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What verification cost should be recorded?** (affects: verification cost; see App. A.1 Self-evolution Inference Costs: "each round completed in three days" (bootstrap ~2 weeks, final round ~1 week); Sec. 3.2 (per-trajectory code execution + ground-truth answer check))
+     - Option A: seconds to minutes. Evidence: Verifying one candidate solution is a Python execution plus a ground-truth answer comparison, which is near-instant per trajectory.
+     - Option B: days to weeks. Evidence: The loop's unit of evaluation is a full round, whose data generation took ~3 days (up to ~2 weeks for the 236B bootstrap round) on large GPU clusters.
+     - Option C: not reported. Evidence: The paper never times a single trustworthy evaluation; it reports only per-round cluster time and token counts.
+     - **Recommendation: A.** The field asks for the time to obtain one trustworthy evaluation, and a single solution is checked automatically in seconds; pick days to weeks if the confirmer treats a whole round as the evaluation unit, or not reported to stay strictly literal since per-evaluation time is never stated.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should feedback be automated evaluation only, or also include self-evaluation because the PPM (a trained model) scores steps during MCTS?** (affects: feedback source; see Sec. 3.2 (terminal reward from ground-truth labels; PPM scores intermediate steps in rounds 3-4) and Sec. 3.3 (PPM training))
+     - Option A: automated evaluation. Evidence: The decision of which trajectories become training data is gated by ground-truth final-answer correctness and code execution; Sec. 3.2: for terminal nodes "we ... assign a more accurate score based on ground truth labels."
+     - Option B: automated evaluation; self-evaluation. Evidence: From round 3 the PPM (a model produced by the system) predicts step-level rewards that steer the MCTS search that generates the data.
+     - **Recommendation: A.** The kept/discarded signal for training data is ground-truth correctness (automated evaluation); the PPM is a search heuristic inside the artifact, not the gating signal, so I would not add self-evaluation unless the confirmer treats the PPM's in-loop guidance as a feedback source in its own right.
+     - Choice: A (automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Whole paper; Sec. 3.4 self-evolution recipe)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (generate via MCTS, verify against ground truth, retrain), self-reference (improves its own weights, R3), and accumulation (each round's models feed the next); directly parallel to P001.
+     - Option B: exclude. Evidence: If one argued the loop only improves external training data rather than the system itself; but the system's own policy and reward model weights are what improve, so this does not hold.
+     - **Recommendation: A.** Clear include as an R3 self-training paper; exclusion is not supported because the improved object is the system's own weights.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar is P001 (STaR): both are R3 self-training loops with automated-evaluation (ground-truth) feedback, fully automatic, multi-generation single lineage, and both retrain from the base model each round on self-generated data — rStar-Math's App. A.1 confirms this ("fine-tuned from the initial base model in each round"). My annotation mirrors STaR's R3/automated evaluation/fully automatic/multi-generation single lineage, keeping it consistent. The main divergence I propose is evidence = cross-task (vs STaR's in-task), because rStar-Math trains on a general corpus and tests on several unseen benchmarks including OOD Gaokao, whereas STaR tested on held-out sets of the same benchmarks; this is flagged as the top question. P004 (Gödel Agent) and P006 (DGM) are less similar — they modify scaffold/code (R2/R4), not weights.
+
+  **Signals useful for the survey:** Useful survey signals: (1) a self-reflection/self-correction behavior emerged without any self-reflection training data or prompts (Sec. 5, Fig. 4) — an emergent capability from the System 2 loop. (2) A clean demonstration that per-round self-generated, step-verified data keeps improving models across 4 rounds and then is deliberately terminated when remaining problems are judged low-quality (19/20 mislabeled), i.e. the loop hits a data-quality ceiling rather than a capability ceiling. (3) Feedback reliability is high (ground-truth answer + code execution), unlike learned-judge/self-eval loops, making it a strong-signal counterpoint. (4) Gap between claim and scope: claims a "general methodology ... applicable to various domains" but only demonstrates math word problems and notes it cannot do geometry/visual or (yet) theorem proving.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
