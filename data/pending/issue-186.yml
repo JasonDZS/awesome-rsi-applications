@@ -1,0 +1,124 @@
+# Annotation for the paper recommended in issue #186. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: A Self-Evolving Agentic System for Automated Generation and Execution of Biological Protocols
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2606.31763
+
+# First released, YYYY-MM
+date: 2026-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2;3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Biology and medicine
+
+# Task: what the system does in the experiments
+task: Generate biology protocols/SOPs from natural-language intent, translate to SDK-compliant instrument code, execute on robotic workstations, and revise workflows from wet-lab feedback; tasks: inoculation, serial dilution, colony PCR, luciferase plasmid construction, site-directed mutagenesis, PCA-based DNA assembly
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The self-evolving skill library for SOP-to-code conversion (parameter-confirmation, deck/layout-planning, instrument-operation/code-specification skills); protocols and workflow state are also revised from feedback
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 2.1 / Fig 1d: "a runtime-updated skill library initialized and expanded from expert-derived operational knowledge"; "candidate skills are iteratively improved through creation-evaluation-revision loops ... revised into more reliable reusable routines". The Protocol Expert Agent is "trained with reinforcement learning" but offline (not updated in the loop), so not R3.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; real-world experiment
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: PCA wet-lab: 2 feedback-driven revision cycles; number of skill-evolution rounds not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: days to weeks
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On 294 tasks: 90.2% Top@3 blind expert preference, 96.6% protocol-to-code gate pass, 88.2% OT-2 gate pass vs 32.4% for OpenTrons-AI; in wet-lab PCA assembly it recovered from two failures by feedback-guided revision to yield Sanger-confirmed DNA targets
+
+# Failures and limitations: as reported in the paper
+limits: Benchmark scale and diversity can be expanded (294 tasks); broader assays, instruments and labware needed; limited to wet-lab automation after a user-defined objective (no dry-lab hypothesis generation); moderate inter-rater agreement (Kendall's W=0.495)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R: Sec 2.1 runtime-updated self-evolving skill library (R1); Protocol Expert Agent RL-trained offline, not in loop, so not R3. Feedback: Sec 2.1 "rubric-based validators, code checks and execution feedback"; Sec 2.3 three-layer code gate check (automated evaluation); Sec 2.4.3 real wet-lab outcomes drive PCA protocol revision (real-world experiment). The nature of the rubric validators (deterministic checks vs LLM judge) is not stated; Sec 2.2 reports automated rubric correlates with expert MRR (Spearman rho=0.929), suggesting LLM-style scoring that could count as learned judge/self-evaluation. Loop: Sec 2.1 autonomous mode plus human-in-the-loop checkpoints; wet-lab physical steps are human-operated. Accumulation: skill library "expanded" and "reusable across experimental tasks"; task-experience base stores trajectories; within-task PCA shows 2 revision cycles (single lineage); cross-task skill accumulation is described but not quantified. Cost: Materials step times (12 h incubation, overnight culture, Sanger sequencing). Reversibility: Sec 2.4.3 failures recovered by re-execution with fresh reagents. Evidence: Sec 2.3 cross-device held-out tasks; no ablation isolating self-evolution. Blind expert preference (3 independent wet-lab scientists, Sec 2.2) is a final quality evaluation, not an in-loop signal.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does ProtoPilot belong in the list, and if so as a genuine R1 self-improver or as a closed-loop R0 borderline case? The self-evolving skill library gives self-reference and accumulation on paper, but no ablation isolates its contribution and no skill-evolution round count is reported; the only quantified iterative improvement is the within-task PCA revision (2 cycles).** (affects: inclusion; see Sec 2.1 (skill library); Sec 2.4.3 (PCA closed-loop); Discussion)
+     - Option A: include. Evidence: Sec 2.1: "runtime-updated skill library ... iteratively improved through creation-evaluation-revision loops ... revised into more reliable reusable routines"; skills are "reusable ... across experimental tasks" (self-reference + accumulation), with a genuine closed loop through wet-lab feedback (Sec 2.4.3).
+     - Option B: include as R0 borderline case. Evidence: The paper describes but never isolates the skill-library accumulation (no ablation, no reported skill-evolution rounds); the demonstrated loop (PCA, 2 cycles) revises protocols/external artifacts within a single task, which alone would be only a closed loop.
+     - Option C: exclude. Evidence: Headline results (90.2% preference, 96.6% gate pass) measure the finished system vs baselines, not improvement produced by self-evolution; one could read the "self-evolving" label as marketing.
+     - **Recommendation: A.** Recommend include: the self-evolving skill library is a system component the agent calls later and is explicitly updated and reused across tasks, which meets self-reference and accumulation at the R1 level; the wet-lab PCA loop supplies a real closed loop. Choose R0 borderline if the confirmer judges the cross-task accumulation too weakly evidenced; exclude only if they conclude the skill evolution is not actually exercised.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the self-reference depth R1 (skill library) or should it be R0 (external artifacts only)?** (affects: self-reference depth; see Sec 2.1 and Fig 1d)
+     - Option A: R1. Evidence: Sec 2.1 / Fig 1d: the Coding Agent uses "a runtime-updated skill library" of reusable operational skills that it calls during later conversions; a growing skill/tool library is R1 per the rules.
+     - Option B: R0. Evidence: If the skill library is in practice re-initialized per task from fixed expert rules and only the generated protocols/code (external artifacts) change, the self-reference would be to external artifacts only.
+     - **Recommendation: A.** Recommend R1 because the skills are described as reusable routines updated at runtime and reused across tasks, which is exactly the R1 "skill and tool libraries" category. Choose R0 if the confirmer finds the library is not actually persisted/reused across tasks. It is not R3: the Protocol Expert Agent's reinforcement learning is offline and not part of the improvement loop.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What are the in-loop feedback sources, and do the rubric validators count as a learned judge or self-evaluation?** (affects: feedback source; see Sec 2.1 ("rubric-based validators, code checks and execution feedback"), Sec 2.2, Sec 2.3)
+     - Option A: automated evaluation; real-world experiment. Evidence: Sec 2.3 three-layer gate check (Python syntax, parameter alignment, SDK export) is a concrete automated check; Sec 2.4.3 wet-lab outcomes drive protocol revision (real-world experiment).
+     - Option B: automated evaluation; real-world experiment; learned judge. Evidence: Sec 2.1/2.2 rubric-based validators score biological plausibility/safety/alignment and correlate with expert MRR (rho=0.929), implying LLM-based scoring by a separate model (learned judge).
+     - Option C: automated evaluation; real-world experiment; self-evaluation. Evidence: If the rubric validators are run by the same model(s) being improved, the scoring is self-evaluation.
+     - **Recommendation: A.** Recommend automated evaluation; real-world experiment, since those two signals are unambiguously inside the loop (code gates and wet-lab outcomes). Add learned judge or self-evaluation only if the confirmer can establish that the rubric validators are LLM-scored and whether the scoring model is distinct from (learned judge) or the same as (self-evaluation) the agents being improved; the paper does not state this.
+     - Choice: A (automated evaluation; real-world experiment). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the loop semi-automatic or fully automatic?** (affects: loop automation; see Sec 2.1 and the wet-lab sections 2.4.x)
+     - Option A: semi-automatic. Evidence: Sec 2.1: human-in-the-loop checkpoints where the Orchestrator "queries the user to confirm whether the required materials are available"; wet-lab physical steps (reagent prep, running reactions, reading gels/Sanger) are performed by people who feed outcomes back.
+     - Option B: fully automatic. Evidence: Sec 2.1: "The system can operate autonomously" and "default autonomous execution mode"; the digital protocol/code generation and skill evolution can run without a person.
+     - **Recommendation: A.** Recommend semi-automatic: the demonstrated closed loop (PCA revision) necessarily involves human-operated wet-lab execution and confirmation checkpoints. Choose fully automatic only if the confirmer scopes the annotation to the purely digital skill-evolution / protocol-to-code loop, where no person intervenes.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which domain tags apply: natural sciences + physical systems, or also AI R&D itself (0)?** (affects: domain tags; see Sec 2.1, Sec 2.4 (tasks and wet-lab execution))
+     - Option A: 2;3. Evidence: Tasks are synthetic/molecular-biology protocols (natural sciences, 2) with the loop running through real wet-lab instruments (physical systems, 3).
+     - Option B: 0;2;3. Evidence: The self-referential object is the agent's own skill library, which could be read as agent self-improvement (domain 0).
+     - Option C: 2. Evidence: If the confirmer judges the physical wet-lab execution peripheral to the improvement loop (most quantitative results are digital), only natural sciences (2) applies.
+     - **Recommendation: A.** Recommend 2;3: the experiments are biology and the feedback loop runs through physical wet-lab execution. I would not add 0 because the skill library encodes domain-specific biological operational knowledge, not general-purpose AI R&D or the agent's own improvement process; add 0 only if the confirmer treats the skill library as general agent self-improvement.
+     - Choice: A (2;3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **How should accumulation be classified: a growing skill-library archive, a single evolving lineage, or a single round?** (affects: accumulation; see Sec 2.1 (skill library, task-experience base); Sec 2.4.3 (PCA))
+     - Option A: open-ended population or archive. Evidence: Sec 2.1: the skill library is "expanded" and skills are "reusable ... across experimental tasks"; the task-experience base "stores completed trajectories" — a growing archive of reusable skills.
+     - Option B: multi-generation single lineage. Evidence: The only quantified iterative improvement is the within-task PCA revision (Sec 2.4.3, "two iterative optimization cycles"), a single chain of protocol revisions.
+     - Option C: single round. Evidence: If the confirmer treats skill accumulation as unexercised and the PCA cycles as task-specific error recovery rather than accumulation, only single-round improvement is demonstrated.
+     - **Recommendation: A.** Recommend open-ended population or archive because the self-referential object (the skill library) is a growing collection of reusable skills. Choose multi-generation single lineage if the confirmer wants to annotate only the concretely demonstrated iterative behaviour (PCA), or single round if cross-task accumulation is judged unsupported.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar by domain is P003 (The AI Scientist): natural-sciences automated discovery, but it is R0 (external artifacts; the pipeline itself does not change) with automated+self-evaluation, whereas ProtoPilot improves its own skill library (R1). Most similar by mechanism are P002 (ADAS, R0, open-ended archive) and P005 (SICA, R2, growing tools/sub-agents in an archive): all three accumulate reusable artifacts, but ProtoPilot's accumulating object is a skill library (R1), below SICA's self-editing code (R2), and unlike any listed paper its in-loop feedback includes real-world wet-lab experiments. Consistency note: like P003/P005, headline numbers are the authors' own and do not isolate the self-improvement contribution, so I marked evidence cross-task (cross-device generalization) rather than independently verified, consistent with how P005/P006 were treated.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: titled/abstracted as "self-evolving" but no ablation isolates the skill library's contribution and no skill-evolution round count is reported; the only quantified iterative improvement is the within-task PCA revision (2 cycles). First candidate in the list to use real-world wet-lab experimental outcomes as an in-loop feedback source (real-world experiment), and first R1 skill-library case in the natural sciences / physical-systems domains. Reported failures handled by the loop (vector non-specific band; first-transformation lawn growth from ampicillin inactivation/over-plating) are concrete examples of feedback-driven recovery. Moderate inter-rater agreement (Kendall's W=0.495) on the expert preference evaluation.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
