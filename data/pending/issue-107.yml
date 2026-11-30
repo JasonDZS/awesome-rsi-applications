@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #107. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-Play Fine-Tuning Converts Weak Language Models to Strong Language Models
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2401.01335
+
+# First released, YYYY-MM
+date: 2024-01
+
+# Publication status: arXiv preprint, or venue and year
+venue: ICML 2024
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation
+
+# Task: what the system does in the experiments
+task: Iteratively self-play fine-tune an LLM (zephyr-7b-sft-full, from Mistral-7B) on a 50k subset of Ultrachat200k, evaluated on the HuggingFace Open LLM Leaderboard (Arc, HellaSwag, Winogrande, MMLU, TruthfulQA, GSM8k), MT-Bench, and Big-Bench-Hard tasks
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights (the LLM policy p_theta), fine-tuned iteratively on self-generated responses discriminated against the fixed human SFT data; each iteration continues from the previous iteration's model
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.1 and Algorithm 1: "the opponent is the old LLM from the previous iteration, and the main player is the new LLM to be learned in the current iteration"; Algorithm 1 updates parameters theta_{t+1} = argmin_theta sum ell(lambda log p_theta(y_i/x_i)/p_{theta_t}(y_i/x_i) - lambda log p_theta(y'_i/x_i)/p_{theta_t}(y'_i/x_i)); the training objective/pipeline itself is not modified, so the improvement reaches weights only (R3)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 4 iterations (iter-0 to iter-3), 2 epochs each
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On zephyr-7b-sft-full (Mistral-7B) trained on a 50k Ultrachat200k subset, SPIN raises the HuggingFace Open LLM Leaderboard average from 58.14 (SFT base) to 63.16 after 3 iterations (GSM8k 26.76 to 38.97, TruthfulQA 43.73 to 54.90) and MT-Bench from 5.94 to 6.78, matching or surpassing zephyr-7b-dpo-full (61.31) trained on 62k extra GPT-4 preference pairs
+
+# Failures and limitations: as reported in the paper
+limits: Convergence is proven only to the fixed human target distribution p_data, imposing a performance ceiling (no super-human gains without a changing target); improvement across iterations shrinks toward zero and the model reaches a limiting point by iter-3; synthetic-data generation is resource-demanding; plain re-SFT on the same data instead degrades performance
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback (Section 4.1, Eq. 4.7, Algorithm 1): the loop's signal is the fixed human-annotated SFT responses used as the positive/target class and the model's own generations as the negative class in a contrastive DPO-like objective; ground-truth human demonstrations drive the update automatically with no judge, so coded as automated evaluation; the authors call it "iterative self-evaluation ... through self-play" (Section 7), so a self-evaluation reading is defensible (points to check). Loop (Section 6.1, Algorithm 1): fully automatic across iterations; humans only supply the pre-collected SFT data and set up. Accumulation (Section 4.1): each iteration's model becomes the next opponent and the fine-tuning base (single lineage); synthetic data accumulates 50k->100k (Section 6.1). Rounds: iter-0 to iter-3 on Open LLM Leaderboard (Figure 2, Table 4), iter-0 to iter-2 on MT-Bench/Big-Bench (Table 6); 2 epochs per iteration. Evidence: trained on Ultrachat200k and tested on separate benchmarks not used for tuning -> cross-task; evaluations are the authors' own via LM Eval Harness, not independently verified. Cost: Appendix B.2 Table 2 reports training/generation time (per iteration ~1.45h generation + 4.32-8.64h training on 8xA100 80G) but no benchmark/verification time, so cost is 'not reported'. R3: only weights change; SPIN's algorithm, loss and opponent-update rule are fixed. Venue: ICML 2024 (PMLR 235). Reading: full main text, Figures 1-6 and Appendix B; Appendix C proofs skimmed only.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What is the feedback signal inside the SPIN loop: automated comparison with the fixed human ground-truth demonstrations, or self-evaluation by the model (self-play)?** (affects: feedback source; see Section 4.1, Eq. 4.7 and Algorithm 1 (p.4-5); conclusion wording in Section 7)
+     - Option A: automated evaluation. Evidence: Eq. 4.7 and Algorithm 1 define the training signal by source: the human SFT responses y~p_data are the positive/target class and the model's own generations y'~p_theta_t the negative class. The preference is assigned automatically by origin (human vs model), driven by the fixed human-annotated ground-truth data; there is no judge scoring quality.
+     - Option B: self-evaluation. Evidence: The method is framed as self-play where the main player (the model being trained) discriminates its own previous generations, and Section 7 says SPIN "facilitates the LLM's iterative self-evaluation and enhancement through self-play."
+     - **Recommendation: A.** The gradient signal comes from the fixed human demonstrations acting as ground truth, applied automatically with no model-as-judge quality scoring, which matches the taxonomy's 'automated evaluation (comparison with ground-truth)' and keeps it consistent with STaR (P001), also R3 with automated evaluation. Choose self-evaluation if the confirmer judges that the model-as-discriminator over its own outputs is the defining signal; this matters because automated evaluation ranks above self-evaluation in signal reliability.
+     - Choice: A (automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the improvement in-task or cross-task?** (affects: evidence strength; see Section 6.1 (training data) vs Section 6.1 / Appendix B.4 (evaluation benchmarks))
+     - Option A: cross-task. Evidence: Training uses Ultrachat200k (general instruction/chat data); evaluation uses the Open LLM Leaderboard (Arc, HellaSwag, Winogrande, MMLU, TruthfulQA, GSM8k), MT-Bench and Big-Bench-Hard tasks, none of which is the tuning data.
+     - Option B: in-task. Evidence: One could argue SPIN only aligns the model to the Ultrachat distribution and the benchmarks all measure the same general-LLM capability being tuned, i.e. no genuinely new task.
+     - **Recommendation: A.** The benchmarks are distinct datasets/tasks never used during fine-tuning, which is the taxonomy's definition of cross-task; it is not independently verified because the authors ran the evaluations themselves. This differs from STaR (P001), which trains and tests on the same task's held-out split (in-task), so it is worth an explicit check.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Should the domain tags be 0 only, or 0;2 (adding Natural sciences/Mathematics for the GSM8k component)?** (affects: domain tags; see Section 6.1 and Appendix B.4 (evaluation benchmarks))
+     - Option A: 0. Evidence: SPIN is a general-purpose fine-tuning method that improves the model's own weights across broad capability benchmarks (commonsense, language understanding, truthfulness, chat, some math); it is not tied to a single application domain.
+     - Option B: 0;2. Evidence: GSM8k math shows the largest single gain (10%+), and STaR (P001), a similar weight-self-adaptation paper, is tagged 0;2 for its math/reasoning tasks.
+     - **Recommendation: A.** The experimental tasks span many general-capability benchmarks with no single application domain dominating, and what changes is the model's own weights (domain 0, weight self-adaptation), so 0 alone is cleanest. Add 2 if the confirmer considers GSM8k a first-class experimental domain the way STaR's math tasks are.
+     - Choice: A (0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Does SPIN belong in the list, and does it meet self-reference and accumulation (vs being an ordinary iterative training method)?** (affects: inclusion; see Section 4.1, Algorithm 1, Section 6 (iterative training ablation))
+     - Option A: include. Evidence: The improved weights generate the next round's training data (the opponent) and become the base for the next fine-tune, so the improvement target feeds back into its own further improvement (self-reference + accumulation), closing the loop; Section 6 shows iterative training is necessary and beats more epochs. Same structure as STaR (P001).
+     - Option B: include as R0 borderline case. Evidence: If one reads SPIN as a standard iterative fine-tuning procedure where the model is merely trained on data (external artifact) without genuine self-reference, only the closed-loop criterion is clearly met.
+     - **Recommendation: A.** The model's own weights are both what is improved and what produces the next round's self-generated training signal, which is self-reference with accumulation across a single lineage, matching how STaR (P001, R3) is treated. Choose the R0 borderline reading only if the confirmer does not count self-generated training data as self-reference.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded?** (affects: verification cost; see Appendix B.2, Table 2 (training overhead))
+     - Option A: not reported. Evidence: The paper reports generation and training time per iteration (Table 2: ~1.45h generation + 4.32-8.64h training on 8xA100 80G) but gives no time for benchmark evaluation / obtaining a trustworthy quality signal.
+     - Option B: seconds to minutes. Evidence: The in-loop signal is an automated contrastive comparison with the fixed human data (generation 6.69s and training 10s per 64 examples, Table 2), which is fast; Open LLM Leaderboard scoring via the Eval Harness is automated.
+     - **Recommendation: A.** The rule is to record cost only as reported and not infer it; the paper reports training/generation cost but not the cost of a trustworthy evaluation, so 'not reported' is the conservative, rule-compliant choice (as for STaR, P001). Pick 'seconds to minutes' only if the confirmer counts the automated per-example contrastive comparison itself as the verification step.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P001 STaR (R3, automated evaluation, fully automatic, multi-generation single lineage, self-improvement). SPIN is nearly identical in RSI structure — iterative weight fine-tuning on self-generated data, R3, same criteria, same loop automation and claim. Two differences to note: (1) SPIN's evidence is cross-task (trained on Ultrachat, tested on separate benchmarks) whereas STaR is in-task (same task's held-out split); (2) SPIN's in-loop signal is a contrastive match to fixed human demonstrations rather than ground-truth-answer filtering of rationales, though both are coded as automated evaluation. Also comparable: P003/P002/P005/P006 are agent/code self-improvement (R0-R2); SPIN, like STaR, sits in the weight-level (R3) family, distinct from those scaffold/code papers.
+
+  **Signals useful for the survey:** Useful gap-between-claim-and-evidence signal: SPIN is a provably convergent self-improvement method with a built-in ceiling — Theorem 5.2 and Section 7 state it converges if and only if the LLM matches the fixed human target distribution p_data, so it cannot exceed the human data (no super-human) and gains decay to near zero by iter-3. This makes SPIN a clean example of bounded, non-open-ended self-improvement (converges to a fixed point), a contrast to archive-based open-ended papers (P003/P006). It also demonstrates weight-level self-improvement from a single model without any external judge, expert, or preference data.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
