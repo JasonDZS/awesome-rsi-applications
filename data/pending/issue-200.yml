@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #200. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: HELIX: Model–Harness Co-evolution for Recursive Self-Improvement
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2608.13951
+
+# First released, YYYY-MM
+date: 2026-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Software engineering
+
+# Task: what the system does in the experiments
+task: Evolve the runtime harness of a fixed coding-agent model: recompose source-traceable candidates from OpenCode, Pi Mono, Nanobot and Hermes Agent, evaluate a 65-candidate portfolio on a 100-task LiveCodeBench repair subset and 55 SWE-bench Verified instances, and export verified sibling trajectories as model-update data
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's runtime harness / scaffold (session/hooks, config, tools) recomposed from source-derived atoms for a fixed model; model weights are not updated (only training data materialized)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.1/Eq.11: harness = (shell, session/hooks, config, prompt, tools, turn, accept, policy); Section 5.2: recipes 'enumerate the 43 choices for session/hooks, config, and tools while retaining the Pi prompt, turn loop, and acceptance behavior' — scaffold/runtime recomposition = R2. Section 9.5: 'This paper materializes model-update data but does not train an updated model' — R3 targeted but not achieved. Section 4.1: 'revise its runtime policy through declared substitutions without relying on unconstrained self-rewriting'
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: single round
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 1 harness-evolution round (65 candidates x 100 tasks x 1 attempt = 6,500 slots); selected-member follow-ups at 10 attempts (LCB, 3,000 slots) and 2 attempts (SWE-bench, 550 slots); 0 model-update/rebuild rounds
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI (framework; states the model update and multi-round recursion are not executed)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On the 100-task LiveCodeBench repair subset the best evolved fixed harness solves 52/100 vs 50/100 for Pi (+4.0% relative) and the 65-candidate portfolio union covers 79/100 (+58.0% relative, post-hoc oracle, not deployable); on SWE-bench Verified selected members resolve 46/55 vs 44/55; a 200-slot sibling slice yields 438 SFT/critic/filter/preference records, with no model trained
+
+# Failures and limitations: as reported in the paper
+limits: Model update not executed and dataset too small for convincing model updating (9.5); evolution and final evaluation share tasks / selection effects (9.3); cannot attribute gains to individual components (9.2); only 2 of 64 non-baseline candidates beat Pi and 23 solve zero tasks (Finding 2); preferred harness changes between LCB and SWE-bench (Finding 1); automated tests miss requirements and can be gamed, e.g. target-passing patches with regressions (9.4, pytest case); only coding agents, public-test-only LCB, first-100 non-random tasks (9.1); recomposing components can create unsafe permissions (9.6)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Model: MiniMax-M2.7-highspeed, deterministic=false (Section 5.4). Feedback source: automated evaluation only — trace-strict public-test pass for LCB (Section 5.2) and the official SWE-bench evaluator for SWE-bench (Section 5.3); no human/learned judge inside the loop. Loop: harness enumeration/screening/execution/verification/export are automated (Section 3.3), but authors manually pick members for the deeper follow-ups (Section 5.2) and the model update stage is not run. Accumulation=single round; update/rebuild are future work (Section 7.1, 9.5). Evidence: headline LCB result is in-task (9.3 admits evolution and evaluation are not separated); SWE-bench is a cross-benchmark transfer via the official evaluator. Cost from Appendix B per-rollout durations (122–377 s). Reversibility inferred from 9.6 isolated-workspace recommendation (digital). Claim=RSI from the title, with explicit disclaimer in 9.5. Related work positions HELIX against Godel Machine [5], Darwin Godel Machine [6], Recursive Harness Self-Improvement [3] and HarnessX v3 [2] (Section 8.1). Open question for confirmer: whether enumerated recomposition of a fixed human-defined atom space, with the self-referential model update not executed, is R2 scaffold self-improvement or an R1/R0 automated search
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does HELIX belong in the list, given it executes only one harness-evolution round and explicitly does not run the model update or the multi-round recursion?** (affects: inclusion; see Abstract; Section 2; Section 7.1; Section 9.5)
+     - Option A: include. Evidence: Self-reference is met — the harness is part of the model–harness system Z=(M,Φ) and is what gets changed (Section 2.1); harness candidates are generated and selected by automated verifiers (closed loop, Section 3.3/6.1); the R2 scaffold improvement is actually achieved (52/100 vs 50/100).
+     - Option B: include as R-borderline case. Evidence: Section 9.5: 'This paper materializes model-update data but does not train an updated model'; only one round is run with no cross-round accumulation, so the 'recursive' loop is proposed, not demonstrated.
+     - Option C: exclude. Evidence: The recursive model-update/rebuild loop is never executed; the executed part is an automated search over a fixed, human-defined harness-atom space for a fixed model.
+     - **Recommendation: A.** Self-reference (harness as part of the system) plus a verifier-driven selection loop clear the bar the way ADAS/AI Scientist do with two criteria. Choose option 1 if the un-executed recursion and absent accumulation are weighted heavily; exclude only if enumerated recomposition is judged not self-referential at all.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the achieved self-reference depth R2 (scaffold/own code), R1 (library/config selection), or R0?** (affects: self-reference depth; see Eq. 11 / Section 3.2; Section 5.2; Section 4.1; Section 9.5)
+     - Option A: R2. Evidence: The evolved harness varies session/hooks, config and tools (Section 5.2); session/hooks and config are runtime/scaffold code and the harness is the agent's own runtime (Eq. 11); the measured gain comes from recomposing this scaffold.
+     - Option B: R1. Evidence: Section 4.1 stresses 'declared substitutions without relying on unconstrained self-rewriting'; candidates only select among pre-built atoms/recipes, closer to choosing from tool/config libraries than editing code.
+     - Option C: R0. Evidence: Candidates are enumerated from a fixed human-defined space by an external selector that does not change, and the self-referential model update that would close the loop is not run (Section 9.5).
+     - **Recommendation: A.** The object improved is the runtime scaffold (session/hooks, config), which is R2 by 'what is improved', matching DGM/SICA (R2). Choose R1 if atom-composition is treated as mere library selection, R0 if the harness is treated as external to the fixed model. Note R3 is targeted but not achieved — the model is not trained.
+     - Choice: A (R2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is 'accumulation' met — are improvements kept and fed into later rounds?** (affects: inclusion criteria; see Section 5.2; Section 3.5; Section 7.1; Section 9.5)
+     - Option A: closed loop; self-reference. Evidence: Only one harness-evolution round is run; the update and rebuild stages are not executed (Section 9.5), so no improvement is carried into a later round.
+     - Option B: closed loop; self-reference; accumulation. Evidence: Within the round the 65-candidate portfolio and an evidence plane retain all traces and sibling records (Section 3.5), which one could read as accumulation.
+     - **Recommendation: A.** The repo defines accumulation as improvements taking part in LATER rounds; HELIX runs a single round and explicitly does not update the model, so accumulation is not demonstrated. Pick option 1 only if within-round retained artifacts are accepted as accumulation, which would be inconsistent with ADAS/DGM usage.
+     - Choice: A (closed loop; self-reference). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the improvement in-task or cross-task?** (affects: evidence strength; see Section 6.1; Section 9.3; Section 5.3)
+     - Option A: in-task. Evidence: The best fixed harness (52/100 vs 50/100) is selected and evaluated on the same 100 LCB tasks; Section 9.3: 'Future work should use separate tasks for evolution and final evaluation.'
+     - Option B: cross-task. Evidence: Selected members transfer to SWE-bench Verified (46/55 vs 44/55), a different benchmark scored by the official SWE-bench evaluator (Section 5.3).
+     - **Recommendation: A.** The headline evolution result is in-task (selection and evaluation share the 100 LCB tasks, acknowledged in 9.3). The SWE-bench transfer is cross-benchmark and uses the official evaluator, but members were pre-selected on LCB with only two attempts, so it is supporting. Choose cross-task if the SWE-bench transfer is treated as the primary result.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the executed loop fully automatic or semi-automatic?** (affects: loop automation; see Section 3.3; Section 5.2–5.3; Section 9.5)
+     - Option A: fully automatic. Evidence: Section 3.3: 'We enumerate this finite intervention space and use deterministic smoke screening to select candidates for live evaluation'; the 65-candidate matrix is executed and scored automatically.
+     - Option B: semi-automatic. Evidence: Members for the deeper follow-ups 'were chosen for deeper mechanism analysis' by the authors (Section 5.2), and the model-update/rebuild stages are not automated (Section 9.5).
+     - **Recommendation: A.** The harness-evolution-and-verification loop runs without human intervention, as with DGM/SICA/ADAS (all 'fully automatic' despite human setup). Choose semi-automatic if the manual member selection for the reported follow-up numbers is counted as a step inside the loop.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P006 Darwin Gödel Machine (R2; automated evaluation; 0;1; Agent self-improvement; Software engineering) and P005 SICA (R2; automated evaluation; 0;1;2). HELIX shares R2 and automated-evaluation feedback with both, but is weaker: DGM/SICA execute a full self-referential loop where the modified agent performs the next modification across many iterations with an accumulating archive, whereas HELIX runs a single harness-evolution round over a fixed, human-defined atom space and explicitly does not execute the model update or any later round (Section 9.5). So R2 and feedback are consistent with P005/P006, but criteria (no accumulation) and accumulation (single round vs open-ended archive) differ. Also comparable is P002 ADAS (R0, closed loop; accumulation) — ADAS iterates 25–30 rounds with an archive but has no self-reference, the mirror image of HELIX's single-round self-referential harness change.
+
+  **Signals useful for the survey:** Useful gap-between-claim-and-evidence signal: the title claims 'Recursive Self-Improvement' but Section 9.5 states the model update is not trained and no multi-round recursion is run. Harness-search fragility: only 2 of 64 non-baseline candidates beat the Pi baseline and 23 solve zero tasks (Finding 2), and the preferred harness flips between LiveCodeBench and SWE-bench (Finding 1), undercutting any single-winner story. Weak-verifier/gaming example for the survey: the pytest-5787 case shows a patch passing both target tests while silently breaking regression tests (official 'gaps-found'), i.e. target-test-only evaluation would assign the wrong label (Appendix B.1). Also a clean statement of the conditional-capability view: observed capability = f(model, harness, task, budget, verifier) (Eq. 12).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
