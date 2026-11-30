@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #133. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Operating advanced scientific instruments with AI agents that learn on the job
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2509.00098
+
+# First released, YYYY-MM
+date: 2025-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2;3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chemistry and materials; Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: A multi-agent AutoGen LLM pipeline operates two physical instruments - a hard X-ray nanoprobe beamline (coarse/detailed 2D scans; cross-modality nano-diffraction/fluorescence image analysis to pick scan regions) and an N9 robotic station (sequencing low-level commands for autonomous PEDOT:PSS thin-film fabrication, including reading optimal parameters from a PDF) - generating and executing instrument-control code and learning from human feedback stored as retrievable memory
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's memory: human corrections/demonstrations extracted and generalized into input-output pairs in a ChromaDB vector store, appended to the system message and retrieved for later tasks (plus expert-designed prompt templates for the X-ray vision agent)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Methods 4.2: 'it extracts and generalizes the content, storing it as input-output pairs in the ChromaDB vector database ... When a new task is provided by the user, the teachable agents perform a similarity search to find the most relevant past teachings'; Sec 2.1: 'agent capabilities are updated by appending a new instruction to the system message, integrating storage and retrieval functionalities'
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: human review; real-world experiment
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: human-in-the-loop
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Storing human corrective feedback as retrievable memory (teachability) raised code-execution accuracy for all models on both the X-ray beamline and N9 robot tasks, enabling completion of complex multi-step Tasks 2-3 that mostly failed zero-shot; o3 was most reliable for cross-modality X-ray image reasoning while GPT-4o was most reliable/consistent on long robotic sequences
+
+# Failures and limitations: as reported in the paper
+limits: Human feedback improves text-based tasks (function calling, step sequencing) but cannot improve the models' inherent visual reasoning (feedback fails to fix image interpretation/extrapolation); o3 hallucinated commands, over-complicated simple Task 1 routines causing failures, and needed excessive code-writer/reviewer iterations; Claude 3.5 was inconsistent and weak on long-horizon workflows; GPT-4o-mini needed more iterative feedback; without feedback all models dropped sharply on complex Tasks 2-3; full automation needs further safeguards, instrument drift needs regular recalibration, and new instruments/procedures must first be taught
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources - R/object: Sec 2.1 and Methods 4.2 (memory as input-output pairs in ChromaDB, retrieved by similarity search). feedback: human review (teachability from human corrections, Fig 4/6c) and real-world experiment (executor runs code on instruments, Sec 2.1); a background agent (same model) decides whether a memory is stored (Methods 4.2) and a code-critic agent reviews code - these are possible self-evaluation signals (see questions). loop: human-in-the-loop (Abstract; human approval before execution, Sec 2.4.2). accumulation: growing memory archive with similarity-threshold dedup (Methods 4.2). evidence: in-task, authors' own (Sec 2.3/2.4). claim: self-improvement (Abstract). date: arXiv v1 27 Aug 2025 -> 2025-08 (the 2509 ID is the announcement month). Duplicate check: not in data/papers.tsv or data/pending/, but a legacy Chinese-language draft exists in data/local/unconfirmed-papers.tsv as P078 (tags 2, R1, loop human-in-the-loop, feedback 'human review; real-world experiment', evidence in-task, date 2025-08), consistent with this draft except it tags only domain 2. Code: https://github.com/AdvancedPhotonSource/CALMS/tree/sdl_agents
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Which domain tag(s) fit: the materials/physics application (2), the physical/embodied instrument loop (3), or both?** (affects: domain tags; see Sec 2.3 (X-ray beamline) and Sec 2.4 (N9 robot); arXiv subject categories)
+     - Option A: 2. Evidence: arXiv categories are physics.ins-det and cond-mat.mtrl-sci; the application is materials fabrication/characterization; the prior local draft (P078) tagged only 2
+     - Option B: 3. Evidence: The improvement loop executes on real robotic instruments (X-ray nanoprobe, N9 robotic arm handling vials and blade coating); taxonomy says a loop running through the physical world is domain 3
+     - Option C: 2;3. Evidence: Both apply: a natural-sciences (materials/physics) application (2) whose loop runs through physical robotic instruments (3)
+     - **Recommendation: C.** The taxonomy defines domain 3 as 'the loop runs through the physical world', which this clearly does (two real instruments), while the scientific subject is materials/physics (domain 2); 2;3 captures both. Choose 2 alone if the house style for self-driving-lab papers is to tag only the scientific domain (as the prior P078 draft did); choose 3 alone if the physical loop is considered the defining feature.
+     - Choice: C (2;3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Does the memory-from-human-feedback mechanism satisfy self-reference + accumulation (full include, R1), or is it only a closed loop (R0 borderline)?** (affects: inclusion; see Methods 4.2 and Sec 2.1 (teachability / memory store))
+     - Option A: include. Evidence: The agent extracts/generalizes human guidance into input-output memories it later retrieves and applies (Methods 4.2); annotation-rules.md classifies a growing experience/memory library as R1, and the memories persist and are reused (accumulation)
+     - Option B: include as R0 borderline case. Evidence: The stored content is human-provided corrections, which could be read as external artifacts cached for reuse, leaving only the closed loop satisfied
+     - **Recommendation: A.** The memory is called by the agent itself in later sessions, which the rules treat as an R1 experience library, so all three criteria are met. Pick the R0 borderline reading only if you judge stored human demonstrations to be external artifacts rather than part of the agent.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the feedback signal inside the improvement loop?** (affects: feedback source; see Sec 2.1 (executor feedback) and Methods 4.2 (storage decision); Fig 4/6c (with vs. without human feedback))
+     - Option A: human review; real-world experiment. Evidence: Learning is driven by human corrective demonstrations (Fig 4/6c), and the executor runs code on real instruments returning success/errors to the agents (Sec 2.1)
+     - Option B: human review. Evidence: The accumulated memory is driven solely by human feedback; instrument execution is task running rather than the learning signal
+     - Option C: human review; real-world experiment; self-evaluation. Evidence: A background agent (the same model) decides whether a human message is worth storing and a code-critic agent reviews the code (Methods 4.2, Table 1), both self-evaluation signals
+     - **Recommendation: A.** Human corrections are the explicit learning signal and the physical executor's success/error feedback is used to correct behavior, matching the prior P078 draft. Add self-evaluation if the storage-decision agent and code critic are counted as signals that decide what is kept; drop real-world experiment if execution feedback is seen as outside the learning loop.
+     - Choice: A (human review; real-world experiment). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **How should accumulation be classified for a growing, deduplicated memory store?** (affects: accumulation; see Methods 4.2 (ChromaDB store with similarity-threshold dedup, retrieved across sessions))
+     - Option A: open-ended population or archive. Evidence: Memories accumulate indefinitely in a growing vector store with dedup and are retrieved across sessions (Methods 4.2)
+     - Option B: single round. Evidence: The reported experiments are a one-pass zero-shot vs. after-teaching comparison, not an iterated accumulation sequence
+     - **Recommendation: A.** The memory store is an open-ended, continuously growing archive, which best matches option A even though it holds memories rather than candidate solutions. Choose single round if you read the reported evaluation as a single teaching pass with no demonstrated multi-session growth.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is a failed attempt retryable at a cost or irreversible?** (affects: failure reversibility; see Sec 2.4.2 (human approval before execution); Sec 2.3 (radiation hutch, remote beamline control))
+     - Option A: retryable at a cost. Evidence: Physical operations consume samples/beam time and risk robot wear, but human approval is required before execution (Sec 2.4.2), so bad attempts are caught/retried
+     - Option B: irreversible. Evidence: A wrong command on the beamline (radiation hazard hutch) or robot (precise gripper coordination) could damage hardware or samples with no undo
+     - **Recommendation: A.** The mandatory human-approval gate and the retryable nature of lab consumables make 'retryable at a cost' the best fit. Choose irreversible if the confirmer weighs potential hardware damage on these high-value instruments as the governing risk.
+     - Choice: A (retryable at a cost). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Among confirmed papers none is at R1: P001 (R3), P002 (R0), P003 (R0), P004 (R4), P005 (R2), P006 (R2) — this would be the list's first R1 memory/experience-library paper and its first physical/embodied natural-sciences (self-driving-lab) entry. The closest in mechanism is P004/P005's agent self-improvement, but those modify code (R2/R4) and are fully automatic, whereas this modifies only a retrieved memory store (R1) and is human-in-the-loop. The legacy local draft P078 (in data/local/unconfirmed-papers.tsv, not the official data) is consistent with this annotation on R1, human-in-the-loop, 'human review; real-world experiment', in-task and date 2025-08; the only divergence is tags (P078 uses 2; this draft recommends 2;3).
+
+  **Signals useful for the survey:** Useful claim-vs-evidence gap: the abstract claims 'potential for self-improvement', but the mechanism is caching human demonstrations into retrievable memory, the loop is human-in-the-loop, and the paper itself reports a hard ceiling — human feedback improves textual/sequencing tasks but 'cannot impact on enhancing the model's inherent visual reasoning capabilities' (Sec 2.3.2, Sec 3). This is a good survey counterexample of 'self-improvement' that does not touch the model's underlying capabilities and depends on continued human input; it also reports failure modes (o3 hallucinating/over-complicating simple routines, instrument drift requiring recalibration).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
