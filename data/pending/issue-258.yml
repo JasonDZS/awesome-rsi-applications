@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #258. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: GR-Evolve: Design-Adaptive Global Routing via LLM-Driven Algorithm Evolution
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2604.22234
+
+# First released, YYYY-MM
+date: 2026-04
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chip design and systems optimization
+
+# Task: what the system does in the experiments
+task: Iteratively evolving the C++ source code of a global router (FastRoute, CUGR, SPRoute) to specialize it per design, evaluated on 7 benchmark designs across 3 technology nodes and on ICCAD19 contest benchmarks via OpenROAD routing QoR
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The source code of the global router (routing heuristics, cost functions, control flow and data structures); the LLM agent/scaffold (OpenAI Codex CLI) and the OpenROAD evaluation flow are fixed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.1: "our goal is to generate a modified router R*, derived from R0 through a sequence of source-code transformations"; Section 3.3.1/3.3.2: the agent has read-only access to the broader OpenROAD codebase and write access only within "this sandboxed directory," preserving "the integrity of baseline router implementations" — it optimizes an external artifact, the agent itself is unchanged (R0)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: up to 75 iterations per design (<20k nets); 25 iterations for larger warm-started designs
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Evolved per-design routers reduce post-detailed-routing wirelength by up to 8.72% (CUGR_SWERV, NanGate45) and 8.56% (CUGR_AES, SKY130HD) over baseline routers across 7 designs and 3 technology nodes, with most design-router pairs improving DR WL, often at higher routing runtime
+
+# Failures and limitations: as reported in the paper
+limits: GR-stage gains do not always translate to DR gains; some runs fail from DR errors or DRC violations; evolved routers often have higher runtime than baselines (RT is lowest priority, e.g. FR_SWV 40,077s GR RT); several pairs show no improvement (SPR_BP, SPR_AR136 at 0.00%); evaluation is expensive with delayed/sparse feedback (full runs ~12-24h); the ICCAD19 comparison may be biased since baselines are not re-optimized per design; best-router selection is manual
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: LLM/agent: "All experiments use OpenAI Codex-5.3 with medium reasoning effort" (Section 4), agent is model-agnostic and fixed. Feedback: Section 3.3.3 DR WL/VC + GR RT from full OpenROAD GR+DR flow (automated evaluation); DRC checked only on final router, LVS on final designs. Loop: Section 3.3.2 headless fresh sessions + self-repair = automatic, but final selection is "a manual post-hoc selection" (flagged). Accumulation: Section 3.3.2 in-place Git-committed single lineage plus a retained log of all variants for Pareto post-hoc selection (flagged archive vs single lineage). Rounds: Section 4 (75 / 25 iterations). Cost: Section 3.2 and 4 (minutes to ~1 hour per evaluation; full run 12-24h). Evidence: Tables 2-4 in-task per-design, Table 5 cross-task ICCAD19 transfer (author-run, acknowledged bias). Reversibility: Section 3.3.2 sandboxed Git copy. Warm-start transfers heuristics from smaller to larger designs (Section 3.3/4). Code: github.com/ASU-VDA-Lab/GR-Evolve. Closest rows: P015 CoEvoP&R, P014 AlphaEvolve, P016, P017.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does GR-Evolve belong in the list, and if so at what status?** (affects: inclusion; see Section 3.3 (closed loop); Section 3.3.2 (in-place accumulation); compare P014/P015)
+     - Option A: include. Evidence: It is a closed, accumulating code-evolution loop (propose diff -> compile -> route -> score -> next round, with Git-logged accumulation), directly analogous to the confirmed R0 rows P014 AlphaEvolve and P015 CoEvoP&R
+     - Option B: include as R0 borderline case. Evidence: It meets closed loop + accumulation but not self-reference (the router is an external artifact), so it is an R0 optimizer like CoEvoP&R rather than a self-referential system
+     - Option C: exclude. Evidence: If one holds that evolving an external EDA tool with a fixed agent is plain program optimization with no self-reference, it could be argued out of scope
+     - **Recommendation: A.** Include: the repo already lists two near-identical R0 external-code-evolution papers (P014, P015) as confirmed, so GR-Evolve is squarely in scope at R0. Choose exclude only if the maintainers decide external-artifact optimizers no longer belong.
+     - Annotator's choice: A (include).
+
+  2. **Is modifying the global router's source code an 'external artifact' (R0) or the agent's 'own code / scaffold' (R2)?** (affects: self-reference depth; see Sections 3.1, 3.3.1-3.3.2)
+     - Option A: R0. Evidence: The router is the optimization target; the agent (OpenAI Codex CLI) and OpenROAD flow are fixed, and the agent writes only inside a sandboxed copy of the router. Same as AlphaEvolve (P014) and CoEvoP&R (P015), both R0
+     - Option B: R2. Evidence: The agent does rewrite executable source code that is then compiled and run, which superficially resembles 'scaffold and own code'
+     - **Recommendation: A.** R0: the rules state that an optimizer iteratively optimizing external code while the optimizer itself does not change is R0; the router is not the agent's scaffold. Choose R2 only if the router code were part of the agent's own improvement machinery, which it is not.
+     - Annotator's choice: A (R0).
+
+  3. **Is the improvement in-task (per-design specialization) or cross-task (generalizes to unseen designs)?** (affects: evidence strength; see Tables 2-4 (per-design) vs Section 4.2.4 / Table 5 (ICCAD19 transfer))
+     - Option A: in-task. Evidence: The core method evolves a router for a specific design and evaluates it on that same design; gains are by construction design-specific
+     - Option B: cross-task. Evidence: Section 4.2.4 transfers one evolved router (CUGR_SWERV, evolved on NanGate45 SWERV) to 10 ICCAD19 contest designs and still reduces WL/VC vs static baselines
+     - **Recommendation: B.** Cross-task: there is an explicit zero-shot transfer experiment to unseen benchmarks (Table 5), matching how P015 CoEvoP&R was annotated cross-task. Choose in-task if the single, author-run and acknowledged-biased transfer is judged too weak to count.
+     - Annotator's choice: B (cross-task).
+
+  4. **Is accumulation a single evolving lineage or an open-ended population/archive?** (affects: accumulation; see Section 3.3.2)
+     - Option A: multi-generation single lineage. Evidence: "The agent operates on a dedicated copy of the base router source code, where all modifications accumulate in-place. Each mutation is recorded as a Git commit" — one linear trajectory per design-router pair
+     - Option B: open-ended population or archive. Evidence: The framework "retains all evaluated variants," decouples exploration from selection, and reports Pareto fronts, resembling the MAP-Elites archives of P014/P015
+     - **Recommendation: A.** Single lineage: unlike P014/P015 there is no population-based parent selection or crossover; the code evolves linearly in-place and the variant log is used only for final Pareto selection, not for breeding. Choose archive if the maintainers treat the retained Pareto set as the accumulation unit.
+     - Annotator's choice: A (multi-generation single lineage).
+
+  5. **Is the loop fully automatic or semi-automatic?** (affects: loop automation; see Section 3.3.2)
+     - Option A: fully automatic. Evidence: Iterations run as "a fresh agentic session in headless mode" with a self-repair mechanism "without manual intervention"; no human acts inside the improvement loop
+     - Option B: semi-automatic. Evidence: After evolution, "This process is a manual post-hoc selection of solutions that best satisfy desired QoR trade-offs" — a person picks the final router
+     - **Recommendation: A.** Fully automatic: the improvement loop itself needs no human; the manual step is a one-time selection after the loop ends, akin to the post-hoc selection in P014/P015, which are annotated fully automatic. Choose semi-automatic if human selection of the kept variant is treated as part of the loop.
+     - Annotator's choice: A (fully automatic).
+
+  6. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see Section 3.2(2) and Section 4 (Implementation and Runtime))
+     - Option A: hours. Evidence: "can take minutes for small designs and hours for larger designs"; per-iteration runtimes "up to an hour for larger designs"
+     - Option B: seconds to minutes. Evidence: For the smaller designs a single GR+DR evaluation completes in minutes
+     - **Recommendation: A.** Hours: the reported upper bound for a single trustworthy evaluation (full GR+DR on larger designs) is about an hour, so 'hours' captures the binding case; note it is only minutes for small designs. Choose 'seconds to minutes' if the smaller-design regime is taken as representative.
+     - Annotator's choice: A (hours).
+
+  **Comparison with the existing list:** Most similar: P015 CoEvoP&R (R0, chip design, automated evaluation, fully automatic, not claimed) — nearly identical pattern: an LLM evolves external EDA code (placement objectives there, router source here) while the proposer/placer/flow stay fixed, so GR-Evolve should mirror it at R0 with tag 1 and feedback 'automated evaluation'. P014 AlphaEvolve (R0, automated evaluation; simulation, open-ended archive, not claimed) is the parent paradigm GR-Evolve explicitly builds on. The main consistency decision vs these two is accumulation: GR-Evolve is an in-place single lineage rather than a MAP-Elites population/archive. P016 and P017 are also EDA code-evolution but reach deeper levels (R3 weights, R4 self-revising diagnostics) and are not comparable here; GR-Evolve keeps the agent fixed. Classification is consistent with the list.
+
+  **Signals useful for the survey:** Modest, well-scoped claims with no RSI framing — a clean R0 external-code-evolution counterpoint to the self-improvement papers. Useful reported failures: GR-stage QoR gains frequently fail to translate to post-DR gains (FR_JPEG +58.78% GR VC yet -0.10% DR WL), several design-router pairs show zero improvement (SPR_BP, SPR_AR136), and runtime often degrades sharply (FR_SWV 40,077s GR RT) because runtime is the lowest-priority objective. The ICCAD19 cross-design comparison is author-acknowledged as potentially biased (baselines not re-optimized), a useful caution on the single cross-task evidence point.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
