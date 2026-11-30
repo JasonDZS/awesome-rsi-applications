@@ -1,0 +1,110 @@
+# Annotation for the paper recommended in issue #196. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Mendel Gödel Machine: Recursive Self-Improving Coding Agents via Comparative Evolution
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2608.07645
+
+# First released, YYYY-MM
+date: 2026-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Software engineering
+
+# Task: what the system does in the experiments
+task: Self-improving coding agent development: evolving the agent scaffold on SWE-bench Verified-60 and Polyglot-60 with Qwen3.6-35B-A3B under a matched 200-evaluation/24-expansion budget; evolved scaffolds then tested zero-shot on SWE-bench Pro, SWE-bench Multilingual, full 225-task Polyglot, and transferred to DeepSeek-V4-Flash/Pro backbones
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The coding agent's own scaffold/source code (genotype: tools, prompts, control flow, attempt-and-test workflow). The selected agent self-modifies to produce its child, so the edited code also performs later self-modifications; the sampling/evaluation/expansion policy (inherited from HGM) and the three operators themselves stay fixed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2: "an executable coding agent a, together with its auxiliary scaffolding, as the genotype that self-improvement seeks to evolve"; Appendix F.2: "self-improvement is indeed implemented through code editing ... what general modification should be made" to "the agent scaffold". The three self-modification operators {ΦCM, ΦRM, ΦCH} (Section 3.1) and the HGM-inherited sampling/evaluation/expansion policy π (Section 3.2) are designed by the authors and fixed across all experiments; the system does not modify its own improvement process. The title's "Recursive Self-Improving" and the framing that MGM "improves the self-modification process" (Abstract, Section 1) is the argument for R4, but that improvement is a methodological contribution by the authors, not a change the system makes to its own operators
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 24 Φ-expansions (self-modification generations) under a budget of 200 φ-evaluations per run on SWE-bench Verified-60 and Polyglot-60
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Under a matched 200-evaluation budget with Qwen3.6-35B-A3B, MGM lifts the same initial agent on SWE-bench Verified-60 from 68.3% to 78.3% (HGM 73.3%) and on Polyglot-60 from 50.8% to 93.2% (HGM 77.9%); the Polyglot scaffold transfers zero-shot to SWE-bench Pro (16.7%->26.7%) and SWE-bench Multilingual (41.7%->55.0%), and with a DeepSeek-V4-Pro backbone reaches 96.89% on full 225-task Polyglot
+
+# Failures and limitations: as reported in the paper
+limits: Expensive: evolution/evaluation on repository-level tasks consume substantial wall-clock and GPU, limiting seeds and hyperparameter sweeps; MGM is history-dependent and collapses to single-trajectory behaviour when the archive is small or task overlap is sparse; better diagnostic evidence does not guarantee a correct/general/maintainable edit and failed edits waste budget; gains depend on the backbone's reasoning/diagnosis ability (a larger coding-specialized model, Qwen3-Coder-Next-80B, self-improves worse); the formal analysis uses an additive fitness surrogate that does not capture full scaffold complexity; primary results are on fixed 60-task subsets under a single matched budget, leaving variance across restarts uncertain; claims are limited to coding-agent scaffolds and not shown to transfer to non-coding agents
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: fitness is binary task outcome r(a,τ) on SWE-bench/Polyglot tests (Section 2, Section 5); automated evaluation. Loop: people write the initial agent (from DGM/HGM lineage), operators, hyperparameters (Table 6: lambdaCM 0.10, lambdaRM 0.45, lambdaCH 0.45, mRM 2, betafail 1.0) and budget; no human in the loop (Ethical Considerations; Appendix C). Accumulation: expanding lineage tree, none removed (Figure 1, Section 2). Models: Qwen3.6-35B-A3B backbone for self-modification and evaluation on SWE-bench; Qwen for Polyglot; DeepSeek-V4 only as frozen-scaffold transfer backbones (Appendix C.1). Operators: clonal mutation (single failed trajectory, HGM/DGM-style), reaction-norm mutation (multiple trajectories of same agent across tasks), cross-lineage hybridization (two agents on a shared task; no source-file splicing - the target agent extracts a transferable trait); operator eligibility/weights in Section 3.2. Evidence: Table 1 is in-task on the search tasks, but Tables 2-3 freeze the scaffold and evaluate on different held-out benchmarks and different backbone LLMs (cross-task), like DGM (P006) SWE-bench<->Polyglot transfer; all scores are the authors' own runs (not independently verified). Rounds: 200 φ-evaluations + 24 Φ-expansions per run (Table 1). Cost: total run time reported (40-150h on 8xH100, Tables 1 and 7), per-agent trustworthy-evaluation time not isolated. Theory: Proposition 1 and Monte Carlo use an additive fitness surrogate (Section 4, Appendix B), not the real system. Figure 2 claims surpassing GPT-5 with ~117x fewer parameters purely via scaffold evolution. Reading: main text in full; proof (B.1), pseudocode (A.1), and code-diff appendix (H) skimmed
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does MGM change how the system improves itself (R4), or only the agent's own task-solving scaffold code (R2)? The title says 'Recursive Self-Improving' and the paper's contribution is improving the self-modification process.** (affects: self-reference depth; see Section 2 (genotype definition), Section 3.1-3.2 (operators and fixed policy), Section 5.2, Appendix F.2)
+     - Option A: R2. Evidence: Section 5.2: 'MGM modifies the agent scaffold rather than the parameters of the underlying LLM'; Appendix F.2: 'self-improvement is indeed implemented through code editing'. The three operators {ΦCM, ΦRM, ΦCH} and the HGM-inherited sampling/evaluation/expansion policy are author-designed and fixed in every experiment; the agent only edits its own scaffold/workflow code, exactly as DGM (P006), SICA (P005) and HGM (#19) were annotated R2.
+     - Option B: R4 (shown only as the method's design, not evolved by the system). Evidence: Abstract and Section 1 frame MGM as improving 'the self-modification process'; the title says 'Recursive Self-Improving'. The comparative operators change how self-modification is diagnosed and performed.
+     - Option C: R2 or R4 (unclear). Evidence: The operators improve the self-modification process, but that improvement is designed by the authors rather than produced by the system; readers may weigh these differently.
+     - **Recommendation: A.** The system edits only its own scaffold code; the smarter self-modification operators are a fixed methodological contribution by the authors, not something the running system evolves about itself. This matches the borderline rule that an outer loop improving the inner loop (without the system changing its own improvement operators) stays at the level actually achieved. Choose R4 only if you count the authors' redesign of the self-modification operators as the system improving its own improvement process.
+     - Choice: A (R2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Section 5.1 (Table 1) vs Section 5.2 (Tables 2-3, Figure 2))
+     - Option A: cross-task. Evidence: Section 5.2: scaffolds evolved on Polyglot-60 are frozen and evaluated zero-shot on different benchmarks SWE-bench Pro (+10.0pp) and SWE-bench Multilingual (+13.3pp) (Table 2), and transferred to different backbone LLMs DeepSeek-V4-Flash/Pro (Table 3). These benchmarks/models were not used in the search.
+     - Option B: in-task. Evidence: The headline results in Table 1 (SWE-bench Verified-60, Polyglot-60) are on exactly the tasks the search runs on.
+     - **Recommendation: A.** MGM shows genuine transfer to separate benchmarks (SWE-bench Pro, SWE-bench Multilingual) never used in the search, the same situation that earned DGM (P006) 'cross-task' (SWE-bench<->Polyglot). This is stronger than HGM (#19), which was 'in-task' because it only moved between SWE-bench splits. It is not independently verified (all authors' own runs). Choose in-task only if you treat the zero-shot SWE-bench Pro/Multilingual evaluations as the same task family as the Polyglot search.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the verification cost 'not reported' or should the reported wall-clock time be used?** (affects: verification cost; see Table 1 and Table 7 (Time rows); Appendix C.1)
+     - Option A: not reported. Evidence: The paper reports total CPU wall-clock time for a whole run (e.g. 96.11h on SWE-bench, 40.14h on Polyglot, 8xH100), but not the time for one trustworthy evaluation of a single agent; DGM (P006) and HGM (#19), which also give only total time/money, were annotated 'not reported'.
+     - Option B: days to weeks. Evidence: A full evolution run takes 40-150 CPU-hours and produces one trustworthy final best agent (Tables 1, 7).
+     - Option C: hours. Evidence: 200 φ-evaluations in ~40-96h is on the order of hours per agent evaluation on the task subset.
+     - **Recommendation: A.** The cost field asks for the time to obtain one trustworthy evaluation, which the paper does not isolate; the reported figures are either whole-run totals or require a forbidden per-evaluation inference. Staying 'not reported' is consistent with the two nearest papers. Choose 'days to weeks' only if you treat the whole evolution run as the unit of verification.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the paper be included in the list?** (affects: inclusion; see Sections 2-3, 5)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (self-modified agents evaluated by benchmark outcome, driving the next expansion), self-reference (the agent edits its own scaffold code, which then performs later self-modifications), and accumulation (an expanding lineage tree of agent variants). Direct follow-up to DGM (P006), SICA (P005) and HGM (#19).
+     - Option B: include as R0 borderline case. Evidence: If one judged that only the closed loop is clearly met, it would be a borderline R0 case.
+     - **Recommendation: A.** All three inclusion criteria are clearly satisfied and the paper sits squarely in the existing R2 self-improving-coding-agent cluster; it is a strong include, not a borderline case.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: HGM (#19, pending; R2, automated evaluation, in-task, claim self-improvement), DGM (P006; R2, automated evaluation, cross-task, claim self-improvement), SICA (P005; R2, automated evaluation, in-task). MGM is a direct extension of HGM/DGM: same archive/tree-search self-improving coding-agent setup, same R2 (edits its own scaffold while the search policy stays fixed), same automated-evaluation feedback, same fully-automatic loop, same open-ended archive accumulation, same fully-reversible sandboxed code edits. Two consistent differences: (1) evidence is cross-task like DGM (genuine zero-shot transfer to SWE-bench Pro/Multilingual and other backbones), stronger than HGM's in-task; (2) claim is RSI (the title literally says 'Recursive Self-Improving'), stronger wording than DGM/HGM's 'self-improvement'. All annotations are otherwise consistent with the family.
+
+  **Signals useful for the survey:** Useful survey signals: (1) Claim-vs-depth gap: the title claims 'Recursive Self-Improving' and the paper frames itself as improving the self-modification process, yet the system only edits its own scaffold code (R2) while the operators and search policy are fixed, author-designed - a recurring pattern in the Gödel-Machine family (DGM, HGM). (2) Strong headline claim: Figure 2 reports surpassing GPT-5 on Polyglot with ~117x fewer parameters purely through scaffold evolution, and 96.89% on full Polyglot after transferring the evolved scaffold to DeepSeek-V4-Pro. (3) Negative result worth citing: a larger, coding-specialized backbone (Qwen3-Coder-Next-80B) self-improves worse than the smaller Qwen3.6-35B, showing self-improvement quality tracks general reasoning/diagnosis ability, not coding-benchmark strength (Appendix F.2). (4) Theory is a surrogate: Proposition 1 and the convergence claims use an additive-fitness Monte Carlo model, not the real system. (5) No independent verification and single runs per setting; limited seeds (authors flag residual variance). (6) Honest limitation: history-dependence means MGM degenerates to single-trajectory baselines when the archive is small.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
