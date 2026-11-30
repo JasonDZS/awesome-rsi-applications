@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #113. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Autonomous self-evolving research on biomedical data: the DREAM paradigm
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2407.13637
+
+# First released, YYYY-MM
+date: 2024-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Biology and medicine
+
+# Task: what the system does in the experiments
+task: Autonomous biomedical data mining: raising and deepening research questions, screening variables, planning tasks, writing and debugging analysis code, configuring Docker environments and judging results, on one clinical dataset, two omics datasets, eight bioinformatics workflows and a WES case
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The research questions it raises, deepened across evolution rounds; within a single question, the analysis code, repaired across debugging cycles
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: R0 — external artifacts only. Results "Self-evolution of the system": "the deepQuestioner module in DREAM can propose more in-depth questions by understanding previous questions and results, enabling DREAM to continuously learn and evolve." What evolves is the stream of questions; the system's own modules/prompts/code are never modified. The ablation and 'basic prompt' studies vary prompts by hand, not through the loop.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation; automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 4 rounds of question evolution (clinical data); up to 4 debugging cycles per question
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: After four rounds of self-evolution the question difficulty exceeded top published articles by 5.7% and GPT-4 / graduate students by 58.6% / 56.0%; 80% success in autonomous clinical data mining; 88% workflow-environment configuration success (senior human 63%, GPT-4 0%); resultJudger precision 0.926 vs GPT-4 0.750
+
+# Failures and limitations: as reported in the paper
+limits: Supports only structured data, not images or video; dockerMaker does not significantly beat senior human installers on speed; resultJudger is below human-expert level and may misjudge unanswered questions as resolved
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: Methods A, resultJudger (an LLM) decides correct/incorrect and drives codeDebugger/dockerMaker; execution errors also feed debugging. Loop fully automatic (Abstract, Intro); human expert labels used only to measure resultJudger, outside the loop. Accumulation: four rounds of deepening questions (Results "Self-evolution", Figure 2). Rounds: four evolution rounds + up to four debug cycles (Figure 4). Cost: ~1397.56 sub-questions/24h (Table 2); no explicit per-evaluation time reported. Reversibility: computational only. Evidence: in-task, author-run (LLM-based difficulty/quality scoring and resultJudger metrics). Claim: title/abstract say "self-evolving", not "recursive". resultValidator reaches precision 1.0 / recall 0.95 for checking novelty (Results "New discoveries"). Open question: the LLM backbone of each module is not stated, affecting whether resultJudger is self-evaluation or a learned judge.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does DREAM belong in the list, and if so at what level? Its "self-evolution" deepens the research questions it asks, while its own ten modules, prompts and code stay fixed.** (affects: inclusion; see Results "Self-evolution of the system"; Methods A "Self-reflection, self-iteration, and self-evolution")
+     - Option A: include. Evidence: It has a closed loop (code→execute→judge→debug/deepen) and accumulation across four question-evolution rounds, like ADAS (P002) and The AI Scientist (P003), both listed as R0.
+     - Option B: exclude. Evidence: If one holds that improving only the questions it asks is not self-reference and the question lineage is not genuine accumulation, it meets at most the closed-loop criterion and is a weak fit.
+     - **Recommendation: A.** Include as an R0 case: it clearly meets closed loop and has a deepening question lineage (accumulation of external artifacts), exactly the pattern of P002/P003. Exclude only if the confirmer judges the deepQuestioner lineage not to be real accumulation, in which case it reduces to closed-loop-only (still R0, still a borderline include).
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What is the self-reference depth? Is any part of the system itself (prompts, memory, code, weights) changed by the loop, or only the questions/code it produces?** (affects: self-reference depth; see Methods A; Results "Self-evolution" and "Ablation and basic prompt study")
+     - Option A: R0. Evidence: Methods A: the five cyclic modules regenerate questions and debug the task code; nothing says the modules' own prompts or code are rewritten. Prompt variants in the ablation are set by the authors, not by the loop.
+     - Option B: R1. Evidence: The system "continuously learn and evolve" by "understanding previous questions and results" — if a persistent, reused memory/skill library were shown to grow and be called back, that would be R1.
+     - **Recommendation: A.** R0: the paper describes deepening the output questions and debugging the per-task code (both external artifacts), with no growing memory/skill library the agent calls later and no change to its own modules. Choose R1 only if the supplementary material shows deepQuestioner builds a reused memory store rather than just conditioning on the last question and result.
+     - Choice: A (R0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What signal inside the loop decides whether a change is kept — the LLM resultJudger, code-execution outcomes, or both? And is resultJudger the same model being used elsewhere (self-evaluation) or a different one (learned judge)?** (affects: feedback source; see Methods A "Self-reflection..."; Results "Judgement of analysis success")
+     - Option A: self-evaluation; automated evaluation. Evidence: resultJudger (an LLM) decides correct/incorrect and routes to codeDebugger/dockerMaker; code-execution errors also drive the debug cycle (Figure 4 Original→Debug 1-4).
+     - Option B: self-evaluation. Evidence: Methods A frames resultJudger as the sole evaluator ("the resultJudger evaluates the code"); execution errors are just inputs to its judgement, not a separate kept/discarded signal.
+     - Option C: learned judge; automated evaluation. Evidence: If resultJudger runs on a different model from the generator modules, its scoring would be a learned judge rather than self-evaluation; the paper compares "DREAM (resultJudger)" against "GPT-4" but does not state each module's backbone.
+     - **Recommendation: A.** Default DREAM appears GPT-4-based across modules (DREAM (GPT-3.5) is an ablation), so resultJudger judging the system's own output is self-evaluation, and the debug cycle also responds to execution failures (automated evaluation). Drop automated evaluation if the confirmer sees execution only as input to the judge; switch self- to learned judge if the backbones differ.
+     - Choice: A (self-evaluation; automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **How do improvements accumulate across rounds — a single deepening lineage, a one-shot pass, or a population/archive?** (affects: accumulation; see Results "Self-evolution" (Figure 2c/2d, four rounds); comparison with P002/P003)
+     - Option A: multi-generation single lineage. Evidence: "four rounds of evolution on clinical data" with each round deepening from the previous question and its results (Figure 2c regression over rounds).
+     - Option B: open-ended population or archive. Evidence: questionRaiser generates 100 questions and deepQuestioner expands them; if these are maintained as a growing pool rather than a single deepening chain, it resembles the archives of P002/P003.
+     - Option C: single round. Evidence: If the four "rounds" are treated as one evaluation sweep rather than improvements feeding the next round, accumulation would collapse to a single round.
+     - **Recommendation: A.** Multi-generation single lineage best fits four sequential rounds that each deepen the prior question; unlike P002/P003 there is no described selection over a kept population. Choose open-ended population if the supplementary shows a maintained, selected archive of questions.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded? The paper gives throughput, not an explicit per-evaluation time.** (affects: verification cost; see Table 2 / Results "Enhancement of Research Efficiency")
+     - Option A: seconds to minutes. Evidence: "around 1397.56 sub-questions in 24 hours" (~1 minute per sub-question), and the in-loop evaluator is a single LLM call.
+     - Option B: not reported. Evidence: No per-evaluation or per-iteration time is stated; the 24-hour figure is aggregate throughput, so a strict reading records nothing.
+     - **Recommendation: A.** Seconds to minutes is well supported by the throughput figure and the fact that the loop runs fully automatically at thousands of questions per day. Use not reported if the confirmer wants to avoid deriving a per-evaluation time from an aggregate number (the rules forbid inferring cost).
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P002 ADAS (R0, automated evaluation, open-ended archive) and P003 The AI Scientist (R0, automated evaluation; self-evaluation, open-ended archive). Like both, DREAM is an autonomous LLM research system whose loop produces external artifacts (questions, code, analyses) while the system itself (meta agent / pipeline / DREAM's modules) is unchanged — so R0 is consistent. Feedback matches P003's self-evaluation (an LLM judging its own outputs drives the loop). The main difference is accumulation: P002/P003 keep an open-ended archive, whereas DREAM's reported evolution is a four-round deepening lineage, so I record multi-generation single lineage and flag it. Evidence strength (in-task, author-run) is weaker than P002's cross-task result.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the title/abstract claim a "self-evolving" system that "surpass[es] top human scientists", but the improvement is in-task (same clinical dataset), all scoring is author-run LLM scoring (difficulty/quality by LLMs, which the authors themselves note may be "conservative"), and nothing in the system itself changes (R0). Self-evaluation drives the loop (resultJudger), and the paper concedes resultJudger "has not yet achieved the expertise level of human experts" and "may occasionally misjudge unanswered questions as resolved" — a gameable/unreliable in-loop signal. The dramatic "10,000x more efficient than the average scientist" and "468x top scientists" efficiency claims rest on dividing automated sub-question counts by human publication rates. Useful as a counterweight to strong "autonomous self-evolving research" framing.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
