@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #237. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Metan: Recursive Self-Improvement through Emergent Depth
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2608.24735
+
+# First released, YYYY-MM
+date: 2026-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: NeurIPS 2026
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1;2;4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Cross-subfield
+
+# Task: what the system does in the experiments
+task: Recursively builds a stack of strategic pre-processes plus a callable helper-function library that wraps a base LLM solver, on eight benchmarks: CO-Bench combinatorial optimization, TerminalBench 2.0 terminal tasks, AlphaEvolve Math, ARC-AGI-2, Symbolic Regression, AlgoTune speedup, and Symptom2Disease / LawBench text classification
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Strategic-context pre-processes (injected prompts) and a growing library of callable helper functions that wrap a fixed base solver; the improver Ω, the layer wrapper Md and the orchestration are not changed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.2: the layer output is a pair of an injected strategic-context pre-process (a prompt) and "a library of reusable Python functions the solver may call" (a skill/tool library), which the annotation rules classify as R1. The improver is frozen by design: Section 2.1 "The improver is frozen by design, a single fixed LLM-prompted operation Ω"; Section 2.2 "Ω is a fixed LLM-prompted procedure, i.e., one prompt template that does not change between depths or benchmarks"; and "Md never mutates the inner solver, the task object, or earlier layers' libraries," so the system never rewrites its own scaffold (not R2), improver or orchestration (not R4)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Realized meta-depths 2 to 6 (best chains depth 3-6; depth 6 on matsci SR); evolutionary search roughly 6 to 20 iterations per benchmark
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Across eight benchmark families and two backbones (Gemma 4 31B-IT, GPT-5.2), Metan leads every prior self-improving agent on at least one estimator; on GPT-5.2 CO-Bench archive-best 0.870 vs OpenEvolve 0.702 and Gödel Agent 0.527, on ARC-AGI-2 it alone scores above zero (0.331 dev vs 0.003 and 0.054), and removing recursion drops CO-Bench 0.845 to 0.714 (-0.131)
+
+# Failures and limitations: as reported in the paper
+limits: Layer interference: 41% of (chain,task) pairs regress at depth 3 and the per-depth mean peaks at depth 3 (0.726), falling to 0.602 by depth 6; gains need headroom above the seed and diverse failure modes, so AlgoTune agentic underperforms single-shot (x14.11 vs x18.47) and on SWE-Bench Ω never activates; on prompt-only S2D the lead is within seed noise; the same model is used at base and at Ω, leaving the stronger-improver-over-weaker-base case untested; runs stop at depth 3-6 and the reasoning-capacity and context-window ceilings are untested
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: Section 2 "eval(ti, s) in [0,1]"; the loop keeps/deepens on mean-score gains (Section 2.4), so automated evaluation is the only in-loop signal. Loop: Appendix D auto-validation/sandbox, fully automatic. Accumulation: Section 2.4 growing archive (Algorithm 1). Rounds: Tables 5-6; Appendix D depths 3-6. Cost: Appendix C 10 s/task timeout + ~3 h CO-Bench single-shot run; per-candidate eval time not stated. Reversibility: Appendix D. Evidence: Section 3 per-benchmark held-out splits, author-run. Claim: title (RSI) but Section 2.1 freezes the improver Ω. R: Section 2.2 output = pre-process prompt + helper library (R1); improver/wrapper/orchestration all fixed. STALE DRAFT: this paper appears as P066 in data/local/unconfirmed-papers.tsv with an abstract-only annotation (reading=abstract, R=R4, claim=RSI, object "strategy layers and helper code stacked on the solver"); the R4 there is an over-read corrected here to R1, because the paper explicitly holds Ω fixed. Not present in data/papers.tsv or data/pending/. Note the paper is forward-dated (Nov 2026, NeurIPS 2026; backbones Gemma 4 31B-IT, GPT-5.2, rater Kimi-K2.6) which a confirmer may want to sanity-check.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does Metan actually reach? The stale local draft (P066) says R4, but the paper holds its improver fixed by design.** (affects: self-reference depth; see Sections 2.1-2.2 (Ω fixed; Cd = pre-process + helper library), Section 2.3, Appendix F)
+     - Option A: R1. Evidence: Section 2.2: each layer emits a strategic-context pre-process (a prompt) and "a library of reusable Python functions the solver may call" (a growing skill/tool library the agent calls later = R1). Ω, the wrapper Md and the orchestrator are all fixed, so no scaffold/improver code is rewritten.
+     - Option B: R2. Evidence: The emitted pre-processes are executable Python that becomes part of the composed solver stack Sd = Md∘...∘S1, so one could read the accumulated solver code as "scaffold and own code" (R2), as DGM (P006) and SICA (P005) were annotated.
+     - Option C: R0. Evidence: Ω is a fixed optimizer/meta-operation that writes code artifacts to solve tasks, which matches the R0 rules "an optimizer optimizes code and the optimizer does not change" and "a meta-agent designs other artifacts and does not change itself" (ADAS, P002, is R0).
+     - **Recommendation: A.** R1 fits best: what accumulates is prompts (pre-process context) plus a reused helper-function library, and the annotation rules put a growing tool/skill library at R1 while reserving R2 for changing the code that organizes things, which here (Ω, Md, orchestrator) is explicitly frozen. R4 (the stale draft) is wrong because the improver is fixed by construction. Choose R2 if you count the composed, self-referentially-stacked solver code as the agent's own scaffold; choose R0 if you treat the whole solver stack as an external solution artifact and judge the reused library insufficient for self-reference.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the verification cost 'seconds to minutes' or 'not reported'?** (affects: verification cost; see Appendix C (10 s eval timeout; Wall-clock cost paragraph; Table 6))
+     - Option A: seconds to minutes. Evidence: Appendix C sets a 10 s per-task evaluation timeout and automated code-execution scoring; a full CO-Bench single-shot run of ~33 candidates takes ~3 h dominated by Layer-1 evaluations, i.e. minutes per candidate evaluation.
+     - Option B: not reported. Evidence: The paper reports only per-task timeouts and total run wall-clock (3-28 h) and token spend, never the time for one trustworthy evaluation of a candidate; DGM (P006), SICA (P005) and the Huxley-Gödel Machine (issue #19) were all annotated 'not reported' on similar evidence.
+     - **Recommendation: A.** One trustworthy evaluation here is automated code execution bounded by a reported 10 s per-task timeout, so seconds-to-minutes is well grounded without heavy inference. Choose 'not reported' to stay strictly consistent with the sibling coding-agent papers, which declined to divide totals by candidate counts.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the empirical evidence in-task or cross-task?** (affects: evidence strength; see Section 3, Tables 1-2, Appendix E.4 (dev-to-test gradient))
+     - Option A: in-task. Evidence: Each benchmark is searched and tested on its own held-out split with per-benchmark hyperparameters (Table 5); held-out splits of the same benchmark count as in-task, and no stack built for one benchmark is shown to help another.
+     - Option B: cross-task. Evidence: Within CO-Bench the helper library transfers across 36 distinct NP-hard problems and the method runs across eight different benchmark families and two backbones, which could be read as cross-task generalization.
+     - **Recommendation: A.** The cross-task transfer the rules require is improvement on tasks not used for tuning; here the diverse tasks within each benchmark are the tuning set and only their held-out splits are tested, so it is in-task. Choose cross-task only if you treat the within-CO-Bench library transfer across problem families as transfer to untuned tasks; in neither case is it independently verified (all author-run).
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **How should the subfield be recorded given the experiments span many domains?** (affects: subfield; see Section 3, Appendix C (eight benchmark families))
+     - Option A: Agent self-improvement; Cross-subfield. Evidence: The method is a general agent-self-improvement architecture (domain 0); its eight benchmarks span Algorithm discovery, Software engineering, Mathematics, Physics/Chemistry/Biology, Biology and medicine, and Law, so no single 1-4 subfield describes it.
+     - Option B: Agent self-improvement; Algorithm discovery; Software engineering; Mathematics; Law. Evidence: Listing representative subfields mirrors how SICA (P005, 'Agent self-improvement; Software engineering; Mathematics') enumerated its domains.
+     - **Recommendation: A.** Cross-subfield is designed for exactly this breadth (eight families across three domains); enumerating risks an unwieldy or arbitrary subset. Choose the enumerated option if the maintainers prefer explicit subfields over Cross-subfield.
+     - Choice: A (Agent self-improvement; Cross-subfield). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should the paper be included in the list?** (affects: inclusion; see Abstract, Sections 2.1-2.4)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (candidates scored, scores drive deepening/selection), self-reference (Ω reads its own prior code stack and the solver reuses the accumulated helper library), accumulation (growing archive of layer chains).
+     - Option B: include as R0 borderline case. Evidence: If the reused helper library is judged an external solution artifact rather than part of the system, only the closed loop clearly holds, making it an R0 borderline inclusion.
+     - **Recommendation: A.** Include: it is a prominent recursive-self-improvement architecture and a direct sibling of Gödel Agent (P004), SICA (P005), DGM (P006) and the Huxley-Gödel Machine (issue #19). Treat as R0 borderline only if the R-level question above resolves to R0 (no self-reference).
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Closest listed papers are the self-improving coding/agent cluster: P004 Gödel Agent (R4, automated evaluation), P006 DGM (R2, automated evaluation, archive), P005 SICA (R2, automated evaluation, archive), P002 ADAS (R0, automated evaluation, archive), and the pending Huxley-Gödel Machine (issue #19, R2). Metan is consistent with these on feedback (automated evaluation), loop (fully automatic) and accumulation (open-ended archive), but differs sharply on R: Gödel Agent/DGM/SICA/HGM all edit the agent's own code (R2-R4), whereas Metan explicitly freezes its improver Ω and only accumulates injected-context prompts plus a reused helper library, which the rules place at R1 — making it the lowest-R member of the group despite carrying the strongest RSI claim in its title. It is closest in mechanism to ADAS (fixed meta-agent, R0), but the reused skill library and self-referential code-stacking push it above R0 to R1.
+
+  **Signals useful for the survey:** Useful survey signals: (1) A clear claim-vs-reality gap — the title asserts "Recursive Self-Improvement" and the paper argues it reaches meta-depth up to 6, yet the improver Ω is frozen by design (Section 2.1) and what actually changes is only prompts plus a helper/skill library (R1); the recursion is on Ω's input, not on the improver. (2) The stale local draft (P066) over-read this as R4 from the abstract alone, a good illustration of why abstract-only RSI claims need full-text checking. (3) Self-reported failures: layer interference (41% of chain-task pairs regress at depth 3; per-depth mean declines from depth 3 to 6), over-constraint on strong seeds (AlgoTune agentic worse than single-shot; on SWE-Bench Ω never activates), and the same-model control leaving the realistic stronger-improver case untested. (4) An explicit ablation isolating recursion (+0.131 on CO-Bench) and attributing ~72% of the gain to a plain inter-layer context string rather than code transfer. (5) The paper is forward-dated (Nov 2026 / NeurIPS 2026; backbones "Gemma 4 31B-IT" and "GPT-5.2", rater "Kimi-K2.6") — worth a confirmer sanity-check that the artifact and venue are genuine.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
