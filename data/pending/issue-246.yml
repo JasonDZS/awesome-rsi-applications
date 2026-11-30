@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #246. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Seed-Prover 1.5: Mastering Undergraduate-Level Theorem Proving via Learning from Experience
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2512.17260
+
+# First released, YYYY-MM
+date: 2025-12
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Mathematics
+
+# Task: what the system does in the experiments
+task: Formal theorem proving in Lean 4: an agentic prover interacts with Lean verification, Mathlib semantic search and Python execution to build lemma-style proofs, with a sketch model and hierarchical test-time workflow
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights (the agentic Lean prover, and a sketch model) improved via agentic RL with Lean-verified rewards
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2 RL training: "we adopt a simple outcome-based reward function: the model receives a reward of 1 if a valid proof is completed and verified by the Lean compiler, and -1 otherwise ... Our model demonstrates substantial improvement after RL training (Table 1)." Abstract: "the model continuously accumulates experience during the RL process, substantially enhancing the capability"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: formal verification; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 1200 RL training steps (best checkpoint selected at step 1055); a single continuous RL run, with iterative data-collection self-improvement left to future work
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Solves 87.9% of PutnamBench (580/660), 80% of Fate-H, 33% of Fate-X at 10 H20-days/problem, surpassing Seed-Prover 1.0 (Putnam 50.4% at 18 H20-days) and AlphaProof (56.1% at 500 TPU-days); agentic-prover RL lifts batch reward from ~50% to ~90% over 1200 steps; solved 11/12 Putnam 2025 problems within 9 hours
+
+# Failures and limitations: as reported in the paper
+limits: PhD-level problems remain hard (Fate-X 33%), limited by Mathlib support; cannot make research-level mathematical contributions due to a "dependency issue"; negative scores persist for 32K-64K-token contexts; some Erdos/CombiBench problems were mis-formalized so only trivial/simplified versions were proved; iterative data-collection self-improvement left to future work
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R3 -> Section 3.2 (Lean-verified RL reward +1/-1; weights improved, Table 1) and Abstract ("accumulates experience during the RL process"). feedback -> Section 3.2 (Lean compiler = formal verification; the headline R3 self-improvement uses formal verification only) and Section 3.3 (sketch model adds an LLM-as-a-Judge Rubric = learned judge). loop -> Section 3.2 (automatic Lean reward). accumulation/rounds -> Section 4.1, Figures 3/5 (~50%->~90% over 1200 steps, best checkpoint 1055); Section 3.2 says iterative data-collection self-improvement is left for future work. cost -> not reported (per-problem compute in H20-days is given, but not single-verification time); matches P020/P023. claim -> title/abstract use "learning from experience" not self-improvement/recursive. evidence -> in-task (same theorem-proving task; Putnam/IMO 2025 held-out periods). Open questions: whether a single RLVR training run on one domain should be included as RSI, and whether domain 0 applies given the "one application domain" exclusion.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should a single large-scale agentic RL run that improves a theorem-prover's weights on its own Lean-verified rollouts count as an RSI application, or is it a standard RLVR training run that only borderline qualifies / falls out of scope?** (affects: inclusion; see Section 3.2 (RL training, Lean reward) and the future-work note that iterative data-collection self-improvement is not done)
+     - Option A: include. Evidence: Section 3.2: the model generates proof attempts, Lean verifies them, and RL updates the weights; Abstract: "continuously accumulates experience during the RL process" — a closed loop improving the system's own weights, the same family as STaR (P001), ImProver 2 (P023) and SEAL (P007), all included at R3.
+     - Option B: include as R0 borderline case. Evidence: The genuinely iterative/recursive loop ("iteratively leveraging the RL-trained model to collect additional data ... we leave for future investigation", Section 3.2) is NOT run; one continuous RL run could be read as a closed loop without a demonstrated multi-round accumulation of self-generated improvements.
+     - Option C: exclude. Evidence: It is essentially a domain-specific RLVR training pipeline for formal math; if the maintainers do not want every strong RLVR prover in the list, it could be excluded.
+     - **Recommendation: A.** The repo already includes RLVR/weight-self-adaptation papers at R3 (STaR, ImProver 2, SEAL), and this fits that pattern: self-generated proof rollouts, formal-verification reward, weight updates that accumulate. Choose 'include as R0 borderline' if the confirmer weighs the fact that the explicitly iterative self-improvement is deferred to future work; exclude only if the maintainers decide single-run RLVR provers are out of scope.
+     - Annotator's choice: A (include).
+
+  2. **Does this paper get domain 0 (AI R&D itself, via 'Data and weight self-adaptation'), or only domain 2 (Mathematics)?** (affects: domain tags; see Section 3.2 (what changes = weights) vs the domain-tag rule that 'work that only trains a policy for one application domain is not tagged 0')
+     - Option A: 0;2. Evidence: What is improved is the model's own weights; the repo files 'Data and weight self-adaptation' under domain 0 and tags STaR (P001), ImProver 2 (P023) and SEAL (P007) with domain 0 on the same basis.
+     - Option B: 2. Evidence: The tag rule says domain 0 applies when the task is AI R&D or what changes is scaffold/code/improvement process, and that work training a policy for a single application domain is not tagged 0 — here the task is math theorem proving and only weights change.
+     - **Recommendation: A.** Precedent strongly ties weight self-adaptation to domain 0 via the 'Data and weight self-adaptation' subfield, so 0;2 keeps the list consistent. Pick 2 only if the maintainers read the 'single application domain' exclusion as overriding that precedent for a domain-specific prover; this is a taxonomy call for them.
+     - Annotator's choice: A (0;2).
+
+  3. **Is the accumulation 'multi-generation single lineage' (continuous RL over many steps/checkpoints) or 'single round' (one RL training run)?** (affects: accumulation; see Section 4.1, Figures 3 and 5; Section 3.2 future-work note)
+     - Option A: multi-generation single lineage. Evidence: Figure 3/5 and Section 4.1 show one lineage improving continuously over ~1200 steps with intermediate checkpoints (450/495/1055) evaluated and improving — experience accumulates across many updates in a single lineage.
+     - Option B: single round. Evidence: There is only one RL training run and no outer expert-iteration loop; Section 3.2 defers iterative data-collection self-improvement to future work, so one could read it as a single round of improvement.
+     - **Recommendation: A.** Continuous online RL over 1200 steps with checkpointed, measured improvement is best described as a single accumulating lineage, matching how SEAL's multi-round training is annotated. Choose 'single round' if the confirmer treats the whole RL run as one indivisible round of improvement.
+     - Annotator's choice: A (multi-generation single lineage).
+
+  4. **What do the authors claim in the title/abstract — self-improvement or nothing of the sort?** (affects: authors' claim; see Title and Abstract)
+     - Option A: not claimed. Evidence: Title: 'Mastering Undergraduate-Level Theorem Proving via Learning from Experience'; the abstract says the model 'accumulates experience' but never uses 'self-improvement', 'self-evolving' or 'recursive'.
+     - Option B: self-improvement. Evidence: 'Learning from experience' and 'continuously accumulates experience during the RL process' describe a self-improvement mechanism, close in spirit to the self-improving framing of similar entries (P001/P023).
+     - **Recommendation: A.** By the rule to judge strictly on title/abstract wording, the paper does not use the self-improvement/self-evolving vocabulary, so 'not claimed' is the literal reading. Choose 'self-improvement' if the confirmer counts 'learning from experience' as an explicit self-improvement claim.
+     - Annotator's choice: A (not claimed).
+
+  5. **Should the feedback source be 'formal verification' only (the agentic prover's RL reward) or 'formal verification; learned judge' (adding the sketch model's LLM rubric)?** (affects: feedback source; see Section 3.2 (Lean reward) vs Section 3.3 (sketch-model rubric reward))
+     - Option A: formal verification; learned judge. Evidence: Both trained components count: Section 3.2 agentic prover reward is Lean verification (formal verification); Section 3.3 sketch model reward combines the Lean compiler with 'an LLM-as-a-Judge Rubric' (learned judge).
+     - Option B: formal verification. Evidence: The headline R3 weight self-improvement is the agentic prover, whose reward is Lean verification only; the learned-judge rubric trains the separate sketch model, not the main prover.
+     - **Recommendation: A.** Listing both reflects that the system trains two models via RL with distinct signals. Choose 'formal verification' alone if the confirmer scopes the annotation to the agentic prover (the core weight self-improvement) and treats the sketch model as auxiliary.
+     - Annotator's choice: A (formal verification; learned judge).
+
+  **Comparison with the existing list:** Most similar: P023 ImProver 2 (R3; formal verification; automated evaluation; Mathematics; multi-generation single lineage; in-task) and P001 STaR (R3; Data and weight self-adaptation; Mathematics; in-task) — both weight-self-adaptation math papers, consistent with my R3, formal-verification, Data-and-weight-self-adaptation, in-task assignment. P020 Self-Modifying Lean Proof Agents (R2; formal verification; Mathematics) is the closest Lean prover but sits at R2 because it modifies scaffold/benchmark rather than weights, whereas Seed-Prover 1.5 updates weights (R3). The main difference from P001/P023 is that Seed-Prover 1.5 runs one continuous RL training rather than explicit expert-iteration rounds, and does not use self-improvement vocabulary in its title/abstract.
+
+  **Signals useful for the survey:** Gap between claim and evidence: the authors explicitly defer the recursive/iterative self-improvement loop ("iteratively leveraging the RL-trained model to collect additional data may further improve performance, which we leave for future investigation", Section 3.2), so the current work demonstrates a single RL run rather than iterated recursion. Evaluator/formalization artifacts: several Erdos and CombiBench problems were mis-formalized and only trivial or simplified versions were proved (Section 4.2), a useful example of benchmark/formalization gaming to note for the survey. The authors are candid that the system cannot yet make research-level mathematical contributions (Section 5).
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
