@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #178. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Learning from Repair Experience: Self-Evolving Agents for Automated Vulnerability Repair
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2605.30105
+
+# First released, YYYY-MM
+date: 2026-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Software engineering
+
+# Task: what the system does in the experiments
+task: Automated vulnerability repair: an LLM agent patches real-world CVEs in Docker environments over multiple repair turns, accumulating and reusing a bank of repair experiences
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The experience bank: structured natural-language repair experiences (five-dimensional schema), stored as markdown and vectors, accumulated and refined via quality-aware scoring and reused by retrieval
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec III-A/III-C: EvoRepair 'continually accumulates and summarizes domain-specific experience across multi-turn vulnerability repair trajectories' into an 'experience bank' reused by retrieval, while the underlying 'vanilla agent' scaffold is a fixed baseline and is not modified — so what improves is the memory/experience library = R1
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: up to 15 repair turns per vulnerability (self-evolution measured over these turns); each experience scored 3 times
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Repairs 215/230 (93.47%) on PATCHEVAL and 174/200 (87.00%) on SEC-bench (90.46% overall), beating self-evolving Live-SWE-Agent by 6.98% overall; vanilla->EvoRepair e.g. 194->215 on GPT-5-mini, PATCHEVAL
+
+# Failures and limitations: as reported in the paper
+limits: Code-specialized models (Devstral) gain little or degrade from extra retrieved experiences (knowledge saturation); generalization under rapid distribution shift and integration into SWE-agent/OpenHands untested (framework-independence only a design claim); judge-human agreement does not establish that scores predict repair gains on unseen CVEs; lambda sensitivity only preliminarily analysed
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R1 depth Sec III-A/III-C (experience bank = memory/skill library; vanilla agent scaffold fixed, unlike Live-SWE-Agent which 'evolves tools'). Feedback Sec III-C3 (LLM-as-a-Judge Qwen3-Max = learned judge, different from improved backbone) + Sec VI-A/II (executable test feedback during repair = automated evaluation). Loop fully automatic (Sec III-C5); human rating of experiences (Sec VI-C) is offline validation. Accumulation: growing experience bank across CVEs stored as linked list + vector DB (Sec III-C4). Rounds: max 15 turns (Sec IV-E). Cost: Table VI reports $ and tokens, not evaluation wall-clock -> not reported. Reversibility: isolated Docker, no deployment (Sec VI-E). Evidence: VUL4J cross-dataset/language/model transfer (Sec V-D, Table V), authors' own eval. Open questions: whether to also tag 0 (Agent self-improvement) given the self-evolving framing; whether accumulation is better read as multi-generation single lineage (per-CVE refinement) vs archive (bank across CVEs).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does EvoRepair change its own scaffold/tools/code (R2), or only grow and refine a reusable experience/memory bank (R1)?** (affects: self-reference depth; see Sec III-A (overview), Sec III-C2 (vanilla agent), Sec III-C3-C4 (experience construction/updating))
+     - Option A: R1. Evidence: The improved object is the experience bank (natural-language repair experiences in markdown + vectors), reused by retrieval; the 'vanilla agent' scaffold and Bash/function toolkit are a fixed baseline. Sec III-A: 'Built on top of a vanilla agent ..., EvoRepair continually accumulates and summarizes domain-specific experience.' Annotation rule: a growing experience library -> R1.
+     - Option B: R2. Evidence: EvoRepair is 'framework-agnostic' and compared against Live-SWE-Agent which 'evolves tools during repair'; a reader might assume EvoRepair likewise edits agent code. But Sec III-C describes only experience (memory) accumulation; tools/scaffold are not modified.
+     - **Recommendation: A.** All components in Sec III change only the experience bank (memory), not the agent's executable code or tools; the vanilla agent is explicitly a fixed baseline. Choose R2 only if the confirmer finds the agent rewriting its own tools/scaffold code, which the paper attributes to the Live-SWE-Agent baseline, not to EvoRepair.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be tagged domain 0 (AI R&D itself / Agent self-improvement) in addition to domain 1, or only domain 1 (Engineering, Software engineering)?** (affects: domain tags; see Sec IV-B (datasets/tasks), Sec II-B (self-evolving agents framing), tag rule in annotation-rules.md)
+     - Option A: 1. Evidence: The system is tied to one application domain — automated vulnerability repair — and improves a domain-specific experience bank for that task. The tag rule excludes domain-specific policy improvement from tag 0 ('Work that only trains a policy for one application domain is not tagged 0'). Subfield: Software engineering.
+     - Option B: 0;1. Evidence: The paper frames itself as a 'self-evolving agent' and positions its contribution as agent self-improvement (Sec II-B), matching the subfield 'Agent self-improvement'; P005/P006 (self-evolving coding agents) are tagged 0;1. Subfield would be 'Agent self-improvement; Software engineering'.
+     - **Recommendation: A.** EvoRepair's self-improvement serves one application domain (AVR) and is only R1 (memory), not a general-purpose agent rewriting its own scaffold like the 0;1 coding agents (P005/P006 are R2 and solve general SWE/benchmark tasks). Choose 0;1 if the maintainers decide the self-evolving-agent mechanism itself warrants the Agent self-improvement subfield regardless of the single application domain.
+     - Choice: A (1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the feedback signal inside the loop — learned judge, automated evaluation, or both?** (affects: feedback source; see Sec III-C3 (experience scoring), Sec VI-A (test-time learning protocol), Sec II (test feedback during repair))
+     - Option A: automated evaluation; learned judge. Evidence: Keep/discard/polish of experiences is driven by an LLM-as-a-Judge score (Qwen3-Max, a different model from the improved backbone) = learned judge; separately, repair trajectories are labelled successful/failed by running PoC/unit tests in Docker = automated evaluation (Sec VI-A: 'executable feedback available during repair').
+     - Option B: learned judge. Evidence: The explicit mechanism that decides which experience is retained is the LLM-judge score (Sec III-C3-C4); if one treats the test oracle (%Fix) as only the final evaluation, the sole in-loop keep/discard signal is the judge.
+     - Option C: automated evaluation. Evidence: The agent iteratively revises patches using test feedback during repair, and experiences are distilled from those outcomes; one could regard execution results as the primary driver and the judge as a secondary filter.
+     - **Recommendation: A.** Both signals operate inside the loop: the learned judge gates experience updates, and executable test feedback labels trajectories and drives the turn-level yield used for early stopping. List only one if the confirmer judges the other to be purely a final-evaluation signal rather than part of the keep/discard loop.
+     - Choice: A (automated evaluation; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is accumulation best described as an open-ended archive (experience bank across many CVEs) or multi-generation single lineage (per-CVE sequential refinement)?** (affects: accumulation; see Sec III-C4 (experience updating/storage))
+     - Option A: open-ended population or archive. Evidence: The experience bank is a continually growing collection of experiences spanning many vulnerabilities, reused by similarity/score retrieval across CVEs and transferred to new datasets (Sec III-C4-C5, V-D).
+     - Option B: multi-generation single lineage. Evidence: For a single vulnerability, experiences from successive turns are 'linked sequentially as nodes' and refined by discard/retain/polish — a single evolving lineage per CVE (Sec III-C4).
+     - **Recommendation: A.** The system-level artifact is a growing bank of experiences across many CVEs (an archive reused by retrieval), which dominates over the per-CVE sequential refinement. Choose single lineage if the confirmer wants to emphasize the within-CVE turn-by-turn chain as the unit of accumulation.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should verification cost be 'not reported' or 'seconds to minutes'?** (affects: verification cost; see Table VI (cost analysis), Sec IV-D (evaluation metrics / oracle))
+     - Option A: not reported. Evidence: The paper reports dollar cost and token counts per CVE (Table VI) but gives no wall-clock time to obtain one trustworthy evaluation (running the benchmark test scripts). SKILL.md forbids inferring cost from the kind of evaluator.
+     - Option B: seconds to minutes. Evidence: Verification is automated execution of PoC/unit test scripts in Docker (Sec IV-D), which typically completes in seconds to minutes; experiments used 32 concurrent threads.
+     - **Recommendation: A.** The annotation rules explicitly say not to guess cost from the evaluator type when no time is reported. Choose 'seconds to minutes' only if the confirmer finds a reported per-evaluation runtime in the paper or artifact.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does this paper belong in the list?** (affects: inclusion; see Sec III (closed loop, experience bank), Sec V (results))
+     - Option A: include. Evidence: Meets all three criteria: closed loop (retrieve-repair-extract-score-update), self-reference (improves its own experience/memory bank, R1), and accumulation (bank grows and is reused across turns and datasets).
+     - Option B: exclude. Evidence: If one judged the experience bank to be an external artifact rather than part of the agent, it would be only a closed loop (R0 borderline); but the bank is the agent's own retrieved memory, so self-reference holds.
+     - **Recommendation: A.** The experience bank is the agent's own long-term memory that it retrieves and reuses, satisfying self-reference and accumulation on top of the closed loop; this is a clear include at R1.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers are P005 (A Self-Improving Coding Agent) and P006 (Darwin Gödel Machine) — both self-evolving coding agents in the Software engineering subfield — plus the broader self-evolving-agent framing of P002/P004. EvoRepair differs in self-reference depth: P005 and P006 rewrite their own Python code (R2), whereas EvoRepair only grows and refines a textual experience bank (R1), so it is a shallower self-improver closer in spirit to skill/experience-library agents (Voyager/Reflexion/CLIN, not yet in the list). This R1 call is consistent with the annotation rule "a growing tool, skill or experience library → R1." Feedback also differs: P005/P006 use automated evaluation only, while EvoRepair adds an LLM-as-a-Judge (a different model, Qwen3-Max) to score and keep/discard experiences, i.e. automated evaluation; learned judge. Loop automation (fully automatic) and reversibility (fully reversible, sandboxed code) match the existing coding-agent rows.
+
+  **Signals useful for the survey:** Branding-vs-depth gap useful for the survey: the paper markets itself as "self-evolving" and "goes beyond existing self-evolving techniques," but the self-reference is only at the memory/experience level (R1, in-context reuse) — the underlying "vanilla agent" scaffold and tools are fixed, and it does not evolve its own code (unlike the Live-SWE-Agent baseline it compares against). Reported negative/diminishing returns: code-specialized models (Devstral) gain little or degrade from extra retrieved experiences ("knowledge saturation," extra context acts as a distractor); the LLM-judge favors intermediate scores; human-score agreement does not establish that scores predict repair gains on unseen CVEs; framework-independence is only a design claim (untested in SWE-agent/OpenHands). Near-zero net cost change masks large per-backbone swings (+41.9% DeepSeek vs -41.6% Qwen3.5-Plus).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
