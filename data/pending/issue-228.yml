@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #228. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Mathematical discoveries from program search with large language models
+
+# Link; prefer the arXiv abstract page
+url: https://www.nature.com/articles/s41586-023-06924-6
+
+# First released, YYYY-MM
+date: 2023-12
+
+# Publication status: arXiv preprint, or venue and year
+venue: Nature 2024
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 1;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Mathematics; Algorithm discovery
+
+# Task: what the system does in the experiments
+task: Evolve a program (a priority/heuristic function inside a fixed algorithm skeleton) that is scored by an evaluator, to find large cap sets and admissible sets in extremal combinatorics and new online bin-packing heuristics
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: External artifacts only: the evolved candidate programs (priority/heuristic functions) stored in the programs database; the FunSearch pipeline, prompts and the frozen LLM are not changed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: 'Pretrained LLM' section: 'We obtain our results with a pretrained model, that is, without any fine-tuning on our problems'; Fig. 1 and 'Programs database' section show FunSearch evolves external 'priority'/'heuristic' programs stored in a database while the samplers, evaluators, database and prompt-building logic (the pipeline) are fixed. The accumulated programs are candidate solutions (external artifacts), not a tool/skill the system calls for other tasks.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: on the order of 1e6 LLM samples per run (continuous island evolution, no fixed generation count); e.g. 140 independent runs for cap set n=8
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Found a cap set of size 512 for n=8 (previous best 496) and raised the cap set capacity lower bound to 2.2202 (from 2.2180); online bin-packing heuristics cut the fraction of excess bins vs best fit, e.g. OR1 5.30% vs 5.81% and Weibull-100k 0.03% vs 3.79%
+
+# Failures and limitations: as reported in the paper
+limits: Works best only when (1) an efficient evaluator exists, (2) the scoring signal is rich rather than binary, and (3) a skeleton isolating the part to evolve can be provided (e.g. theorem proving is out of scope); results are high-variance, with cap set n=8 found in only 4 of 140 runs, and the capacity lower bound remains far from the upper bound
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: automated evaluation via a deterministic 'evaluate' function executing each program ('Evaluation' section). Loop: core evolutionary loop is fully automatic (Methods 'Distributed system'); for the admissible-set capacity result the paper adds a human-guided outer loop ('FunSearch suggests a solution, which is examined by researchers... This process can be iterated, with both human and search consistently in the loop'). Accumulation/evidence: island-based archive ('Programs database', Methods 'Evolutionary method'); bin-packing generalizes across instance sizes/distributions and the math results surpass the literature's best-known bounds, but all evaluations are the authors' own. Cost: 'evaluation can take minutes' ('Distributed approach'). Rounds: ~1e6 samples per run; 140 runs for cap set n=8 (Methods). Claim: title/abstract do not call FunSearch self-improving. Model: Codey (PaLM2-based) and StarCoder, both frozen. Reading: full main article + Methods; Supplementary Information not read.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does FunSearch belong in the list even though it has no self-reference (frozen LLM, fixed pipeline)?** (affects: inclusion; see 'Pretrained LLM' section; Fig. 1; compare P002 ADAS and P003 AI Scientist)
+     - Option A: include. Evidence: It has a closed loop (programs scored and stored, 'thus closing the loop') and an accumulating island archive; it is a landmark LLM+evaluator optimizer, directly analogous to the R0 entries ADAS (P002) and AI Scientist (P003)
+     - Option B: exclude. Evidence: The thing improved is purely external candidate programs; the system itself never changes, so it meets closed loop + accumulation but not self-reference
+     - **Recommendation: A.** The list already includes R0 optimizer/meta-agent papers with exactly this 'closed loop; accumulation, no self-reference' profile (ADAS, AI Scientist), and FunSearch is a canonical reference point for the RSI survey as a frozen-model counterexample. Exclude only if the maintainers decide R0 papers without self-reference should not be listed.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the self-reference depth R0, or R1 because evolved programs are fed back into prompts via best-shot prompting?** (affects: self-reference depth; see 'Programs database' and 'Prompt' sections; 'Pretrained LLM' section)
+     - Option A: R0. Evidence: The LLM is frozen ('without any fine-tuning') and the pipeline is fixed; the programs database holds candidate solution artifacts (the deliverable), i.e. the optimizer optimizes external code while the optimizer itself does not change
+     - Option B: R1. Evidence: 'Prompt' section: accumulated programs are sampled back into prompts ('we sample best performing programs and feed them back into prompts for the LLM to improve on'), resembling a reused memory/experience library
+     - **Recommendation: A.** The annotation rules classify a fixed optimizer that iteratively optimizes code as R0, and treat an evolutionary population as the external artifacts being optimized, not a skill/tool library the agent calls for other tasks (same reading applied to the ADAS and AI Scientist archives). Choose R1 only if the confirmer judges the programs database to be a reused skill library rather than the solution archive.
+     - Choice: A (R0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the loop fully automatic or semi-automatic, given the human-guided refinement used for the admissible-set capacity result?** (affects: loop automation; see End of 'Extremal combinatorics' (symmetric admissible sets); Methods 'Distributed system')
+     - Option A: fully automatic. Evidence: The core evolutionary loop runs with no human step ('samplers... and evaluators... communicate asynchronously'); bin packing and the direct cap set / I(12,7) results are produced automatically
+     - Option B: semi-automatic. Evidence: 'FunSearch suggests a solution, which is examined by researchers, who may note features of interest. These features are used to refine the search... with both human and search consistently in the loop' (used to restrict to symmetric admissible sets and push the capacity bound)
+     - **Recommendation: A.** Inside a single FunSearch run no person participates; the human refinement is an outer research meta-step between runs (re-specifying the problem), not feedback within the evolutionary loop. Choose semi-automatic if the confirmer counts that human-guided re-specification, which produced a headline result, as part of the loop.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence 'cross-task' or 'cross-task, independently verified'?** (affects: evidence strength; see 'Bin packing' section (generalization); Fig. 4a / Fig. 5a (surpassing best-known bounds))
+     - Option A: cross-task. Evidence: Generalizes to held-out instance sizes/distributions and spans distinct problems, but all evaluations are the authors' own
+     - Option B: cross-task, independently verified. Evidence: The cap-set and capacity-bound discoveries surpass the mathematical literature's best-known results ('Surpassing state-of-the-art results on established open problems provides a clear indication that the discoveries are truly new'), i.e. checked against an external, objective ground truth
+     - **Recommendation: A.** The list treats author-run evaluations as not independent (cf. P002/P006 notes), so cross-task is the conservative, consistent choice. The math results are objectively verifiable against the prior literature, so a confirmer could reasonably upgrade to 'independently verified'.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the in-loop feedback 'automated evaluation' or 'formal verification' (cap set validity is an exact constraint check)?** (affects: feedback source; see 'Evaluation' section; Fig. 2 'evaluate' functions)
+     - Option A: automated evaluation. Evidence: Programs are scored by executing a deterministic 'evaluate' function (cap set size, number of bins) and discarded if invalid
+     - Option B: formal verification. Evidence: For cap sets the evaluator performs an exact validity check (is_capset) that formally certifies the construction satisfies the constraint
+     - **Recommendation: A.** The rules reserve 'formal verification' for proof checkers/type checking; FunSearch's evaluator is execution-based scoring against a validity/objective function, which is automated evaluation. Choose formal verification only if the exact constraint check for cap sets is read as a certifying verifier.
+     - Choice: A (automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P002 ADAS (R0; closed loop; accumulation; automated evaluation; open-ended population or archive; claim 'not claimed') and P003 AI Scientist (R0; closed loop; accumulation; open-ended archive). FunSearch matches this profile exactly — a fixed meta-process/optimizer evolving external artifacts in an accumulating archive with automated-evaluation feedback and no self-reference — so R0 and 'closed loop; accumulation' are consistent with how those papers were annotated. It contrasts with P006 Darwin Gödel Machine and P004 Gödel Agent (R2/R4), which edit their own code; FunSearch differs because its LLM and pipeline are frozen, making it a clean lower-bound reference point.
+
+  **Signals useful for the survey:** Useful for the survey: (1) a strong claim-vs-mechanism gap in the RSI direction — the paper does NOT claim self-improvement for FunSearch (it only attributes a 'self-improvement loop' to prior work), and the LLM is explicitly frozen, so it is a clean R0 counterexample to RSI framing; (2) genuinely novel, externally verifiable results (size-512 cap set, capacity bound 2.2202) show an LLM+evaluator loop surpassing human best-known results without weight changes; (3) reported high variance (cap set n=8 found in only 4/140 runs) and the explicit scope limits (needs efficient evaluator, rich non-binary signal, isolable skeleton); (4) a human-in-the-loop meta refinement produced a headline math result, illustrating human+search co-iteration without the inner loop being human-driven. No evaluator gaming/objective hacking is reported (the evaluator is an exact validity/score check).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
