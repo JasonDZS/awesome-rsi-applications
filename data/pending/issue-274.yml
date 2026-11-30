@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #274. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: EWE: An Agentic Framework for Extreme Weather Analysis
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2511.21444
+
+# First released, YYYY-MM
+date: 2025-11
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Physics and earth sciences
+
+# Task: what the system does in the experiments
+task: Autonomous diagnostic analysis of extreme weather events: plans the analysis, retrieves and processes meteorological data, generates Python visualizations and diagnostic computations, and produces a physical-mechanism report
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The task artifacts the agent generates within a single run: its analysis/visualization code and plots
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 3.3: self-debug "based on direct environmental feedback, such as execution errors" plus "a dual-auditor module" where "The Code Auditor ensures the procedural correctness of the agent's generated code" and the loop lets it "evolve its strategy, correcting not only its code but also its data presentation methods" — i.e. the generated artifacts, not the system. Toolkit is human-fixed (Sec 3.4: "pre-verified Python functions ... implemented and rigorously cross-validated by domain experts"); CoT guidelines are "manually annotate[d]" (Sec 3.2).
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: single round
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Up to 40 reasoning/correction steps per event run; 103 events analyzed independently, no cross-task improvement rounds
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed (method names a 'Self-Evolving Closed-Loop Reasoning' component, but the title and abstract do not claim self-improvement or recursion)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Ablation: full EWE scores 0.787/0.680/0.679 on synoptic/mesoscale/thermodynamic analysis vs 0.548/0.467/0.502 for the no-component baseline (+0.239 synoptic, +0.213 mesoscale); Claude-4-Sonnet is the best backbone (Report 0.981 SG / 0.950 CG)
+
+# Failures and limitations: as reported in the paper
+limits: Evaluator unreliability (Gemini-2.5-Pro "tended to penalize correct code, leading to inaccurately low scores", so only GPT-4.1 was used as judge); ablations run "on a limited set of samples"; no setting isolates CoT removal; future work notes missing real-time data streams and underrepresented event types
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: tags/subclass: earth-science diagnostic analysis (Sec 1, Sec 3.4 ERA5). R0 evidence: Sec 3.3 (corrects generated code/visualizations, not the system); toolkit human-fixed (Sec 3.4), CoT guidelines human-annotated (Sec 3.2). feedback: Sec 3.3 self-debug (automated) + dual-auditor, Sec 5.1 "same model instance" (self-evaluation); final GPT-4.1/Gemini judge is out-of-loop scoring only. loop: Sec 5.1 40-step cap, fully automatic. accumulation: Sec 3.3 Memory is within-run and pruned per sub-task; 103 events independent -> single round. result: Tables 1-2. limits: Sec 5.1, 5.3, 6. Open questions: does the within-run Memory of exemplars count as a reusable skill/experience library (R1) or just task context (R0)? Is within-task self-correction in scope for this list at all?
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does EWE belong in an RSI list at all, given its loop only self-corrects task artifacts within a single run and nothing about the system accumulates across events?** (affects: inclusion; see Sec 3.3 (closed-loop reasoning, Memory), Sec 3.4 (fixed toolkit), Sec 5.1 (independent per-event runs))
+     - Option A: include as R0 borderline case. Evidence: There is a genuine closed loop: the agent generates code, a dual-auditor and execution feedback evaluate it, and that drives the next step (Sec 3.3). The rules say "Work that has only a closed loop is a borderline case and gets R0," so closed-loop-only cases are tracked.
+     - Option B: exclude. Evidence: The loop corrects only the agent's own task output (external artifacts), the CoT guidelines/toolkit/model are fixed (Sec 3.2, 3.4), and the 103 events are analyzed independently with memory pruned per sub-task (Sec 3.3) — so neither self-reference nor accumulation is met. Every existing R0 entry has accumulation; EWE would be the first closed-loop-only entry and the weakest in the list.
+     - **Recommendation: A.** The annotation-rules explicitly keep closed-loop-only work as an R0 borderline case, and EWE's auditor/self-debug loop qualifies, so I recommend including it as R0 borderline. Choose exclude if the maintainers decide within-task self-correction (no change to the system, no cross-task learning) is out of scope for this list — a defensible reading, since this is weaker than any current R0 entry.
+     - Annotator's choice: A (include as R0 borderline case).
+
+  2. **Is the self-reference depth R0 (corrects external task artifacts only) or R1 (a reusable skill/experience/memory library)?** (affects: self-reference depth; see Sec 3.3 "Memory" paragraph)
+     - Option A: R0. Evidence: What the loop revises is the agent's generated analysis code and plots for the current task; the memory "archives successfully executed actions ... as positive exemplars" but then "prunes all transient information associated with the completed sub-task", so it is per-run task context, not a persistent library the agent calls later.
+     - Option B: R1. Evidence: The memory module stores exemplars "to guide future reasoning" and distills findings "for long-term retention", which could be read as a growing experience/memory library (the R1 category covers "memory, skill and tool libraries").
+     - **Recommendation: A.** The memory is scoped to a single event's run and pruned per sub-task, so it reads as task state rather than a cross-task library; R0. Choose R1 only if the confirmer judges the retained exemplars persist and are reused across events.
+     - Annotator's choice: A (R0).
+
+  3. **Is accumulation "single round" or should the within-run memory count as accumulation?** (affects: accumulation; see Sec 3.3 Memory; Sec 5.1 Dataset (103 independent events))
+     - Option A: single round. Evidence: No improvement is carried across events; each of the 103 runs starts fresh and memory is pruned within the run (Sec 3.3).
+     - Option B: multi-generation single lineage. Evidence: Within one run the agent iteratively builds on retained exemplars/findings step after step, which one could frame as a single accumulating lineage of states.
+     - **Recommendation: A.** The repo defines accumulation as improvements kept across rounds of improvement; EWE keeps task progress within a run but no improvements across runs, so single round. Pick the other option only if within-run state is treated as accumulation.
+     - Annotator's choice: A (single round).
+
+  4. **What are the in-loop feedback sources?** (affects: feedback source; see Sec 3.3 (self-debug, dual-auditor), Sec 5.1 ("same model instance"), Sec 4-5 (MLLM-as-judge))
+     - Option A: automated evaluation; self-evaluation. Evidence: In-loop signals are execution errors/returned data from the interpreter (automated) and the Code/Content auditors run by "the same model instance" as the agent (self-evaluation, Sec 5.1).
+     - Option B: automated evaluation; learned judge. Evidence: If the auditors were considered a different model from the one being improved, they would be a learned judge; and GPT-4.1/Gemini-2.5-Pro act as judges in the paper.
+     - **Recommendation: A.** Sec 5.1 states the auditor is the same model instance, making it self-evaluation, and the GPT-4.1/Gemini judges are used only for final benchmark scoring (outside the loop) so they do not count. Choose the learned-judge option only if the confirmer reads the auditor as a distinct model.
+     - Annotator's choice: A (automated evaluation; self-evaluation).
+
+  5. **Which domain tag(s) apply?** (affects: domain tags; see Abstract, Sec 1, Sec 3.4)
+     - Option A: 2. Evidence: The system is applied to earth-science diagnostic analysis over observational/reanalysis data; it does not improve the AI itself (Abstract, Sec 1).
+     - Option B: 2;0. Evidence: If the auditor/self-debug loop were considered general agent self-improvement, domain 0 could be added; but the agent's own scaffold/code is not modified, so 0 is not warranted.
+     - **Recommendation: A.** The work targets one application domain (earth science) and does not change the agent's own scaffold or process, so tag 2 only; add 0 only if the maintainers treat the self-correction loop as agent self-improvement.
+     - Annotator's choice: A (2).
+
+  **Comparison with the existing list:** Closest in domain is P019 (natural sciences: chemistry/biology/physics-earth, R0, automated evaluation + simulation, open-ended archive) — a scientific-discovery loop; EWE is weaker because it lacks P019's accumulation. Other R0 entries (P002, P014, P015, P022, P028, P032) all pair "closed loop" with "accumulation" (open-ended archive or multi-generation). EWE, as drafted, meets only "closed loop," which would make it the first and weakest R0 (closed-loop-only) entry; this is consistent with the rule that closed-loop-only work is an R0 borderline case, but the inconsistency with every existing R0 is why inclusion is the top point to check.
+
+  **Signals useful for the survey:** Claim-vs-scope gap: the method names a "Self-Evolving Closed-Loop Reasoning" component, yet the loop is within-task self-correction of generated code (ReAct/self-debug + auditor style), with no change to the agent and no learning across the 103 events — a useful example of "self-evolving" terminology applied to within-task self-correction rather than RSI. Reported evaluator unreliability: Gemini-2.5-Pro "tended to penalize correct code," so the authors dropped it as judge — an instance of evaluator fragility relevant to the survey's discussion of feedback reliability.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
