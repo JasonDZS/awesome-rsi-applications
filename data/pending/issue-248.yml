@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #248. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Evolution of Heuristics: Towards Efficient Automatic Algorithm Design Using Large Language Model
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2401.02051
+
+# First released, YYYY-MM
+date: 2024-01
+
+# Publication status: arXiv preprint, or venue and year
+venue: ICML 2024
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 1
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Algorithm discovery
+
+# Task: what the system does in the experiments
+task: Automatically design heuristics (scoring functions / guided-local-search landscape updates) for online bin packing, the travelling salesman problem, and flow shop scheduling
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Heuristics for combinatorial optimization, each a natural-language 'thought' plus a Python code implementation
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2 and 3.4: EoH evolves a population of heuristics (external code solving bin packing/TSP/FSSP) using five fixed prompt strategies and a fixed evolutionary framework; the framework/prompt strategies themselves are not modified across the run.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 20 generations
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: EoH beats best-fit and FunSearch on most online-bin-packing Weibull sets (1k C100 gap 2.24% vs FunSearch 3.78%, Best Fit 4.87%), finds best-known solutions on several TSPLib instances (gap 0%), and is best on all Taillard FSSP sets (e.g. 0.30% vs NEH 4.05%), using ~2,000 LLM queries vs FunSearch's ~1 million
+
+# Failures and limitations: as reported in the paper
+limits: EoH is not best on the 10k C100 bin-packing set (0.61% vs FunSearch 0.33%); code-only variant (EoC) performs far worse (ablation Table 4/5); authors call the area 'in its very early infancy' and note the heuristic search space is poorly understood, suggesting a domain-specific pretrained LLM as future work
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: high
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R0 source: Section 3.2/3.4 (fixed framework + fixed prompt strategies evolve external heuristic code). feedback: Section 3.2 Step 1.3 (automated fitness by running heuristics). loop: Section 3.4 (LLM-initialised, no expert knowledge; fully automatic). accumulation: Section 3.2 (population carried across 20 generations). rounds: Section 4.1 (20 generations, population 10-20). evidence: Section 4.2 Tables 1-3 (same problems used for fitness). claim: title/abstract. cost: Section 4.1 (single i7 CPU; TSP/FSSP eval capped 60s/instance x64 instances) and Section 3.3 ("often costly") — aggregate per-heuristic time not explicitly reported, flagged in review points. Open-source at github.com/FeiLiu36/EoH.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should EoH be included, and at what self-reference depth?** (affects: inclusion; see Section 3.2-3.4 (framework and prompt strategies); compare P014 AlphaEvolve)
+     - Option A: include. Evidence: Closed loop with accumulation in a population; LLM-driven evolutionary search over heuristic code, directly analogous to AlphaEvolve (P014, R0) and FunSearch — both canonical borderline cases in the list
+     - Option B: exclude. Evidence: No self-reference: only external heuristic artifacts evolve, the EoH framework and its prompt strategies never change (meets only closed loop + accumulation, not self-reference)
+     - **Recommendation: A.** The list already includes R0 borderline cases of exactly this kind (AlphaEvolve P014). Exclude only if the maintainers decide pure external-artifact optimizers without self-reference are out of scope.
+     - Annotator's choice: A (include).
+
+  2. **Is the self-reference depth R0, or could the evolving population of heuristics count as an R1 skill/tool library?** (affects: self-reference depth; see Section 3.1-3.3)
+     - Option A: R0. Evidence: The heuristics are the deliverable solving bin packing/TSP/FSSP — external artifacts the agent does not call on itself; the optimizer is unchanged. Matches the rule 'an optimizer iteratively optimizes code and the optimizer itself does not change -> R0'
+     - Option B: R1. Evidence: EoH keeps a growing population of heuristics it reuses as parents each generation, which superficially resembles a skill/tool library
+     - **Recommendation: A.** The population consists of candidate solutions (external artifacts), not tools the system invokes to perform or improve its own work, so R0 is correct; choose R1 only if one reads the population as a reusable skill library the agent itself calls.
+     - Annotator's choice: A (R0).
+
+  3. **What verification cost should be recorded given the paper does not state a per-heuristic evaluation wall-clock time?** (affects: verification cost; see Section 4.1 (single i7 CPU, 60s/instance cap, 64 instances) and Section 3.3 ('often costly'))
+     - Option A: seconds to minutes. Evidence: Runs on a single i7-9700 CPU; bin-packing scoring functions evaluate in seconds; whole run is only ~2,000 queries and is presented as efficient
+     - Option B: hours. Evidence: TSP/FSSP fitness runs guided local search capped at 60s per instance over 64 instances (up to ~1 hour per heuristic); Section 3.3 says evaluation 'is often costly'
+     - Option C: not reported. Evidence: The paper gives per-instance time caps and instance counts but never states the aggregate time to evaluate one heuristic
+     - **Recommendation: A.** Most evaluations (especially bin packing) are fast on a single CPU, so seconds to minutes is the best single value; pick 'hours' if the confirmer counts the 60s x 64-instance cap as the representative cost, or 'not reported' to stay strictly to what is stated.
+     - Annotator's choice: A (seconds to minutes).
+
+  4. **Is accumulation 'open-ended population or archive' or 'multi-generation single lineage'?** (affects: accumulation; see Section 3.2)
+     - Option A: open-ended population or archive. Evidence: Maintains a population of N=10-20 heuristics with rank-based parent selection and population management each generation (population-based evolution)
+     - Option B: multi-generation single lineage. Evidence: The run has a fixed 20 generations and simply carries the best N forward, which could be read as a single evolving lineage
+     - **Recommendation: A.** It is explicitly a population with crossover/mutation and selection, matching AlphaEvolve's annotation; single lineage would only fit if a single best heuristic were refined in isolation, which is not the case.
+     - Annotator's choice: A (open-ended population or archive).
+
+  5. **Should the domain tags be only 1 (Engineering), or also 0 (AI R&D itself)?** (affects: domain tags; see Section 4.1 tasks; compare AlphaEvolve P014 (0;1;2))
+     - Option A: 1. Evidence: All tasks are combinatorial-optimization algorithm design; the system improves external heuristics, not its own scaffold/code or improvement process, so tag 0 does not apply
+     - Option B: 0;1. Evidence: AlphaEvolve, a close analogue, carries tag 0 via its Automated ML research subfield
+     - **Recommendation: A.** EoH has no AI-R&D task and does not modify its own scaffold or improvement process, so tag 0 is not warranted; add 0 only if the maintainers treat all evolutionary code-discovery systems as AI-R&D by convention.
+     - Annotator's choice: A (1).
+
+  **Comparison with the existing list:** Most similar: P014 AlphaEvolve (tags 0;1;2, R0, automated evaluation, open-ended population or archive, in-task) — EoH is an earlier, lighter instance of the same idea (LLM-driven evolutionary search over heuristic/algorithm code with a fixed search framework); my annotation matches AlphaEvolve's R0 / automated evaluation / open-ended population / in-task, differing only in tags (EoH is 1 only, with no AI-R&D or math task). Contrast with P010 STOP and P017 Organon, both R4 because they modify the agent's own scaffold or improvement process — EoH does not, so it stays R0. FunSearch (Romera-Paredes et al. 2024), EoH's direct baseline, is not currently in the list.
+
+  **Signals useful for the survey:** Useful gap-between-claim-and-evidence: the paper makes no self-improvement claim and genuinely does not self-improve (fixed framework evolving external code), making it a clean R0 reference point / near-counterexample versus papers that claim RSI. Self-reported limitations: beaten by FunSearch on the 10k C100 set; strong dependence on the thought+code representation (code-only EoC collapses); authors describe the field as 'in its very early infancy'.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
