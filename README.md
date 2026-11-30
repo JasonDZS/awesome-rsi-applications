@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 102 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 103 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 102 / 102.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 103 / 103.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 102 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 103 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -28,7 +28,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | 1. Engineering | 2 | 5 | 11 | 2 | 3 | 0 | 23 |
 | 2. Natural sciences | 8 | 24 | 3 | 8 | 4 | 0 | 47 |
 | 3. Physical and embodied systems | 3 | 10 | 3 | 11 | 1 | 0 | 28 |
-| 4. Social sciences | 1 | 8 | 0 | 2 | 1 | 0 | 12 |
+| 4. Social sciences | 1 | 9 | 0 | 2 | 1 | 0 | 13 |
 
 Observations from the annotations so far (tentative, given the sample size):
 
@@ -252,7 +252,7 @@ Robot skill acquisition, automated reward and curriculum design, open-ended embo
 | P040 | [RoboFoundry: System-as-Policy Evolution for Self-Learning Embodied Agents](https://arxiv.org/abs/2609.32862) (also 0) | 2026-09 | Agent self-improvement; Open-ended embodied learning | The agent's supporting system H(M): planner/context/memory/execution Python code, system prompts, in-context demonstrations, and a hierarchical skill library (atomic skills, compositions, recovery); the foundation model M and execution backend are frozen | R2 | simulation; real-world experiment; self-evaluation | fully automatic | cross-task | self-improvement (does not use 'recursive') | full text | ✅ @JasonDZS |
 | P025 | [Semantic Representation for Agentic Self-Play in Automated Laboratories](https://arxiv.org/abs/2610.32755) (also 2) | 2026-10 | Chemistry and materials; Robot skill acquisition | The agent's experiential knowledge base of distilled natural-language operating bounds and observation/physics models that initialize later cycles and generations (plus the experimental strategy refined within a run) | R1 | real-world experiment; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 
-### 4. Social sciences (12)
+### 4. Social sciences (13)
 
 Economics and finance, social simulation, forecasting, deployed service agents, policy and education, law.
 
@@ -270,6 +270,7 @@ Economics and finance, social simulation, forecasting, deployed service agents, 
 | P092 | [Eco3S: Complex Socio-Economic System Simulation via Agent-Based Models](https://arxiv.org/abs/2607.26588) | 2026-07 | Social simulation; Economics and finance | The generated simulation artifacts: simulation design, Python simulator scripts, runtime configurations and the simulated agents' prompt templates | R0 | self-evaluation; automated evaluation; human review | semi-automatic | cross-task | not claimed | full text | ✅ @JasonDZS |
 | P035 | [ForeDreamer: A Self-Evolving Dual-Agent Memory Architecture for Future Event Prediction](https://arxiv.org/abs/2608.20920) (also 0) | 2026-08 | Agent self-improvement; Forecasting | Experiential memory: the textual Experience Bank (forecasting experience) plus procedural MemGuides (evidence-processing workflows) and executable MemTools (operations) | R1 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P100 | [EvolveTrade: Experience-Driven Policy Refinement for Self-Evolving LLM Trading Agents](https://arxiv.org/abs/2609.17632) | 2026-09 | Economics and finance | The trading agent's tool-use policy, implemented as its natural-language system prompt (a text-parameterized policy); the backbone LLM and tool interfaces are left unchanged | R1 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
+| P103 | [PEAR: Progressive Evidence-Based AutoResearch for Industrial Search Systems](https://arxiv.org/abs/2609.35031) | 2026-09 | Deployed service agents | e-commerce search ranking strategies (parameter / ranking-constraint configurations); plus a persistent per-task research state of hypotheses, lessons and cross-round memory that the agent curates and reuses | R1 | automated evaluation; real-world experiment | semi-automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 
 ## Data and contributions
 
