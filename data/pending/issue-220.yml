@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #220. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: CARE: Grounded Recursive Self-Improvement for Production Customer-Service Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2611.02839
+
+# First released, YYYY-MM
+date: 2026-11
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Deployed service agents
+
+# Task: what the system does in the experiments
+task: After-sales customer-service agent for a multilingual food-delivery platform (7 regions): missing/wrong items, delays, refunds, cancellations, compensation, handoff; replaces a frontier incumbent with an in-house 31B model that keeps learning from its own production failures
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Weights of the in-house customer-service model (CARE-31B); non-model failures are routed to component repair (Skill/SOP, tools, harness) outside the model
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 6 (Phase II), opening: "The evolve stage converts model-attributable failures into a weight update (requirement R3)"; Section 3.3: "CARE is therefore self-improving in its weights and training experience, not autonomous." Table 1 lists CARE's updated component as "weights; routed component repair." The retrospection/attribution/evaluation process is fixed and driven by an external model (Section 3.3, 5), and co-evolving the evaluator is named as future work (Section 9.6), so it does not reach R4.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: learned judge; simulation; real-world experiment; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 5 iterations (six versions V0 cold start through V5)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: irreversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI (states it is bounded and human-on-the-loop, relying on an external model for retrospection/attribution/repair, so not autonomous/self-contained)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Over five RSI iterations CARE-31B's offline inspection Bad Case rate fell 6.42%->1.97% (incumbent GPT-5.4 4.60%); simulation accuracy 93.0%->94.1%; online user satisfaction from 4.6 pts below the incumbent to +1.7 pts (parity, not significant); median reply latency -27.7%, serving cost per order -70.5%
+
+# Failures and limitations: as reported in the paper
+limits: Simulator is a modeled world with unmeasured fidelity; Bad Case rate is a conservative observed rate, not calibrated; sparse online ratings and offline metrics lack CIs; serving cost excludes R&D/storage/ops; harness changes overlap with model updates so the version trend is not attributable to the model alone; attribution is model-assisted and its accuracy is unreported; evaluation is bound to the latest SOP version (cross-version following untested); risks of evaluator gaming, forgetting, privileged-info leakage; loop relies on an external frontier model and is not self-contained
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: external frontier model drives inspection/attribution/repair (Section 5, 3.3; proposer GPT-5.6-Sol, Section 6.2) = learned judge; executable simulation test (Section 7.1) = simulation; online A/B on live traffic via user satisfaction (Section 7.3) = real-world experiment; human approval of each promotion + manual review of inconclusive cases (Section 7.4, 5.1) = human review. Loop: human-on-the-loop per Section 2.1/7.4 -> semi-automatic in this taxonomy. Accumulation/rounds: V0-V5, five iterations, Table 6. Cost: online A/B periods ~1-2 weeks (Table 6) plus mandatory human approval; no single eval wall-clock reported. Reversibility: real customers/business actions (Section 8.1, 9.5) with model-level fallback (Section 7.4). Claim/disclaimer: Section 3.3. Evidence: company-run, same-domain frozen test + online A/B (Section 8.1). Object/R: Table 1, Section 6, Section 3.3. Open questions: whether to also tag 0 (Data and weight self-adaptation) given the method is a general weight-self-adaptation technique; exact feedback-source list; cost and reversibility readings.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Which feedback sources gate the loop (decide what the model learns from and whether a candidate is kept)?** (affects: feedback source; see Sections 5 and 3.3 (learning data), Section 7.1-7.4 (promotion gate))
+     - Option A: learned judge; simulation; real-world experiment; human review. Evidence: Inspection/attribution/repair run by an external frontier model (Section 5: "run by an external frontier model rather than by the in-house model"; proposer GPT-5.6-Sol) = learned judge. Executable simulation test (Section 7.1) = simulation. Online comparison on production traffic by user satisfaction (Section 7.3) = real-world experiment. Human approval of each promotion (Section 7.4) + manual review = human review.
+     - Option B: learned judge; simulation; human review. Evidence: If the online A/B is read as only a confirmation step and the loop's decisive gate is the offline combined score (Eq. 46, simulation + offline inspection) plus human approval, then real-world experiment can be dropped.
+     - Option C: learned judge; simulation; real-world experiment. Evidence: If human approval is treated purely under loop automation (semi-automatic) rather than as a feedback signal, human review can be dropped from the feedback list.
+     - **Recommendation: A.** The in-house model trains only on failures confirmed by an external-model inspection/attribution pipeline and verified repairs (learned judge), and promotion genuinely depends on the simulation test, the online A/B and human approval, so all four gate the loop. Choose option 2 if the confirmer judges the online A/B to be confirmatory rather than a gate; option 3 if human approval belongs only under loop automation. The weakest listed source sets the reliability floor (here learned judge/self-generated data), which is exactly the risk the paper's grounding design targets.
+     - Choice: A (learned judge; simulation; real-world experiment; human review). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What is the verification cost of one trustworthy evaluation of a candidate?** (affects: verification cost; see Section 7.3-7.4 (online comparison, human approval); Table 6 (serving periods))
+     - Option A: months or longer, or requires humans. Evidence: Promotion requires an online comparison on live production traffic and mandatory human approval (Section 7.4: "Promotion to production requires human approval"), neither of which can be automated.
+     - Option B: days to weeks. Evidence: Each version served an online period of roughly one to two weeks (Table 6, e.g. P1 Jul 30-Aug 11; P2 Aug 11-18), which is the reported duration of the online comparison.
+     - Option C: not reported. Evidence: The paper never states a single wall-clock time for evaluating a candidate; the period dates mix serving, data collection and evaluation.
+     - **Recommendation: A.** A trustworthy promotion decision cannot be made without a live-traffic online comparison plus a human approval step, so 'requires humans' is the defining constraint. Choose 'days to weeks' if the confirmer counts only the reported online serving window (~1-2 weeks) and treats human approval as near-instant; choose 'not reported' if they feel no evaluation time is explicitly stated. The offline combined score alone is faster (559 frozen cases) but is not the final trustworthy gate.
+     - Choice: A (months or longer, or requires humans). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **How reversible is a failure of the improvement loop (a bad candidate reaching production)?** (affects: failure reversibility; see Section 8.1 (real refunds/compensation), Section 7.4 (fallback), Section 9.5 (consequential promotion))
+     - Option A: irreversible. Evidence: The deployed model serves real customers and takes real business actions (refunds, compensation; Section 8.1); "Promotion is a consequential action approved by an accountable owner" (Section 9.5). Customer-facing harm cannot be undone even though weights can be rolled back.
+     - Option B: retryable at a cost. Evidence: Exposure is limited (a candidate serves only part of production traffic in the A/B), gates precede promotion, and "the previous version remains available as a fallback" (Section 7.4), so a bad update is a bounded, recoverable cost.
+     - **Recommendation: A.** Because the loop acts on real users with real money (refunds/compensation) and the paper frames promotion as a consequential action, the real-world effects are irreversible; the fallback reverses the deployment, not the customer impact. Choose 'retryable at a cost' if the confirmer weighs the limited-traffic A/B, gating and model fallback as making failures bounded and recoverable.
+     - Choice: A (irreversible). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the paper also be tagged 0 (AI R&D itself / Data and weight self-adaptation) in addition to 4 (Deployed service agents)?** (affects: domain tags; see Section 8.1 (task domain); taxonomy rule on domain 0 vs single-domain policies)
+     - Option A: 4. Evidence: The system trains the weights of a model for one application domain (customer service), which the taxonomy treats like a single-domain policy ('Work that only trains a policy for one application domain ... is not tagged 0'); experiments are all customer service (Section 8.1).
+     - Option B: 0;4. Evidence: OPSD/attribution-guided RSI from the model's own failures is a general weight-self-adaptation technique, matching the domain-0 subfield 'Data and weight self-adaptation' (cf. P001 STaR tagged 0;2 for weight self-adaptation).
+     - **Recommendation: A.** The method is tied to one application domain (customer service) and changes weights for that domain, so by the taxonomy's single-domain-policy rule it is domain 4 only, with subfield 'Deployed service agents'. Choose 0;4 (subfield adding 'Data and weight self-adaptation') if the confirmer judges the OPSD/RSI recipe to be a general-purpose self-adaptation contribution rather than a customer-service system, as STaR was treated.
+     - Choice: A (4). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the loop semi-automatic or human-in-the-loop?** (affects: loop automation; see Section 2.1 (human-on-the-loop), Section 7.4 (human approval), Section 3.3 (component owners, manual review))
+     - Option A: semi-automatic. Evidence: Section 2.1: retrospection, attribution and training "operate automatically, while promotion to production remains subject to evaluation and deployment gates"; humans intervene at fixed points (approval before deployment), the textbook semi-automatic case.
+     - Option B: human-in-the-loop. Evidence: People are continuously involved: component owners repair non-model failures, inconclusive cases go to manual review, and a person approves every promotion (Section 3.3, 7.4).
+     - **Recommendation: A.** The model's training signal is produced automatically (external-model inspection + verified repairs); humans act at fixed gates (promotion approval, component repair, inconclusive triage) rather than continuously forming the training feedback, so semi-automatic fits. Choose human-in-the-loop if the confirmer counts the component-owner repairs and manual reviews as continuous human feedback within the loop.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed: P001 STaR (R3; weights trained on self-generated, answer-filtered data; multi-generation single lineage; in-task). CARE is likewise R3, single lineage and in-task, but grounds feedback differently (learned judge + simulation + real-world online A/B + human review vs STaR's automated evaluation against ground truth) and is semi-automatic rather than fully automatic. Unlike P005 SICA (R2, scaffold/code) and P006 DGM (R2, agent code, open-ended archive), CARE changes weights, not code, and is a domain-specific deployed service agent rather than a general self-improving coding agent; it is the first entry with a real production online A/B. Consistent with STaR's R3 treatment of weight updates on self-generated data.
+
+  **Signals useful for the survey:** Strong case for the survey. (1) Claim-vs-scope gap: titled and abstracted as RSI, but Section 3.3 disclaims it is "self-improving in its weights and training experience, not autonomous," with retrospection/attribution/repair driven by an external frontier model (GPT-5.6-Sol) — a deliberately bounded, human-on-the-loop loop. (2) Reported collapse modes motivating grounding: on a few-hundred-tuple increment SFT collapses during training and DPO collapses into first-turn handoff (sim acc 15.1%), while OPSD stays stable (Section 8.6, Table 9). (3) Honest negatives: online satisfaction gains not statistically significant (p=0.85, 0.47); harness changes confound the version trend; attribution accuracy unreported; evaluation bound to a single SOP version. (4) Explicit anti-gaming design (evidence-blinded inspection, learning cases excluded from evaluation, fail-closed verdicts). A useful real-world counterpoint to code/agent self-improvement papers (P005 SICA, P006 DGM).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
