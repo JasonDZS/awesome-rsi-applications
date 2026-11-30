@@ -1,0 +1,120 @@
+# Annotation for the paper recommended in issue #163. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: HyperAgents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2603.19461
+
+# First released, YYYY-MM
+date: 2026-03
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1;2;3;4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Software engineering; Mathematics; Automated reward and curriculum design; Forecasting
+
+# Task: what the system does in the experiments
+task: Open-endedly evolve an archive of self-referential hyperagents that modify both their task agent and their own meta agent (self-modification procedure); evaluated on Polyglot code repair, paper-review accept/reject prediction, robotics reward-function design, and Olympiad math-solution grading
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The hyperagent's own Python program: the task agent (prompts, parsing, tools, memory, control flow) and the meta agent itself, i.e. the procedure that generates future self-modifications (adding persistent memory, performance tracking, bias detection, prompt-template systems)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R4 (outer exploration loop — parent selection and evaluation — remains fixed except the preliminary App E.5)
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 3: "metacognitive self-modification, in which the hyperagent improves not only the task-performing agent ... but also the meta agent that determines how subsequent hyperagents are generated"; App A.5: "The DGM-H can modify both the task agent and the meta agent ... The evaluator, task data, the underlying FM, the outer iteration budget, and the parent selection mechanism (except in Appendix E.5) lie outside this editable boundary and remain fixed"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; simulation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 80 iterations (Polyglot); 100 iterations (joint paper review + robotics); 50 iterations (imp@50 transfer); 200 iterations (compounding runs); 5 runs per setting
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement (states results do not yet establish unbounded or self-accelerating improvement)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Over 5 runs DGM-H lifts held-out test performance from the initial agent on paper review 0.0->0.710 (static baseline 0.630) and robotics reward design 0.060->0.372 (baseline 0.348), matches DGM on Polyglot (full benchmark 0.084->0.267 vs DGM 0.142->0.307), and its meta-level improvements transfer across domains (imp@50 on unseen IMO math grading 0.630 for a transferred hyperagent vs 0.0 for a transferred DGM-custom agent and for the initial agent)
+
+# Failures and limitations: as reported in the paper
+limits: Fixed task distribution; the outer exploration loop (parent selection, evaluation protocols) is kept fixed so the system is not yet fully self-modifiable; results do not yet establish unbounded or self-accelerating improvement; automatically modified parent selection (App E.5) does not beat the handcrafted one; DGM-H+transfer vs DGM-H-from-scratch gains are not statistically significant (p>0.05); part of early paper-review 'improvement' is just learning the output interface (initial 0.0 was a formatting failure); sandboxing/human oversight may become strained as systems scale and held-out tests do not eliminate gaming of the training proxy
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: feedback (App C.1 tests; C.2 accuracy vs real conference labels; C.3 Genesis simulation + RL; C.4 accuracy vs expert grades; Table 2). loop (Sec 3 Algorithm 1; Sec 6 oversight is not in-loop). accumulation (Sec 3; App A.2). evidence/result (Sec 5.1-5.3; Figs 2-4; App E.4 full IMO-GradingBench accuracy 0.561->0.601). cost (App D.2, tokens only). venue/date (PDF header v2 1 Nov 2026; arXiv v1 19 Mar 2026). FMs: Claude 4.5 Sonnet for self-modification in non-coding domains, Claude 3.5 Sonnet (New) for Polyglot; evaluation FMs o3-mini/GPT-4o/Claude-4.5/o4-mini (Table 3). Open question: paper-review is labelled an 'AI judge to reflect human data' (Sec 4.2) but the loop signal is classification accuracy vs ground-truth labels = automated evaluation, not a learned judge; confirm no separate model scores the agent. Open question: whether R should be R4 or R2 (see review points).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does the system actually modify the procedure that generates its improvements (R4), or only its own task/scaffold code with the improvement process staying fixed (R2)?** (affects: self-reference depth; see Sec 3 'Metacognitive self-modification'; App A.5 'Editable and Fixed Components'; Sec 5.2 and App E.3 (concrete meta-level changes); contrast with P006 DGM)
+     - Option A: R4 (outer exploration loop — parent selection and evaluation — remains fixed except the preliminary App E.5). Evidence: App A.5 says the meta agent (the self-modification procedure) is editable; Sec 3 defines metacognitive self-modification as improving 'the meta agent that determines how subsequent hyperagents are generated'; App E.3 shows the meta agent gaining persistent memory and a PerformanceTracker; the DGM-H-w/o-self-improve ablation and imp@50 transfer show the improvement procedure itself improves.
+     - Option B: R2. Evidence: The outer exploration loop (parent selection, evaluation protocol, iteration budget, FM) is explicitly fixed in the main experiments (App A.5); one could argue the genuinely recursive 'improvement process' is this fixed outer loop and that only scaffold/meta code is edited, as DGM (P006) was annotated R2.
+     - **Recommendation: A.** The thing DGM kept fixed and called future work — the mechanism that generates self-improvement instructions — is here inside the editable program and is demonstrably modified (persistent memory, performance tracking, bias detection), with quantitative evidence (ablation + cross-domain imp@50) that the ability-to-improve improves. That is the R4 definition ('the improvement process itself'). Choose R2 only if the confirmer judges that 'the improvement process' should mean the fixed outer DGM loop rather than the editable meta agent; I note the limitation in the R value and in limits.
+     - Choice: A (R4 (outer exploration loop — parent selection and evaluation — remains fixed except the preliminary App E.5)). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Which domain tags apply, and in particular how should the paper-review task be classified?** (affects: domain tags; see Sec 4.2 Domains; App C.2 (paper review); Table 2)
+     - Option A: 0;1;2;3;4. Evidence: Four experimental domains — coding=1, Olympiad math grading=2, robotics reward design in simulation=3, paper-review accept/reject prediction=4 — plus the agent improving its own code/improvement process=0. Paper review predicting real conference decisions is closest to Social sciences (Forecasting).
+     - Option B: 0;1;2;3. Evidence: If paper review is treated as an AI-research meta-task already covered by tag 0 (reviewing AI papers) rather than a distinct Social-sciences domain, the four tags 0;1;2;3 suffice and no Social-sciences subfield is needed.
+     - **Recommendation: A.** The paper runs four genuinely different task domains, so by the 'tag each experimental domain' rule it earns 0;1;2;3;4. The weak point is the paper-review subfield: 'Forecasting' is the nearest existing name but is a poor fit, so the maintainers should decide whether to keep 4/Forecasting, add a new subfield, or fold paper review under 0. Pick 0;1;2;3 if they judge paper-review prediction to be an AI-R&D task rather than a social-science one.
+     - Choice: A (0;1;2;3;4). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Should the authors' claim be recorded as RSI or as self-improvement?** (affects: authors' claim; see Title (p.1); abstract; Sec 3 ('generalizes recursive self-improvement beyond coding'); Sec 1/7 disclaimers)
+     - Option A: self-improvement (states results do not yet establish unbounded or self-accelerating improvement). Evidence: The title 'HyperAgents' makes no claim; the abstract applies 'recursive self-improvement' to existing approaches and describes its own method as 'self-referential'/'metacognitive self-modification'; Sec 1/7 explicitly disclaim unbounded or self-accelerating improvement. This matches how DGM (P006) was recorded.
+     - Option B: RSI. Evidence: Sec 3 states the DGM-H 'generalizes recursive self-improvement beyond coding'; the whole method is framed as improving 'the mechanism that generates future improvements' and continually improving 'their search for how to improve', which is the substance of recursive self-improvement.
+     - **Recommendation: A.** 'claim' is judged by title+abstract wording: the title has no claim and the abstract reserves 'recursive self-improvement' for prior work while naming its own contribution 'self-referential'/'metacognitive self-modification', so self-improvement with the explicit no-unbounded-progress disclaimer is the faithful reading and keeps it consistent with DGM. Choose RSI if the confirmer counts the Sec 3 'generalizes recursive self-improvement' sentence as a claim about the method itself.
+     - Choice: A (self-improvement (states results do not yet establish unbounded or self-accelerating improvement)). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Are the in-loop feedback signals 'automated evaluation; simulation', and is there any learned judge scoring the agent?** (affects: feedback source; see App C.1-C.4; Table 2; Sec 4.2 (mentions 'AI judges to reflect human data'))
+     - Option A: automated evaluation; simulation. Evidence: Polyglot scored by its test suite (C.1); paper review and math grading scored by accuracy against real human labels/grades (C.2, C.4); robotics reward functions evaluated by training a quadruped in the Genesis physics simulator and measuring policy behavior (C.3).
+     - Option B: automated evaluation; simulation; learned judge. Evidence: Sec 4.2 says paper review and math grading use 'AI judges to reflect human data', which could be read as a separate model scoring the agent inside the loop.
+     - **Recommendation: A.** The reported metrics are accuracy against ground-truth human labels and a simulator-trained policy score, i.e. automated evaluation plus simulation; the 'AI judge' phrasing refers to the task agent predicting human decisions, not a separate model scoring it. Add 'learned judge' only if the confirmer finds (e.g. in the released code) that a distinct model grades the agent's outputs during the loop.
+     - Choice: A (automated evaluation; simulation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded given the paper reports tokens but not wall-clock time?** (affects: verification cost; see App D.2 'Cost Estimate')
+     - Option A: not reported. Evidence: App D.2 reports only token counts (~33M self-modification tokens / 100 iterations; ~83.6M total; per-benchmark eval token estimates) and no time for a single trustworthy evaluation; robotics evaluation includes RL training in simulation with unreported duration.
+     - Option B: hours. Evidence: One could infer runs of 80-200 iterations with RL policy training in simulation take hours per setting, but the paper gives no time figures.
+     - **Recommendation: A.** The rules say cost is recorded only as reported and must not be inferred from the kind of evaluator; since only token counts are given, 'not reported' is correct and the token figures are preserved in notes. Choose a time bucket only if the confirmer locates an explicit wall-clock figure in the code or logs.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does this paper belong in the list?** (affects: inclusion; see Sec 3 (closed loop, self-reference, accumulation); whole paper)
+     - Option A: include. Evidence: It meets all three inclusion criteria and is a central recursive-self-improvement application that edits its own improvement procedure (R4), with quantitative evidence of meta-level improvement and cross-domain transfer.
+     - Option B: include as R0 borderline case. Evidence: Not applicable — it clearly goes beyond a mere closed loop; listed only for completeness.
+     - **Recommendation: A.** All three criteria (closed loop, self-reference, accumulation) are plainly satisfied and the paper is a direct, higher-R successor to a paper already in the list (DGM, P006), so it should be included.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P006 Darwin Gödel Machine (R2; automated evaluation; cross-task) — DGM-H is its direct successor and reaches R4 precisely because it makes the meta agent / instruction-generation step editable, which DGM listed as fixed and as future work; feedback (automated evaluation) and the open-ended archive are inherited, so those annotations are consistent. P004 Gödel Agent (R4; automated evaluation) — also R4, but DGM-H has stronger evidence that the improvement process actually improves (quantitative ablation + cross-domain imp@50 transfer) rather than a single qualitative case study. P005 SICA (R2; multi-domain 0;1;2) — similar self-editing coding-agent lineage but stops at scaffold/code (R2) and does not edit its own improvement procedure. My R4 is therefore higher than DGM's R2; the difference is justified because here the meta agent is inside the editable program and is demonstrably modified (persistent memory, performance tracking, bias detection), whereas in DGM the instruction-generation mechanism is fixed and handcrafted.
+
+  **Signals useful for the survey:** Useful survey signals: (1) It is the clearest R4 case in the list where meta-level improvement is shown quantitatively — the DGM-H w/o self-improve ablation and the imp@50 cross-domain transfer (0.63 for a transferred hyperagent vs 0.0 for DGM-custom transfer) demonstrate that the ability-to-improve itself improves, not just task performance. (2) Honest claim/evidence gap: the paper explicitly states (Intro, Sec 7) its finite-benchmark results "do not yet establish unbounded or self-accelerating improvement" despite the "self-accelerating"/"improve their search for how to improve" framing. (3) Reported failures: automatically modified parent selection (App E.5) still loses to a handcrafted mechanism; DGM-H+transfer vs DGM-H-from-scratch gains are not statistically significant; and the outer exploration loop (parent selection, evaluation) is deliberately kept fixed, so it is not yet fully self-referential. (4) Safety framing: sandboxing + human oversight are emphasized, and the authors note the safeguards "may become increasingly strained or infeasible" as such systems scale, and that held-out tests prevent leakage but "do not eliminate gaming of the training proxy."
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
