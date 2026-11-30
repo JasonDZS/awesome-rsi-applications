@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #260. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Test-Time Agent Evolution for Long-Horizon Legal Reasoning
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2610.08138
+
+# First released, YYYY-MM
+date: 2026-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Law
+
+# Task: what the system does in the experiments
+task: A legal LLM agent sequentially handles long-horizon legal cases (consultation, complaint and defence drafting, civil/criminal trials, appeals) across multiple roles (client, lawyer, judge), reusing accumulated case experience and verifying each role action against role-specific rubrics
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's persistent memory bank of distilled experience entries (reusable tool-use strategies and action guidance), accumulated, context-adapted and consolidated across cases; model parameters are not changed
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2 Memory Consolidation: "we first distill each completed interaction into a concise and reusable memory entry ... The distilled entry is then encoded by f_BGE and added to the persistent memory bank"; Section 3 abstract: "training-free framework that improves agent behavior at test time without updating the underlying model parameters" — improvement is confined to the memory/experience library (R1)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Across J1-EVAL and LegalWorld on five backbones (Qwen3.5-4B/Qwen3-8B/Qwen3-32B/InternLM3-8B/GLM-4-9B), TALA consistently beats ReAct/Reflexion/LawThinker baselines, e.g. LegalWorld GLM-4-9B 100% task completion vs 26-72% for baselines; removing TME/RAC drops average scores by 15.2/12.4 points and SourceOnly is 21.3 points below full TALA
+
+# Failures and limitations: as reported in the paper
+limits: Case studies show residual failures (TME recovers evidence but advocacy can stay misaligned; RAC improves issue coverage but legal grounding remains limited); self-judgment is imperfect (Judgment Agreement 66.8/71.7, Judge-Verified Local Error 32.6/39.6 for TME/RAC); study is limited to autonomous test-time evolution without human/expert feedback or more specialized legal settings
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R1 source: Section 3.2 (distilled memory entries added to persistent bank; training-free, no parameter update). feedback source: Section 3.3 rubric check by same agent pi_Theta, audited as self-judgment in Section 5.5 -> self-evaluation; final-metric LLM judge DeepSeek-Flash is out-of-loop. loop source: Section 3.1 + Limitations (autonomous now, human-in-the-loop as future work). accumulation source: Section 3.2 bounded memory bank with pairwise consolidation. cost source: Section 5.3 / Figure 4a (4.27 min/case median). evidence source: Section 5.1 (training-free, memory built and evaluated on same deployment stream). Open questions: exact number of cases/rounds N and memory capacity C not reported; whether to add domain tag 0 for the general TME/RAC mechanism; whether two benchmarks + five backbones warrant cross-task.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does the evolving memory bank count as self-reference (R1), or should this be treated as an R0 borderline case where only external task artifacts change?** (affects: self-reference depth; see Section 3.2 (Test-Time Memory Evolution) and abstract)
+     - Option A: R1. Evidence: Section 3.2: distilled experience entries ("effective retrieval strategies and action guidance") are stored in a persistent memory bank that the same agent retrieves and reuses on later cases — a memory/experience library the system calls itself, matching R1 and P018/P021/P035.
+     - Option B: R0. Evidence: The stored entries are summaries of case interactions and could be read as external artifacts/notes about tasks rather than part of the agent, with no change to prompts-as-code, scaffold or weights.
+     - **Recommendation: A.** The memory is retrieved and injected into the agent's own context on subsequent cases (Eq. 5), so it functions as a reusable skill/experience library (R1), exactly as VOYAGER, STELLA and ForeDreamer were annotated. Choose R0 only if the confirmer judges the stored experience to be inert task notes that never alter later agent behavior, which contradicts the reported gains.
+     - Annotator's choice: A (R1).
+
+  2. **Should the paper be tagged only Law (4), or also AI R&D itself (0) for the general test-time memory/rubric mechanism?** (affects: domain tags; see Sections 3-4 and contributions)
+     - Option A: 4. Evidence: All experiments are legal (J1-EVAL, LegalWorld); rubrics are legal-role rubrics and memory is legal experience. Closest prior entry P033 AgentCourt (also legal multi-role agents) is tagged 4 only.
+     - Option B: 0;4. Evidence: TME+RAC is described as a general training-free agent-evolution mechanism; P035 ForeDreamer, a similarly general self-evolving memory architecture applied to one domain, was tagged 0;4 with subfield Agent self-improvement.
+     - **Recommendation: A.** Tag 0 is for general-purpose AI not tied to one application domain; TALA is evaluated and framed entirely within law, so 4 matches AgentCourt. Choose 0;4 if the maintainers consider the memory/rubric mechanism a domain-independent agent-self-improvement contribution, as was done for ForeDreamer.
+     - Annotator's choice: A (4).
+
+  3. **Is the in-loop feedback purely self-evaluation, or does rubric checking also count as automated evaluation?** (affects: feedback source; see Section 3.3 (RubricCheck) and Section 5.5 (Jev audit))
+     - Option A: self-evaluation. Evidence: Section 3.3 performs rubric verification and revision with "the same agent pi_Theta"; Section 5.5 explicitly calls these the "self-judgment mechanisms in TALA."
+     - Option B: automated evaluation; self-evaluation. Evidence: RubricCheck returns a binary {0,1} per rubric item against predefined behavioral/procedural requirements, which could be read as an automated rule check rather than a free-form self-judgment.
+     - **Recommendation: A.** The paper states the rubric check is run by the model being improved and audits it as self-judgment, so self-evaluation is correct. Choose the combined value only if the confirmer judges the rubric checks to be deterministic rule-based tests rather than LLM self-assessment; the paper's own 'self-judgment' framing argues against this.
+     - Annotator's choice: A (self-evaluation).
+
+  4. **Is the improvement in-task or cross-task?** (affects: evidence strength; see Section 5.1 and Section 4 (datasets, training-free setup))
+     - Option A: in-task. Evidence: TALA is training-free; the memory is accumulated during the same benchmark deployment it is evaluated on, with no held-out tuning split, and all evaluations are by the authors.
+     - Option B: cross-task. Evidence: Gains are demonstrated across two distinct benchmarks (J1-EVAL, LegalWorld) and five backbone models without any per-dataset tuning, showing generality beyond a single task set.
+     - **Recommendation: A.** Evidence strength tracks improvement relative to tuning data; with no tuning and evaluation on the same accumulating deployment stream, in-task fits best. Choose cross-task if the confirmer weighs the two-benchmark, five-model generality as improvement on tasks not used to build the method.
+     - Annotator's choice: A (in-task).
+
+  5. **Is accumulation best described as an open-ended archive or a single growing lineage?** (affects: accumulation; see Section 3.2 (bounded memory bank with pairwise consolidation))
+     - Option A: open-ended population or archive. Evidence: The memory bank holds many retrievable entries, grows across cases and is pruned by global pairwise merging once over capacity C — a bounded archive, matching P035/P018/P041.
+     - Option B: multi-generation single lineage. Evidence: There is a single evolving memory bank refined round after round, which could be viewed as one lineage rather than a diverse population of candidates.
+     - **Recommendation: A.** A set of independently retrievable, merged/pruned entries behaves as an archive, consistent with how other memory-bank papers were annotated. Choose single lineage only if the confirmer treats the whole bank as one continuously-refined object rather than a collection.
+     - Annotator's choice: A (open-ended population or archive).
+
+  **Comparison with the existing list:** Most similar: P033 AgentCourt (Law, R1, self-evaluation, cross-task) — also multi-role legal agents that improve via accumulated case experience; consistent R1/Law, though AgentCourt was marked cross-task whereas TALA's test-time memory is in-distribution (in-task). P035 ForeDreamer (R1, open-ended archive, self-evolving memory architecture) and P018 STELLA (R1, open-ended archive, growing library) — both memory/library-based inference-time self-evolution, consistent with R1 + open-ended archive here. The only divergence from P035 is the domain tag (ForeDreamer got 0;4; I recommend 4 to match the legal-specific AgentCourt), raised as a check point.
+
+  **Signals useful for the survey:** Useful for the survey: (1) claim-vs-evidence gap — the title claims "evolution" / the paper claims "self-improving legal agents", but improvement is confined to a test-time memory library with no parameter update and is measured in-distribution; recursion is explicitly deferred ("recursively interactive legal agents" as future work). (2) Self-judgment reliability is weak and quantified: Judgment Agreement only 66.8/71.7 and Judge-Verified Local Error 32.6/39.6 for TME/RAC (Table 5) — a concrete example of an imperfect in-loop self-evaluator. (3) Reported residual failure modes (advocacy drift persisting after memory recovery; coverage improving while legal grounding stays limited) are good qualitative evidence of partial, non-compounding gains.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
