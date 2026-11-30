@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #97. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Large Language Models Can Self-Improve
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2210.11610
+
+# First released, YYYY-MM
+date: 2022-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation; Mathematics
+
+# Task: what the system does in the experiments
+task: Self-train a 540B LLM (PaLM-540B) on its own CoT reasoning paths filtered by self-consistency majority voting over unlabeled questions, then evaluate reasoning on GSM8K, DROP, ARC-c, OpenBookQA, ANLI-A2/A3 and on six held-out OOD tasks (AQUA, SVAMP, StrategyQA, ANLI-A1, RTE, MNLI)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights, fine-tuned on self-generated CoT reasoning paths selected by self-consistency (no ground-truth labels)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Abstract: "fine-tune the LLM using those self-generated solutions as target outputs"; Section 3: "we ... fine-tune the model on these self-generated reasoning-answer data. We consider our approach as making the model self-improve."
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: single round
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 1 (single self-improvement round; not iterated)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On PaLM-540B, one round of self-consistency-filtered self-training (no ground-truth labels) raised self-consistency accuracy 74.4->82.1% (GSM8K), 78.2->83.0% (DROP), 90.0->94.4% (OpenBookQA) and 63.4->67.9% (ANLI-A3), and improved all six held-out OOD tasks (e.g. MNLI-m 72.0->81.8, AQUA 35.8->39.0)
+
+# Failures and limitations: as reported in the paper
+limits: Gains are much smaller on the smaller public UL2 model than on PaLM-540B, which the authors attribute to model capacity (Appendix A.1, Table 8); self-generated training questions help less than real training-set questions (Table 6); removing CoT formats and keeping only direct-answer formats sharply reduces the gain (Table 5); the method relies on self-consistency confidence being well-calibrated so that low-confidence wrong answers add little noise (Section 3.1, Figure 2)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: self-evaluation via self-consistency majority voting with no ground-truth labels (Section 3.1: "we do not use any ground truth labels to filter"); this is the key difference from STaR/P001, which filters against ground-truth answers. Loop: humans supply unlabeled questions and a few hand-written few-shot CoT prompts (Section 4, Appendix A.2); Section 3.3 also explores self-generating both questions and prompts to reduce human effort. Accumulation/rounds: a single generate-filter-finetune round, not iterated (Section 3, Figure 1). Evidence: in-domain gains (Table 3) are in-task, but Table 4 shows cross-task OOD generalization on six held-out tasks; no independent/third-party verification. Object/R: model weights fine-tuned on self-generated data (Abstract, Section 3). Cost: training hyperparameters given (Section 4) but no time reported. Extras: distillation of the self-generated data to PaLM-8B/62B (Table 7) and self-generated prompts reach a then-SOTA 74.2% zero-shot on GSM8K (Section 5.2). Venue: the arXiv v2 PDF shows no venue; this work is commonly cited as EMNLP 2023 but that is not stated in the PDF read - confirmer should verify. Reading: full main text + Appendix A.1; Appendix A.2 prompts skimmed.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does LMSI iterate the generate-filter-finetune loop across rounds (so improvements accumulate), or is it a single round?** (affects: accumulation; see Section 3 Method and Figure 1; Section 5 Results)
+     - Option A: single round. Evidence: Section 3 and all experiments (Tables 3-7) describe one pass: sample CoT paths, filter by self-consistency, fine-tune once; no step restarts the loop on the improved model, unlike STaR which 'restart this process'.
+     - Option B: multi-generation single lineage. Evidence: The abstract frames it as iterative 'self-improving'; if the confirmer finds a passage where the fine-tuned LMSI model is used to regenerate data and fine-tune again, it would be multi-generation.
+     - **Recommendation: A.** Nothing in the method or results reports re-running the loop on the improved model; it is a single round, which also means the accumulation inclusion criterion is not met (criteria = closed loop; self-reference). Choose multi-generation only if a passage shows the loop repeated on LMSI's own output.
+     - Choice: A (single round). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What is the in-loop signal that decides which self-generated data is kept: self-evaluation (self-consistency) or automated evaluation against ground truth?** (affects: feedback source; see Section 3.1 and Figure 1)
+     - Option A: self-evaluation. Evidence: Section 3.1: the kept answer is the self-consistency majority vote, 'which is not necessarily a correct answer', and 'we do not use any ground truth labels to filter'. Self-consistency voting is listed under self-evaluation in the rules.
+     - Option B: automated evaluation. Evidence: The final test accuracies in Table 3 are computed against ground-truth labels; if one treated that as the loop signal it would be automated evaluation.
+     - **Recommendation: A.** The filter inside the loop is self-consistency with no labels, which is self-evaluation; the ground-truth test accuracy is only the final evaluation and does not gate what is kept. This is the main contrast with STaR (P001, automated evaluation).
+     - Choice: A (self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Section 5.1, Tables 3 and 4)
+     - Option A: cross-task. Evidence: Table 4: self-train on six in-domain tasks, then evaluate the same checkpoint on six OOD tasks (AQUA, SVAMP, StrategyQA, ANLI-A1, RTE, MNLI) not used for tuning, all improving.
+     - Option B: in-task. Evidence: The headline Table 3 numbers are on held-out test sets of the same tasks used to generate the self-training data, which counts as in-task.
+     - **Recommendation: A.** Because Table 4 demonstrates improvement on tasks never used for tuning, cross-task is justified; evaluations are the authors' own, so not 'independently verified'. Choose in-task only if the OOD table is judged too weak to count.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the venue be recorded as an arXiv preprint or a published venue?** (affects: publication status; see Title page / first page of the PDF)
+     - Option A: arXiv preprint. Evidence: The v2 PDF (25 Oct 2022) carries only the arXiv identifier and no venue line.
+     - Option B: EMNLP 2023. Evidence: This paper is widely cited as appearing at EMNLP 2023, but that is not stated in the PDF read here.
+     - **Recommendation: A.** Per the rules venue should come from what the paper states, and this PDF shows none; recommend arXiv preprint but have the confirmer check whether a published EMNLP 2023 version should be recorded instead.
+     - Choice: A (arXiv preprint). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Are domain tags 0;2 with subfield 'Data and weight self-adaptation; Mathematics' right, given tasks also span commonsense QA and NLI?** (affects: domain tags; see Section 4 Tasks and Datasets)
+     - Option A: 0;2. Evidence: Self weight-adaptation (domain 0) plus math benchmarks GSM8K/DROP (domain 2 Mathematics); matches the closely related STaR (P001).
+     - Option B: 0. Evidence: If the math tasks are judged a minor part of a 'general reasoning' improvement that spans commonsense and NLI with no fitting domain-2 subfield, the paper could be tagged only 0 (Data and weight self-adaptation).
+     - **Recommendation: A.** GSM8K/DROP are genuine math/arithmetic tasks and STaR was tagged 0;2 on the same basis, so 0;2 is the consistent choice; the taxonomy has no subfield for general commonsense/NLI reasoning, which is why only Mathematics is used - flag if maintainers want a broader subfield.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar is P001 (STaR: Bootstrapping Reasoning With Reasoning), which is nearly the same recipe — fine-tune an LLM on its own CoT rationales. P001 is annotated R3, feedback 'automated evaluation', evidence 'in-task', accumulation 'multi-generation single lineage', claim 'self-improvement', tags 0;2, subfield 'Data and weight self-adaptation; Mathematics'. LMSI agrees on R3, claim, tags and subfield, but differs on three axes and these differences should be kept consistent: (1) feedback is self-evaluation (self-consistency, no ground-truth labels) vs STaR's automated evaluation (ground-truth filter); (2) accumulation is single round vs STaR's iterated multi-generation; (3) evidence is cross-task (explicit OOD generalization table) vs STaR's in-task. Also related: P003 (AI Scientist) uses 'self-evaluation' as one feedback source, consistent with how LMSI's self-consistency filter is classified here.
+
+  **Signals useful for the survey:** Claim-vs-evidence: the paper claims the LLM 'can self-improve' but the demonstrated loop is a single fine-tuning round with no iteration, so it shows one-shot self-training rather than sustained recursive improvement. A reported failure mode useful for the survey: the approach barely helps the smaller UL2 model (Appendix A.1), evidence that this kind of self-improvement is gated by base-model scale/capability. The in-loop signal is self-evaluation (self-consistency), the weakest reliability tier, yet it works because self-consistency confidence is well-calibrated on these tasks (Figure 2) — a useful data point on when label-free self-evaluation is trustworthy.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
