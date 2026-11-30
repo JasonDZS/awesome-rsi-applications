@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #202. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ADMET-EvO: a self-evolving scientific agent for sustained research across heterogeneous tasks
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.10121
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Biology and medicine
+
+# Task: what the system does in the experiments
+task: Molecular ADMET property prediction across 22 TDC endpoints (absorption, distribution, metabolism, excretion, toxicity), plus autonomous formalization and modeling of 43 toxicity prediction tasks
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Per-endpoint predictive ML recipes (data, feature and model configurations) plus an accumulated evidence ledger / research state that updates the agent's future action priorities
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1 (accumulated evidence/research-state memory; the LLM policy, evaluator and update operator are all fixed)
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.1 (Eqs 2-6): the research state St = <C, Dt, Ht, X, Bt> including history Ht is read by policy pi to select the next action, and U folds evidence into St+1; "The language model instantiates only pi ... It never instantiates E or U" (both deterministic, fixed). Section 2.1: verdicts are "appended to the hash-chained Evidence Ledger and used to update subsequent action priorities" and "progressively deprioritizing repeatedly unsuccessful actions". So the agent's code and the E/U improvement process do not change; only the accumulated evidence memory that steers its own future choices does (R1). A strict R0 reading is defensible by analogy to ADAS/AI Scientist.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On 22 TDC ADMET endpoints, top task-normalized score 96.77 (MapLight+GNN 96.64, MapLight 95.05), beating the top-5 TDC mean on 17/22 tasks; evidence-guided selection cut cumulative fitting time 72.2% (2.25h to 0.62h) within a non-inferiority margin (20/22 endpoints); autonomously formalized 43 toxicity tasks, mean MCC 0.289 to 0.310
+
+# Failures and limitations: as reported in the paper
+limits: The 43 autonomously formalized toxicity tasks are reported as positive cases only (Delta-MCC>0, Fig 4 caption); 5 of 22 TDC tasks remained 1.0-2.3% below the top-5 mean; minor non-inferiority reductions for BBB Martins and CYP2D6 substrate; number of research cycles not reported; cross-endpoint strategy transfer is claimed but shown only indirectly; authors note future work to "extend the temporal horizon, evidence coverage and operational autonomy"
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: Section 2.1/3.2, deterministic evaluator E gates on paired validation effect vs a fixed +/-0.005 margin across K seeds; LLM proposes but never judges. Loop: Section 3.1, autonomous closed loop, E and U deterministic, no reported human step inside a run (paper does not explicitly state zero intervention as DGM did). Accumulation: Eqs 5-6, 10, single evolving research state per endpoint with rollback; all outcomes retained. Rounds: not reported (loop runs until stop). Cost: Section 2.3/Fig 2C cumulative fitting time 2.25h->0.62h across 22 endpoints; per-evaluation not reported. Evidence: Section 2.2 (22 TDC held-out, in-task) and Section 2.5 (43 new toxicity tasks, cross-task but positive-case-only). Result: Table 1, Sections 2.2-2.5. Reversibility: Section 3.1/3.3, computational, with rollback. Claim: self-evolving (not recursive). Tags/subfield: domain-bound to ADMET prediction so tag 2 (not 0); Biology and medicine recommended over Chemistry and materials. Closest listed: P003 (AI Scientist), P002 (ADAS). Domain predecessor ref 20 "Closed-loop Auto Research for Molecular Property Prediction" is not in the list.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does the system actually achieve: does the accumulated evidence modify part of the agent (its memory/strategy), or only produce external ML recipes with a fixed optimizer?** (affects: self-reference depth; see Section 3.1 (Eqs 2-6, division of labor) and Section 2.1 (Evidence Ledger / action priorities))
+     - Option A: R1 (accumulated evidence/research-state memory; the LLM policy, evaluator and update operator are all fixed). Evidence: Section 2.1: verdicts are "used to update subsequent action priorities ... progressively deprioritizing repeatedly unsuccessful actions"; Eq 2-6: history Ht in the research state is read by policy pi to choose the next action. This is a reused experience memory steering the agent's own future decisions.
+     - Option B: R0. Evidence: Section 3.1: the LLM "instantiates only pi" and "never instantiates E or U" (both deterministic and fixed); the agent optimizes external ML recipes and does not change its own code/process, analogous to ADAS (P002, R0) and AI Scientist (P003, R0) whose fixed optimizers also read an archive.
+     - **Recommendation: A.** I recommend R1 because the paper explicitly describes accumulated verdicts updating the agent's own action priorities and a cross-endpoint knowledge base guiding new tasks, which is more than a per-candidate search log. Choose R0 if the confirmer judges the research state to be reset per endpoint (not reused across the agent's later work), making the ledger equivalent to ADAS's/AI Scientist's archive of external artifacts; the deciding evidence is whether the accumulated evidence actually carries across endpoints to steer the agent on new tasks.
+     - Choice: A (R1 (accumulated evidence/research-state memory; the LLM policy, evaluator and update operator are all fixed)). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the improvement in-task or cross-task, given the 43 autonomously-formalized toxicity tasks are reported only as positive cases?** (affects: evidence strength; see Section 2.2 (22 TDC held-out tests) and Section 2.5 with Fig 4 caption)
+     - Option A: cross-task. Evidence: Section 2.5: ADMET-EvO "autonomously select[ed] and formalize[d] 43 endpoint-defined prediction tasks outside its initial knowledge base", with every retained ensemble beating the best-of-six fixed-model comparator; these tasks were not used for tuning.
+     - Option B: in-task. Evidence: The headline 96.77 is on 22 TDC held-out test sets of the development benchmark (counts as in-task); the three-axis ablations test held-out compounds of the same endpoints; and the 43-task result reports only positive cases (Fig 4 caption: "positive cases with Delta-MCC > 0"), so the cross-task evidence is selection-biased.
+     - **Recommendation: A.** I recommend cross-task because the 43 toxicity tasks are genuinely different tasks the system formalized itself and improvement is shown there, satisfying the repo's definition. Choose in-task if the confirmer judges the positive-case-only reporting to make the cross-task evidence non-credible, leaving only the held-out TDC results (same benchmark = in-task). No independent third-party evaluation is reported, so 'cross-task, independently verified' does not apply.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Should the paper be included in the list?** (affects: inclusion; see Abstract, Section 3.1 (closed loop), Section 2.1 (accumulation))
+     - Option A: include. Evidence: Meets closed loop (Eq 6) and accumulation (Abstract: "carries supported, rejected and inconclusive outcomes forward to guide each new cycle"), and arguably self-reference via the evidence memory updating action priorities.
+     - Option B: include as R0 borderline case. Evidence: If the self-reference reading is rejected (fixed LLM optimizer producing external recipes), it still meets closed loop plus accumulation.
+     - **Recommendation: A.** Include regardless: even under the strictest R0 reading it meets closed loop and accumulation (not only the closed loop), so it is not merely an R0-borderline-by-closed-loop case. The R1-vs-R0 question only affects the depth and the self-reference criterion, not inclusion.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the domain tag be 2 only, or 0;2 (also AI R&D itself)?** (affects: domain tags; see Section 1 framing and the experimental tasks (Section 2))
+     - Option A: 2. Evidence: All experiments are ADMET/toxicity molecular property prediction, a single application domain; the rule tags 0 only for general-purpose self-improving AI, and "work that only trains a policy for one application domain is not tagged 0".
+     - Option B: 0;2. Evidence: Section 1: "self-evolution operates ... on the research process itself"; the system improves its research strategy, which is an AI-research-like capability (automated ML research), albeit bounded to ADMET.
+     - **Recommendation: A.** I recommend 2 because the system is purpose-built for ADMET and its self-evolution is bounded to that domain, matching the rule that domain-bound policy/model building is not tagged 0. Choose 0;2 only if the confirmer treats the self-evolving research-strategy layer as a general AI-R&D contribution independent of the ADMET application.
+     - Choice: A (2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which subfield fits best: Biology and medicine or Chemistry and materials?** (affects: subfield; see Section 2.1-2.2 (endpoints) and Section 3.4 (TDC benchmark))
+     - Option A: Biology and medicine. Evidence: Endpoints are drug pharmacokinetics/toxicity (DILI, hERG, CYP metabolism, BBB, bioavailability) from the Therapeutics Data Commons; these are biological/pharmacological readouts in drug discovery.
+     - Option B: Chemistry and materials. Evidence: The task is molecular property prediction (QSAR) over chemical representations (Morgan/RDKit fingerprints, molecular encoders); Section 3.3.
+     - **Recommendation: A.** I recommend Biology and medicine because the prediction targets are pharmacological/toxicological properties of drug molecules in biological systems, which is drug-discovery (therapeutics). Choose Chemistry and materials if the confirmer weighs the molecular-representation/QSAR machinery as the defining aspect rather than the biomedical endpoints.
+     - Choice: A (Biology and medicine). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **What verification cost should be recorded, given only cumulative fitting time is reported?** (affects: verification cost; see Section 2.3 and Fig 2C)
+     - Option A: seconds to minutes. Evidence: Fig 2C: cumulative fitting time across all 22 endpoints fell from 2.25 h to 0.62 h; 20 of 22 recipes use fast tree learners, implying per-evaluation fits are sub-minute to a few minutes.
+     - Option B: hours. Evidence: Some recipes fine-tune a pretrained deep model (Uni-Mol2 84M) and certification retrains across >=5 seeds, which can take hours per endpoint.
+     - Option C: not reported. Evidence: The paper reports only cumulative fitting time, never the cost of a single trustworthy evaluation.
+     - **Recommendation: A.** I recommend seconds to minutes because the reported cumulative fitting times bound individual tree-model fits to the second-to-minute range, and these dominate. Choose 'hours' if the confirmer counts the Uni-Mol2 fine-tuning and multi-seed certification as the relevant single-evaluation cost, or 'not reported' to stay strictly within what the paper states per evaluation.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P003 The AI Scientist (R0; self-evolving scientific agent; automated evaluation + self-evaluation; open-ended archive; in-task) and P002 ADAS (R0; fixed meta-agent + archive; automated evaluation; cross-task). ADMET-EvO resembles both: the LLM policy is fixed and it produces external ML artifacts (prediction recipes). The distinguishing feature that argues for R1 over the R0 assigned to ADAS/AI Scientist is that ADMET-EvO's accumulated evidence verdicts explicitly update the agent's own action priorities (a reused experience memory), rather than being an archive of external candidate artifacts. Feedback (automated evaluation) and fully-automatic loop are consistent with P002/P003/P005/P006. Its closest domain predecessor, ref 20 "Closed-loop Auto Research for Molecular Property Prediction", is not in the list.
+
+  **Signals useful for the survey:** Useful survey signals: (1) claim-vs-mechanism gap - the paper claims it "evolv[es] the research process itself," but by design the improvement process (deterministic E and U) and the LLM policy are fixed; only the evidence memory accumulates. (2) The cross-task result on 43 autonomously-formalized toxicity tasks is reported as positive cases only (Delta-MCC>0), a selection-bias caveat. (3) Cross-endpoint knowledge transfer is asserted but demonstrated only indirectly. (4) Number of research rounds/cycles is not reported. (5) Strong evidence-hygiene design (locked SHA-256 recipes, separate development/confirmation/certification tiers, leakage firewall) is a notable methodological contribution worth citing.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
