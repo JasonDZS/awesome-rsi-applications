@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 25 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 26 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 25 / 25.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 26 / 26.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 25 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 26 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -24,9 +24,9 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 
 | Domain | R0 | R1 | R2 | R3 | R4 | Unclear | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0. AI R&D itself | 3 | 2 | 8 | 4 | 3 | 0 | 20 |
+| 0. AI R&D itself | 3 | 3 | 8 | 4 | 3 | 0 | 21 |
 | 1. Engineering | 2 | 0 | 7 | 1 | 2 | 0 | 12 |
-| 2. Natural sciences | 4 | 3 | 3 | 2 | 2 | 0 | 14 |
+| 2. Natural sciences | 4 | 4 | 3 | 2 | 2 | 0 | 15 |
 | 3. Physical and embodied systems | 0 | 2 | 1 | 0 | 0 | 0 | 3 |
 | 4. Social sciences | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -68,7 +68,7 @@ R0 marks a borderline case. R0–R4 is not the same scale as the L0–L5 levels 
 
 ## Papers
 
-### 0. AI R&D itself (20)
+### 0. AI R&D itself (21)
 
 General-purpose AI that improves itself, not tied to one application domain. May be tagged together with domains 1–4.
 
@@ -93,6 +93,7 @@ General-purpose AI that improves itself, not tied to one application domain. May
 | P016 | [Self-Evolving Algorithm-Design Agents: Escaping In-Context Evolutionary Stagnation via Population-Curated Policy Optimization](https://arxiv.org/abs/2609.38757) (also 1) | 2026-09 | Data and weight self-adaptation; Chip design and systems optimization | Model weights of an 8B LLM policy (parametric self-evolution via RL on self-generated algorithms); a curated global population archive of algorithms is maintained and reused for off-policy updates | R3 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P017 | [Organon: From Evolutionary Search to Recursive Self-Improving Agents for Scientific Discovery](https://arxiv.org/abs/2610.33046) (also 1, 2) | 2026-10 | Agent self-improvement; Algorithm discovery; Chip design and systems optimization; Mathematics | The agent's own composition Cr: evolutionary search loop, parent selection, variation/recombination operators, survival policy, diagnostic tools, memory, worker coordination, execution loop, and the diagnostic/assessment procedures guiding its future revisions | R4 (limited to the diagnostic and assessment instruments and revision cadence that guide revisions; the core revision-reasoning model and the official evaluator are fixed) | automated evaluation | fully automatic | in-task | RSI | full text | ✅ @JasonDZS |
 | P024 | [SwarmRSI: Recursive Self-Improvement through Evolving Scientific Agent Swarm](https://arxiv.org/abs/2610.20431) (also 2) | 2026-10 | Agent self-improvement; Biology and medicine | The inheritable research states in a shared graph: hypotheses (research directions), programs (task solutions and reusable components), experimental evidence and unresolved implementation needs that later agents assemble into their context | R1 | automated evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
+| P026 | [MolRSI: A Recursive Self-Improving AI agent for Molecular Discovery](https://arxiv.org/abs/2610.39714) (also 2) | 2026-10 | Agent self-improvement; Chemistry and materials; Biology and medicine | The agent's effective search policy via persistent cross-task memory (solution, refinement, execution) and a growing validated skill library; plus the molecular-discovery workflows (model architectures, training/generation strategies) it develops | R1 | automated evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 | P013 | [Evaluation-Free Recursive Self-Improvement for Coding Agents](https://arxiv.org/abs/2611.21056) (also 1) | 2026-11 | Agent self-improvement; Software engineering | The agent's own scaffold source-code repository: tools, prompts, utilities and control logic | R2 | formal verification; self-evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 
 ### 1. Engineering (12)
@@ -114,7 +115,7 @@ Software engineering, algorithm discovery, chip design and systems optimization.
 | P017 | [Organon: From Evolutionary Search to Recursive Self-Improving Agents for Scientific Discovery](https://arxiv.org/abs/2610.33046) (also 0, 2) | 2026-10 | Agent self-improvement; Algorithm discovery; Chip design and systems optimization; Mathematics | The agent's own composition Cr: evolutionary search loop, parent selection, variation/recombination operators, survival policy, diagnostic tools, memory, worker coordination, execution loop, and the diagnostic/assessment procedures guiding its future revisions | R4 (limited to the diagnostic and assessment instruments and revision cadence that guide revisions; the core revision-reasoning model and the official evaluator are fixed) | automated evaluation | fully automatic | in-task | RSI | full text | ✅ @JasonDZS |
 | P013 | [Evaluation-Free Recursive Self-Improvement for Coding Agents](https://arxiv.org/abs/2611.21056) (also 0) | 2026-11 | Agent self-improvement; Software engineering | The agent's own scaffold source-code repository: tools, prompts, utilities and control logic | R2 | formal verification; self-evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 
-### 2. Natural sciences (14)
+### 2. Natural sciences (15)
 
 Mathematics, chemistry and materials, biology and medicine, physics and earth sciences.
 
@@ -134,6 +135,7 @@ Mathematics, chemistry and materials, biology and medicine, physics and earth sc
 | P017 | [Organon: From Evolutionary Search to Recursive Self-Improving Agents for Scientific Discovery](https://arxiv.org/abs/2610.33046) (also 0, 1) | 2026-10 | Agent self-improvement; Algorithm discovery; Chip design and systems optimization; Mathematics | The agent's own composition Cr: evolutionary search loop, parent selection, variation/recombination operators, survival policy, diagnostic tools, memory, worker coordination, execution loop, and the diagnostic/assessment procedures guiding its future revisions | R4 (limited to the diagnostic and assessment instruments and revision cadence that guide revisions; the core revision-reasoning model and the official evaluator are fixed) | automated evaluation | fully automatic | in-task | RSI | full text | ✅ @JasonDZS |
 | P024 | [SwarmRSI: Recursive Self-Improvement through Evolving Scientific Agent Swarm](https://arxiv.org/abs/2610.20431) (also 0) | 2026-10 | Agent self-improvement; Biology and medicine | The inheritable research states in a shared graph: hypotheses (research directions), programs (task solutions and reusable components), experimental evidence and unresolved implementation needs that later agents assemble into their context | R1 | automated evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 | P025 | [Semantic Representation for Agentic Self-Play in Automated Laboratories](https://arxiv.org/abs/2610.32755) (also 3) | 2026-10 | Chemistry and materials; Robot skill acquisition | The agent's experiential knowledge base of distilled natural-language operating bounds and observation/physics models that initialize later cycles and generations (plus the experimental strategy refined within a run) | R1 | real-world experiment; self-evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
+| P026 | [MolRSI: A Recursive Self-Improving AI agent for Molecular Discovery](https://arxiv.org/abs/2610.39714) (also 0) | 2026-10 | Agent self-improvement; Chemistry and materials; Biology and medicine | The agent's effective search policy via persistent cross-task memory (solution, refinement, execution) and a growing validated skill library; plus the molecular-discovery workflows (model architectures, training/generation strategies) it develops | R1 | automated evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 
 ### 3. Physical and embodied systems (3)
 
