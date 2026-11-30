@@ -1,0 +1,123 @@
+# Annotation for the paper recommended in issue #204. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ScienceBuddy: Recursive-in-Recursive Self-Improvement for Interactive Scientific Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2609.17523
+
+# First released, YYYY-MM
+date: 2026-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Data and weight self-adaptation; Biology and medicine
+
+# Task: what the system does in the experiments
+task: Interactive biomedical research assistant (literature reading, database judgments, protocol troubleshooting, gene and variant assessment) that improves its own harness and model weights from researcher collaboration; quantitative experiments use four task families from LAB-Bench and Biomni-Eval
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Agent harness (instructions and scoped skills) and task-model weights
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.4 and Algorithm 1: GRPO "update yields theta_{k+1}", updating task-model weights (R3). Section 2.3: the auxiliary model "proposes bounded edits to instructions, skills, or context settings" while "neither the task model nor the auxiliary model receives gradient updates" (harness edits are R1). Not R4: Related Work states "Its reflector remains fixed, so improved task performance does not imply that the improvement mechanism itself has become stronger"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 3 coupled cycles (k=0,1,2), each 10 harness-evolution steps + 20 RL updates (Section 4.2); standalone harness case 24 updates over 288 conversations (Sections 4.3, S1.2)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: RSI (states the reflector/improvement mechanism remains fixed, so improved task performance does not imply the improvement mechanism itself became stronger)
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: In the three-cycle coupled run, single-attempt held-out test accuracy rose from 42.2% to 73.3% across four biomedical task families (33.3% newly solved, 2.2% regressed); standalone harness adaptation raised validation accuracy from 31.1% to 51.1% (+20 pp) with the model fixed; RL raised pass@4 problem coverage from 48.3% to 67.8% under a fixed harness
+
+# Failures and limitations: as reported in the paper
+limits: The reflector/improvement mechanism is fixed, so gains do not show the improver itself improving; effects of individual skills and feedback sources are not isolated (S1.2); the quantitative self-improvement runs use a bounded reference-assisted user simulator rather than real researchers, and real-researcher cases (4.1) are only qualitative; 2.2% of test problems regress from correct to incorrect (4.2); small scale (Qwen3.5-4B, 3 cycles, small task subsets); all evaluations are the authors' own on the same benchmark families
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Models: task model Qwen3.5-4B; fixed Qwen3.8-27B helper for user simulation and feedback interpretation; GPT-6 Astra as fixed auxiliary model for harness diagnosis/editing (S1.2, Table S2). Feedback source: harness keep/discard is rubric ΔS>0 on paired development tasks (Eq 5); RL reward is weighted rubric score (Eq 6) using executable checks + a fixed judge (learned judge, different from the task model). Loop: measured loop is fully automatic via a bounded user simulator (S1.2); the deployed product intends continuous human-researcher collaboration (Sections 1, 4.1) -> see loop question. Accumulation: single active harness lineage + single model lineage; versions retained as history, not an archive frontier (S1.2). Cost: RL ~2 h for 20 updates (Fig 10a), tool events ~1.3 s (Fig 6); no explicit per-evaluation time. Reversibility: text harness edits + model checkpoints, read-only biomedical tasks. Evidence: held-out splits of same benchmark families, authors' own. Claim: title/abstract say recursive self-improvement but Related Work disclaims that the improvement mechanism becomes stronger. Related work cites HELIX [5] (model-harness co-evolution) and SIA [8] (harness + weight updates) as closest precedents; distinguishes itself from Darwin Godel Machine [25] and SEAL [28]
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What self-reference depth does ScienceBuddy actually achieve? It edits its own harness (instructions and scoped skills) and updates its own model weights by GRPO, and calls itself "recursive-in-recursive".** (affects: self-reference depth; see Sections 2.3 (harness edits), 2.4 and Algorithm 1 (GRPO weight updates), Related Work (disclaimer))
+     - Option A: R3. Evidence: Section 2.4/Algorithm 1: the GRPO update "yields theta_{k+1}", i.e. the task-model weights are actually trained; this is the highest level achieved. Harness edits (instructions/skills) are R1, done in addition.
+     - Option B: R1. Evidence: If one counts only the harness recursion: Section 2.3 edits "instructions, skills, or context settings" with "neither the task model nor the auxiliary model receives gradient updates".
+     - Option C: R4. Evidence: The name "recursive-in-recursive self-improvement" and the nested inner/outer design could be read as improving the improvement process itself.
+     - **Recommendation: A.** R3 is the highest level actually reached: the paper trains model weights with GRPO and reports measured gains (Sections 4.2, 4.4), on top of R1 harness edits. R4 is explicitly disclaimed in Related Work: "Its reflector remains fixed, so improved task performance does not imply that the improvement mechanism itself has become stronger." Choose R1 only if a confirmer decides the weight-training route should not count because it uses a fixed RL algorithm; but R is the highest level achieved, so R3 stands.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the demonstrated improvement loop fully automatic, or human-in-the-loop?** (affects: loop automation; see Sections 4.1 (real researchers, qualitative), 4.2-4.4 (quantitative), S1.2 (user simulator))
+     - Option A: fully automatic. Evidence: The quantitative self-improvement experiments (4.2-4.4) use a bounded helper-model user simulator and automated rubric evaluation; Algorithm 1 runs without human intervention. S1.2: "The simulator receives correctness and submission-status verdicts and selects a permitted reply".
+     - Option B: human-in-the-loop. Evidence: The product framing is that researchers "continually" supply requests, feedback, and corrections that become tasks and rubrics (Abstract, Sections 1, 4.1), i.e. humans are part of the feedback signal.
+     - Option C: semi-automatic. Evidence: Researchers initiate and seed collaboration but the background update cycle then runs on its own asynchronously (Section 2.5).
+     - **Recommendation: A.** The annotation should reflect what the measured results used: in 4.2-4.4 the loop ran with a simulated researcher and automated evaluation, i.e. fully automatic. The real-researcher interactions (4.1) are only qualitative and not tied to any measured improvement. Choose human-in-the-loop if the confirmer wants to annotate the intended deployed system rather than the reported experiments; this is the single biggest gap in the paper and should be surfaced.
+     - Choice: A (fully automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which feedback sources drive the loop?** (affects: feedback source; see Section 2.3 (Eq 5), Section 2.4 (Eq 6), S1.2 (user simulator, fixed judge))
+     - Option A: automated evaluation; learned judge. Evidence: Keep/discard for harness and reward for RL come from rubric scores using "executable checks where available and a fixed judge for criteria requiring scientific interpretation" (Eq 6), the judge being a different model from the one trained.
+     - Option B: automated evaluation; learned judge; simulation. Evidence: Diagnosis of what to edit is driven by a bounded helper-model user simulator role-playing a researcher (S1.2), a simulated-interaction signal.
+     - Option C: automated evaluation; learned judge; human review. Evidence: In the deployed product real researcher replies inform tasks/rubrics and diagnosis (Sections 1, 4.1).
+     - **Recommendation: A.** The signal that actually decides whether a change is kept is rubric evaluation (executable checks = automated evaluation; fixed scientific judge = learned judge). Add 'simulation' or 'human review' only if the confirmer wants to count the user-feedback signal that drives diagnosis; note that in the quantitative runs that signal is a simulated user, not real humans.
+     - Choice: A (automated evaluation; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Sections 4.2 (held-out test), 4.3 (validation set), 4.4 (pass@4 panel))
+     - Option A: in-task. Evidence: All reported gains are on held-out splits of the same LAB-Bench/Biomni-Eval task families used for tuning, run by the authors; per the rules, held-out test sets of the same benchmark count as in-task.
+     - Option B: cross-task. Evidence: The paper stresses that development/adaptation tasks are "separate from policy-training tasks and the final held-out test set, which never informs editing or selection" (Section 2.3), and the four families are distinct task types.
+     - **Recommendation: A.** The held-out test is still within the same biomedical benchmark families used for tuning, with no transfer to unrelated benchmarks or independent evaluation, so in-task per the repo's definition. Choose cross-task only if the confirmer treats the four task families as genuinely different tasks and the train/test separation as a cross-task generalization claim.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded for one trustworthy evaluation?** (affects: verification cost; see Figure 10a (RL ~2 h), Figure 6 (tool event 1.3 s))
+     - Option A: seconds to minutes. Evidence: Evaluation is fully automated (executable rubric checks + a fixed judge); tool events take ~1.3 s (Fig 6) and the full RL run of 20 updates takes ~2 h (Fig 10a), so one trajectory evaluation is seconds-to-minutes.
+     - Option B: not reported. Evidence: The paper gives no explicit per-evaluation wall-clock time; the ~2 h figure is for the whole RL run, not one evaluation.
+     - **Recommendation: A.** Seconds-to-minutes is well supported by the automated evaluation and the reported tool/RL timings, and matches how similar automated-evaluation papers (e.g. P003) were annotated. Choose 'not reported' if the confirmer wants to apply the no-inference rule strictly, since no single-evaluation time is printed.
+     - Choice: A (seconds to minutes). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Which subfields best describe the paper?** (affects: subfield; see Sections 2.3-2.4 (what is improved), Section 4/Table S1 (tasks))
+     - Option A: Agent self-improvement; Data and weight self-adaptation; Biology and medicine. Evidence: Harness revision = Agent self-improvement; model RL = Data and weight self-adaptation; tasks are biomedical (literature, database, protocol, gene/variant).
+     - Option B: Agent self-improvement; Biology and medicine. Evidence: If the weight-RL route is seen as secondary to the headline harness co-evolution, a single domain-0 subfield plus the application subfield may suffice.
+     - **Recommendation: A.** Both self-improvement mechanisms are central and measured independently (Sections 4.3 harness, 4.4 weights), so all three subfields apply; the application domain is clearly Biology and medicine. Drop 'Data and weight self-adaptation' only if the confirmer judges the weight-RL component too minor to list as its own subfield.
+     - Choice: A (Agent self-improvement; Data and weight self-adaptation; Biology and medicine). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers: P005 (SICA, R2, automated evaluation, in-task) and P006 (Darwin Godel Machine, R2, automated evaluation, cross-task) are self-improving coding agents that edit their own scaffold/code (R2); ScienceBuddy instead edits only harness text (R1) but additionally trains weights by RL (R3), so it is annotated at R3 like P001 (STaR, R3, weight self-adaptation). P004 (Godel Agent) is R4 because it modifies its own improvement logic; ScienceBuddy is explicitly not R4 (reflector fixed). The in-task evidence, fully-automatic loop, and multi-generation single lineage are consistent with P004/P005; unlike P002/P003/P005/P006 (open-ended archive), ScienceBuddy keeps a single lineage rather than a population. Its closest cited (unlisted) precedents are HELIX [5] and SIA [8] (model-harness co-evolution with weight updates).
+
+  **Signals useful for the survey:** Useful survey signals: (1) Naming inflation — the paper is titled "Recursive-in-Recursive Self-Improvement" yet explicitly disclaims that the improvement mechanism itself becomes stronger ("Its reflector remains fixed"), so the "recursive" claim is a nesting of two fixed improvement procedures, not R4. (2) Claim/evidence gap on human collaboration — the product is pitched as learning from real researchers, but every quantitative self-improvement result (Sections 4.2-4.4) uses a bounded helper-model user simulator; real-researcher cases (4.1) are only qualitative. (3) Reported regressions — 2.2% of test problems go from correct to incorrect after improvement. (4) Small scale — 4B task model, 3 cycles, small task subsets, authors' own in-task evaluation only.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
