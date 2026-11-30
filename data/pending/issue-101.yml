@@ -1,0 +1,122 @@
+# Annotation for the paper recommended in issue #101. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Large Language Models as Optimizers
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2309.03409
+
+# First released, YYYY-MM
+date: 2023-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: ICLR 2024
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Automated ML research; Mathematics
+
+# Task: what the system does in the experiments
+task: Use an LLM as a black-box optimizer: case studies on linear regression and the traveling salesman problem, and the main application of optimizing natural-language instructions to maximize accuracy on GSM8K and Big-Bench Hard
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Natural-language prompts (optimized instructions) in the main application, and candidate solutions (regression coefficients, TSP tours) in the case studies; the optimizer LLM itself is not modified
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R0
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec. 2: "In each optimization step, the LLM generates candidate solutions to the optimization task based on the optimization problem description and previously evaluated solutions in the meta-prompt. Then the new solutions are evaluated and added to the meta-prompt for the subsequent optimization process." The optimizer LLM is a fixed model (Sec. 5.1) and produces external artifacts (instructions applied to a separate scorer, Sec. 4.1); nothing in the optimizer is modified across steps
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 200 optimization steps by default for prompt optimization (8 candidates per step); math case studies run up to several hundred steps (TSP up to ~438)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Optimized prompts beat human-designed prompts by up to 8% on GSM8K and up to 50% on BBH; best PaLM 2-L-IT instruction "Take a deep breath and work on this problem step-by-step." reaches 80.2% zero-shot on GSM8K vs 71.8% for "Let's think step by step." and 34.0% for the empty string
+
+# Failures and limitations: as reported in the paper
+limits: Optimization degrades on larger-scale math problems (TSP n=50: farthest-insertion beats all LLMs; bumpy landscapes get stuck) and is limited by context length (Sec. 3.2); overfitting with training accuracy 5-20% above test (Sec. 5.4); strong sensitivity to initialization and slow convergence from weak starting points (Sec. 5.2.3, Conclusion); the optimizer does not effectively use error cases and needs a training set of tens of samples (Conclusion)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: automated evaluation — training accuracy on a small subset (3.5% of GSM8K training, 20% for BBH) computed by the scorer LLM vs ground-truth answers (Sec. 4.1); for LR/TSP the objective value / optimality gap vs the Gurobi oracle (Sec. 3.1-3.2). Loop: fully automatic; humans only supply the meta-prompt template, task description and an initial instruction (Sec. 4.2, 5.1). Accumulation: bounded best-20 trajectory kept in the meta-prompt within one run (Sec. 4.2), reset between runs. Evidence: in-task on GSM8K/BBH held-out test sets plus cross-task transfer to MultiArith and AQuA (Sec. 5.2.4). Models: optimizer and scorer are fixed LLMs (PaLM 2-L, PaLM 2-L-IT, text-bison, gpt-3.5-turbo, gpt-4), Sec. 5.1. Cost: no time reported. Venue: not stamped in the v3 PDF; OPRO is known as ICLR 2024 (verify). Open question: whether prompt optimization warrants domain tag 0 and which subfield fits — raised in review points
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should OPRO be included at all, given it has no self-reference (the optimizer LLM is fixed and the optimized prompt is an external artifact)?** (affects: inclusion; see Sec. 2 (framework), Sec. 4.1 (optimizer output is an instruction applied to a separate scorer), Sec. 5.1 (fixed optimizer models))
+     - Option A: include. Evidence: Runs a closed improvement loop with accumulation (scored trajectory fed back each step, Sec. 2/4.2); the already-listed ADAS (P002) is included at R0 with no self-reference, and OPRO is the same kind of fixed optimizer producing external artifacts.
+     - Option B: exclude. Evidence: The system never modifies any part of itself; it is a general black-box optimization method whose flagship output is a prompt for a separate scorer, so a maintainer may judge it out of scope for a list of RSI applications.
+     - **Recommendation: A.** Include as an R0 borderline case, consistent with how ADAS (P002) is already treated. Choose exclude if the maintainers decide fixed optimizers with zero self-reference do not belong even at R0.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the self-reference depth R0 (external artifacts only) or R1 (prompts/memory/skill libraries), given that what OPRO optimizes is literally prompts?** (affects: self-reference depth; see Sec. 2, Sec. 4.1, Sec. 4.2; annotation-rules.md R0 borderline list)
+     - Option A: R0. Evidence: The annotation rule states: an optimizer that iteratively optimizes prompts/code/molecules where the optimizer itself does not change → R0. The optimized instruction is fed to a separate scorer; it is not a prompt/memory that the optimizer reuses to change its own behavior.
+     - Option B: R1. Evidence: The improved object is a 'prompt', and R1 is defined as 'Prompts, memory, skill and tool libraries'; in Fig. 4(b) the pre-trained PaLM 2-L is both optimizer and scorer, so the optimized prompt does feed back into the same model's behavior.
+     - **Recommendation: A.** R0 per the explicit optimizer rule — the optimizer is fixed and the prompt is an output artifact, not the optimizer's own reused scaffolding. Choose R1 only if the confirmer judges the optimizer==scorer setting (Fig. 4b) to be the model improving its own reusable prompt.
+     - Choice: A (R0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which domain tags fit, and does prompt optimization justify domain 0 (AI R&D)?** (affects: domain tags; see Sec. 3 (linear regression, TSP), Sec. 4-5 (prompt optimization on GSM8K/BBH))
+     - Option A: 0;2. Evidence: Prompt optimization improves an LLM's task performance (an AI R&D activity, like ADAS's tag 0); linear regression, TSP and GSM8K are mathematical (tag 2). Mirrors ADAS (P002) tagging 0;2.
+     - Option B: 0;1. Evidence: Treat the linear-regression/TSP case studies as algorithm discovery / optimization in a purely digital loop (tag 1 Engineering), with tag 0 for prompt optimization.
+     - Option C: 1;2. Evidence: Drop tag 0 if the maintainers decide prompt optimization is not 'AI R&D itself' (the system does not improve itself): tag 1 for the optimization algorithm work, tag 2 for the mathematical tasks.
+     - **Recommendation: A.** 0;2 is most consistent with ADAS and best captures that the flagship application is improving LLM performance while the quantitative tasks are mathematical. Note the domain-0 subfield fit is imperfect (see the subclass note) — maintainers may prefer 1;2 if they reserve tag 0 for genuinely self-improving AI.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **How should accumulation be classified for OPRO's optimization trajectory?** (affects: accumulation; see Sec. 2.2 and Sec. 4.2 (meta-prompt keeps the best-N instructions and their scores))
+     - Option A: multi-generation single lineage. Evidence: One optimization run refines a bounded best-20 trajectory over successive steps toward convergence; the trajectory is discarded between runs, not persisted as a diverse archive.
+     - Option B: open-ended population or archive. Evidence: Each step keeps a set (top-20) of scored candidates from which new ones are generated, resembling a small population/archive like ADAS; the 8-candidates-per-step generation is population-based.
+     - Option C: single round. Evidence: If one considers only the final returned instruction and not the iterative trajectory, it could be read as a single optimization output.
+     - **Recommendation: A.** multi-generation single lineage best fits a single bounded, converging run. Choose open-ended population/archive if the confirmer weights the population-of-candidates view and parallels ADAS; single round is wrong because the loop is clearly iterative.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the evidence strength cross-task or in-task?** (affects: evidence strength; see Sec. 5.2.1 (GSM8K test set), Sec. 5.2.4 and Table 6 (transfer to MultiArith and AQuA))
+     - Option A: cross-task. Evidence: Sec. 5.2.4 evaluates GSM8K-optimized prompts on MultiArith and AQuA — benchmarks not used during optimization — and they still outperform baselines; this is improvement on other benchmarks (rules: other benchmarks not used for tuning = cross-task).
+     - Option B: in-task. Evidence: Headline numbers are on GSM8K/BBH held-out test sets of the same benchmark used for optimization; MultiArith and AQuA are 'different datasets of the same (math) domain', which a confirmer could treat as effectively in-task.
+     - **Recommendation: A.** cross-task, matching how ADAS's transfer results were annotated, since MultiArith/AQuA are separate benchmarks not used in tuning. All evaluations are the authors' own, so not 'independently verified'. Choose in-task if the confirmer judges same-domain math datasets too close to count as cross-task.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **What is the publication venue?** (affects: publication status; see Page 1 header of the v3 PDF (no venue stamp in extracted text))
+     - Option A: ICLR 2024. Evidence: OPRO is a known ICLR 2024 publication (external knowledge). The extracted v3 PDF text carries no venue line, so this is not sourced from the PDF.
+     - Option B: arXiv preprint. Evidence: The only thing printed on the v3 PDF is the arXiv identifier ("arXiv:2309.03409v3 [cs.LG] 15 Apr 2024"); no conference stamp appears in the extracted text.
+     - **Recommendation: A.** Recommend ICLR 2024 as the known venue, but it is not stamped in this PDF — the confirmer should verify against OpenReview/the published version. Use 'arXiv preprint' if a strictly PDF-sourced value is required.
+     - Choice: A (ICLR 2024). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Closest is P002 ADAS (R0; automated evaluation; no self-reference; "not claimed"): both are fixed optimizers/meta-systems that produce external artifacts scored by automated evaluation, neither changing itself. OPRO keeps a bounded best-N optimization trajectory inside the meta-prompt rather than ADAS's open-ended agent archive, and like ADAS makes no self-improvement claim — my R0 / automated-evaluation / not-claimed values are consistent with how ADAS was annotated. P003 (AI Scientist) is further out but is likewise R0 with self-reference only listed as future work.
+
+  **Signals useful for the survey:** Useful R0 lower-bound/baseline for the survey: zero self-reference (the optimizer LLM is fixed), yet it still runs a closed improvement loop with accumulation — a clean contrast to the R2–R4 self-modifying agents. No self-improvement claim (title: "optimizers"); the only self-ish wording is Fig. 4(b): pre-trained PaLM 2-L "can also serve as the optimizer LLM and improve its own prediction performance." Author-reported failures worth citing: optimization degrades badly on larger TSP (n=50, farthest-insertion beats all LLMs) and bumpy landscapes; overfitting (train accuracy 5–20% above test, Sec. 5.4); strong sensitivity to initialization / weak starting points; and error cases alone are "not informative enough" for the optimizer to improve (Conclusion).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
