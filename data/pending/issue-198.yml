@@ -1,0 +1,120 @@
+# Annotation for the paper recommended in issue #198. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: GeoForge: Non-Parametric Self-Evolving Agents for Earth-Observation Reasoning
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2608.10494
+
+# First released, YYYY-MM
+date: 2026-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Physics and earth sciences
+
+# Task: what the system does in the experiments
+task: LLM remote-sensing agent that selects and orders geospatial MCP tools to answer Earth-observation queries (data inventory, index computation e.g. NBR/NDVI, hotspot detection, spatiotemporal/directional analysis), evaluated on Earth-Bench, ThinkGeo and GeoPlan-Bench
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Non-parametric memory / skill library: Workflow Graph Memory, Action-Level Experiences, and an Adapted Skill SOP (backbone LLM weights unchanged)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Abstract: 'a training-free, self-evolving framework that transforms completed trajectories into a structured nonparametric execution state ... improves planning without updating the backbone LLM'; Overview: 'learns procedural knowledge for remote-sensing analysis without updating the weight of backbone'; Figure 2 shows retrieved memory applied via 'System Prompt Injection'. The improved object is the memory/skill library the agent itself reuses, which the annotation rules map to R1.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On Earth-Bench GeoForge beats the strongest EO baseline on 4/5 backbones (DeepSeek-V3.1 accuracy 77.09% vs Earth-Agent 52.23%; GPT-5 74.33% vs 63.16%); on ThinkGeo answer accuracy 60.98% vs GeoEvolver 46.88%; on GeoPlan-Bench F1key 0.77 vs 0.63; ablation without memory 52.23% rising to 74.33% with all three memories
+
+# Failures and limitations: as reported in the paper
+limits: Not best on GPT-4o (accuracy 57.98% vs GeoEvolver 65.59%, Tool-In-Order drops to 37.31) and weaker than baselines on the RGB modality (37.29 vs Earth-Agent 51.43); excessive skill retrieval slightly degrades trajectory quality; remaining errors are mainly execution-trace and parameter issues (no dedicated Limitations section)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: self-evaluation — retention gated by Eq. 17 safety gate (deterministic incomplete-answer detector ϕ, tool-count/repetition limits, forbidden-pattern set F) plus the LLM distiller contrasting successes and failures (Eq. 9, 16-18); training-free so no ground-truth labels in the loop. Loop: fully automatic (Abstract; Safety-Gated Self-Evolution). Accumulation: growing experience bank with novelty-preserving consolidation (Eq. 9), workflow-graph node merge/prune, replacement-style SOP update (Eq. 12). Evidence: in-task — memory built and evaluated online on the same benchmarks; all results authors' own (Tables 1-4). Reversibility: fully reversible (external text memory). Rounds/cost: not reported (120 s per-call timeout, recursion limit 80; Implementation Details). Backbones: GPT-5, Gemini-2.5-Flash, DeepSeek-V3.1, GPT-4o, Qwen3-Max; built with LangChain/LangGraph, tools via MCP, top-3 experience / top-1 workflow retrieval, threshold 0.6. Reading: full 9-page PDF read; Appendix referenced but absent from this PDF, so the success criterion and dataset details are unverified (lowers confidence).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R1 (a growing memory/skill library the agent reuses) or R0 (memory treated as an external artifact)?** (affects: self-reference depth; see Abstract; Methodology (Overview, Workflow Graph Memory, Action-Level Experiences, Adapted Skill SOP); Figure 2 'System Prompt Injection')
+     - Option A: R1. Evidence: Abstract: 'transforms completed trajectories into a structured nonparametric execution state'; the distilled memory is retrieved and injected into the agent's own system prompt to guide its future planning (Figure 2) — a growing skill/experience library the agent itself reuses, which the rules map to R1.
+     - Option B: R0. Evidence: The backbone LLM is never changed ('improves planning without updating the backbone LLM'); one could read the per-task distilled memory as an external artifact.
+     - **Recommendation: A.** The annotation rule explicitly maps a growing tool/skill/experience library to R1, and here the same agent retrieves from and reuses its own memory. Choose R0 only if the memory were a one-off output never reused by the same agent, which is not the case.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What signal inside the loop decides which distilled knowledge is kept?** (affects: feedback source; see Safety-Gated Self-Evolution (Eq. 16-18); experience consolidation (Eq. 9))
+     - Option A: self-evaluation. Evidence: The safety gate ψ (Eq. 17) uses a deterministic incomplete-answer detector and structural checks (tool count, repetition, forbidden patterns), and distillation 'contrasts successes and failures' via the LLM distiller; the system is training-free so no ground-truth labels gate retention.
+     - Option B: automated evaluation. Evidence: The gate includes deterministic validity checks; if 'success' were instead determined by benchmark correctness this would be automated evaluation (the relevant detail is in the unread Appendix).
+     - **Recommendation: A.** GeoForge is training-free and runs during benchmark evaluation, so using ground-truth answers to gate memory would be leakage; retention rests on the model's own trajectory judgement plus deterministic validity, i.e. self-evaluation. If the Appendix shows benchmark labels gate distillation, switch to automated evaluation.
+     - Choice: A (self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Should the paper be tagged 0 (agent self-improvement) in addition to 2 (earth sciences), or 2 only?** (affects: domain tags; see Whole paper; subfield list in annotation-rules)
+     - Option A: 0;2. Evidence: What improves is the agent's own non-parametric memory/skill library (Agent self-improvement subfield), while the experiments are Earth observation (earth sciences).
+     - Option B: 2. Evidence: The system is tied to one application domain (EO) and never changes its own scaffold, code or improvement process, only domain memory; tag 0 is described as general-purpose self-improving AI.
+     - **Recommendation: A.** Matches how other agent-self-improvement papers (P002, P004-P006) are tagged 0 even when domain-specific, since the self-improving memory is part of the agent. Choose 2-only if the maintainers reserve tag 0 for systems that change scaffold/code/improvement-process rather than a domain memory.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is accumulation an open-ended archive or a single evolving lineage?** (affects: accumulation; see Workflow Graph Memory; Action-Level Experiences (Eq. 9); Adapted Skill SOP (Eq. 12))
+     - Option A: open-ended population or archive. Evidence: The experience bank grows via novelty-preserving consolidation (Eq. 9) and the workflow graph adds/merges/prunes nodes — a growing archive of knowledge items queried by retrieval.
+     - Option B: multi-generation single lineage. Evidence: There is a single memory state updated after each task, and the SOP is updated by replacement-style consolidation (Eq. 12), suggesting one evolving lineage rather than a population.
+     - **Recommendation: A.** The dominant structures (experience bank, workflow graph) are append/merge archives retrieved selectively, like the archives in P005/P006. If the maintainers treat the single monotonically-updated memory as one lineage, choose multi-generation single lineage.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the improvement in-task or cross-task?** (affects: evidence strength; see Experiments; Tables 1-4)
+     - Option A: in-task. Evidence: Memory is built and reused online on the same benchmark it is evaluated on; all evaluations are the authors' own.
+     - Option B: cross-task. Evidence: If memory distilled on one benchmark were evaluated on a different held-out benchmark that would be cross-task — not clearly shown in the main text.
+     - **Recommendation: A.** Self-evolution occurs over the same benchmark's tasks that are scored, so gains are in-task; no cross-benchmark transfer of accumulated memory is reported. Choose cross-task only if the Appendix shows memory built on one benchmark tested on another.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Does the paper belong in the list?** (affects: inclusion; see Inclusion criteria)
+     - Option A: include. Evidence: Meets all three criteria: a closed execution-distillation-reuse loop, self-reference (improves its own memory/skill library), and accumulation across tasks.
+     - Option B: include as R0 borderline case. Evidence: If the memory is judged an external artifact only (R0), it would meet only the closed-loop criterion and be a borderline case.
+     - **Recommendation: A.** Clear include as an R1 self-evolving agent with all three criteria met; it drops to an R0 borderline case only if the R question is resolved as R0.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar listed papers are P005 (SICA) and P006 (Darwin Gödel Machine) — agent-self-improvement systems with accumulating archives — and P002 (ADAS). But those are R2 (the agent edits its own code) or R0 (meta-agent designs external agents), whereas GeoForge only grows a memory/skill library it retrieves, i.e. R1, a depth not yet present in the list. It is consistent with the others in being fully automatic, fully reversible, and archive-style accumulation. It differs notably in feedback: P001-P006 use automated evaluation (tests/ground-truth), while GeoForge's loop uses self-evaluation (a safety gate + LLM distiller, no ground-truth labels), so its retention signal is weaker.
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper claims a self-evolving agent that consistently improves, but on the GPT-4o backbone it underperforms a prior baseline (accuracy 57.98% vs GeoEvolver 65.59%; Tool-In-Order 37.31) and on the RGB modality it is worse than baselines (37.29 vs Earth-Agent 51.43). Gains are in-task (online, same benchmark), authors-run, with no independent verification and no reported cross-benchmark transfer of accumulated memory. The in-loop feedback uses no ground-truth correctness signal (self-evaluation via a completeness/validity gate), so improvement could partly reflect better-formatted/shorter trajectories rather than more correct science. The Appendix (full algorithm, dataset sizes, how trajectory 'success' is judged) is referenced but absent from the 9-page PDF, so the retention signal cannot be fully verified.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
