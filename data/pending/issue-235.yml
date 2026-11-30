@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #235. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: GRAFT-ATHENA: Self-Improving Agentic Teams for Autonomous Discovery and Evolutionary Numerical Algorithms
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2605.11117
+
+# First released, YYYY-MM
+date: 2026-05
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Cross-subfield
+
+# Task: what the system does in the experiments
+task: LLM agentic teams (ATHENA) formulate, select methods for, implement, execute and evaluate scientific workflows across physics-informed ML/PDEs, numerical PDE solvers, dissipative-particle-dynamics blood-flow simulations and formal mathematics, guided by an accumulating solved-case memory and expandable GRAFT problem/method graphs
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The persistent solved-case repository D (problem-method-observable-reward tuples) and the expandable GRAFT problem and method graphs (action vocabulary and dependency rules) forming the policy prior
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec. 2.3/Fig. 2B: 'the problem graph GP, action graph GA, and solved-case memory D = {(pi, mi, Oi, ri)} persist across problems. New nodes extend the vocabulary without invalidating recorded problems, methods, outcomes, or rewards'; Sec. 2.6: 'GRAFT added the required representation and constraint nodes to its action space, making these operations available for later problems'. No report of the agents rewriting their own code or updating model weights, so R1 (memory/experience + action library), not R2/R3.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation; formal verification
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: GRAFT+ATHENA accepts in 1-3 outer-loop attempts per PIML problem (ATHENA without GRAFT needs up to 16 for Poisson and 10 for Helmholtz); experience accumulated across ~13 numerical cases plus PIML, DPD and formal problems
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: GRAFT+ATHENA reached the lowest relative L2 error on four PIML benchmarks (viscous Burgers 1.78e-9 vs 1.50e-5 for Opus 4.8, 2.03e-4 for Fable 5 and 4.03e-5..8.25e-9 for human-designed methods; Table 2), accepting in 1-3 attempts versus up to 16 for ATHENA without the persistent memory, matched Apollo Mach-10 axial loading within 1.8%, and produced two Lean 4 machine-checked universal-approximation theorems
+
+# Failures and limitations: as reported in the paper
+limits: Final evaluation still relies on LLM judgments that can accept results not fully satisfying the request (Lean verified only a weaker LNO theorem yet the LLM audit accepted it, requiring human review to strengthen); genuinely new methods did not emerge from sampling but from mathematical analysis by the Formalization team with user selection (Fig. 8: no uniform sampling recovered the validated spectral-PINN within 1,000 candidates); graph construction/expansion and encodings require expert verification, and unrepresentable or weakly-supported cases are blocked or returned to the user
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Tag 0 is a judgment call: experiments are purely natural sciences (-> 2 certain), and 0 is added because the improved object is the agent's own persistent experience/action library reused to guide future decisions; if a confirmer judges the repository to be external domain data, use tag 2 only with subclass 'Cross-subfield'. Feedback details: analytic accuracy vs reference solutions = automated evaluation; Advisor-team LLM scoring = self-evaluation (could be 'learned judge' if the Advisor is a different model from the solving agents); Lean 4 machine-checking for the formal family = formal verification; reward is 'each system's internal acceptance signal' (Fig. 4). Loop semi-automatic (Discussion; users select closures/proposals, verify encodings). Accumulation = growing archive/repository (Fig. 2B, Fig. 4). Rounds: Sec. 2.4 / Fig. 4. Cost not reported (only wall-clock ti recorded, Methods 4.1.1). Baselines are Opus 4.8 and Fable 5 run via Claude Code (Sec. 2.4-2.5). Reading: full main text, partial Methods, SI not read -> medium confidence.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the accumulating solved-case repository and expandable problem/method graph part of the system (self-reference, R1) or external domain data (R0)?** (affects: self-reference depth; see Sec. 2.3 and Fig. 2B (persistence of D, GP, GA); Sec. 2.6 (new nodes added to the action space))
+     - Option A: R1. Evidence: The repository D and the graphs 'persist across problems' and are reused as the prior that guides the agent's next decisions ('each evaluated problem-method pair adds its observables and reward to this shared experience'); the annotation rules classify a growing experience/skill/tool library as R1 self-reference.
+     - Option B: R0. Evidence: If the repository and graphs are viewed as external domain knowledge (a case database and a taxonomy) rather than a component of the agent itself, only the closed loop would be met, giving an R0 borderline case.
+     - **Recommendation: A.** The memory and action graphs are explicitly reused by the agent to form priors for later problems, which the rules treat as an experience/tool library (R1). Choose R0 only if the confirmer regards the repository as external data the agent merely queries rather than a reused part of itself. R2 is not supported: the agents' own code/scaffold is never rewritten.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper carry domain tag 0 (AI R&D / agent self-improvement) in addition to 2 (natural sciences)?** (affects: domain tags; see Title and abstract (self-improving agents); Results 2.4-2.6 (science experiments); annotation-rules domain definitions)
+     - Option A: 0;2. Evidence: Title is 'Self-Improving Agentic Teams'; the improved object is the agent's own persistent experience/action library that guides its future behaviour, matching 'Agent self-improvement'; precedent P001 (STaR) tags 0 for a general self-improvement mechanism applied to a science domain.
+     - Option B: 2. Evidence: All experimental tasks are natural sciences; the domain-0 rule applies when what changes is 'the agent's own scaffold, code or improvement process' or the task is AI R&D, whereas here what changes is a domain-specific knowledge/experience store and the tasks are scientific.
+     - **Recommendation: A.** The self-improvement mechanism (accumulating experience graphs that steer the agent's own future decisions) is general and is the paper's headline contribution, so I recommend 0;2 as with STaR. If the confirmer reads the repository as domain data rather than the agent's own component, drop to 2 (and set subclass to 'Cross-subfield').
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What are the feedback signals inside the loop, and is the LLM reward scoring 'self-evaluation' or 'learned judge'?** (affects: feedback source; see Methods 4.1.1 (reward axes, Advisor team); Sec. 2.3 (deterministic/verification signals); Sec. 2.4, 2.6 (Lean 4))
+     - Option A: automated evaluation; self-evaluation; formal verification. Evidence: Accuracy axis computed analytically from relative L2 error vs reference (automated evaluation); remaining reward axes 'scored by the Advisor team' LLM within the same system (self-evaluation); formal-math family 'machine-checked in Lean 4' (formal verification).
+     - Option B: automated evaluation; learned judge; formal verification. Evidence: If the Advisor team is a different model from the solving agents, its scoring is a 'learned judge' rather than self-evaluation.
+     - Option C: automated evaluation; self-evaluation. Evidence: If Lean verification is treated as only a final correctness check for a subset of tasks rather than an in-loop acceptance signal, formal verification would be dropped.
+     - **Recommendation: A.** All three signals drive in-loop acceptance/reward across the families. The self-evaluation vs learned-judge split hinges on whether the Advisor LLM is the same model as the solving agents, which the Methods/SI should state; I default to self-evaluation since the reward is described as the system's own acceptance signal.
+     - Choice: A (automated evaluation; self-evaluation; formal verification). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is accumulation an open-ended archive or a single refined lineage?** (affects: accumulation; see Fig. 2B (persistent memory D of all evaluated cases); Fig. 4 (persistent memory across problems))
+     - Option A: open-ended population or archive. Evidence: Every evaluated problem-method pair is retained in a growing repository D of many distinct cases, and new graph nodes extend the vocabulary without invalidating earlier entries.
+     - Option B: multi-generation single lineage. Evidence: Within a single problem there is an outer-loop sequence of attempts that successively refines one solution, which in isolation resembles a single lineage.
+     - **Recommendation: A.** The cross-problem accumulation that defines the contribution is an expanding archive of heterogeneous solved cases, not one artifact iterated through generations; the per-problem attempt sequence is a within-round refinement, not the accumulation mechanism.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the evidence 'cross-task' or 'cross-task, independently verified'?** (affects: evidence strength; see Sec. 2.4/Fig. 4 (transfer across problems); Table 2 (vs published baselines); Sec. 2.4/2.6 (Lean 4 checks))
+     - Option A: cross-task. Evidence: Improvement and experience transfer are shown across four scientific families and across different problems, but all comparisons/evaluations are run by the authors.
+     - Option B: cross-task, independently verified. Evidence: Two theorems are machine-checked in Lean 4, an external verifier, and results are compared against published expert baselines.
+     - **Recommendation: A.** Lean machine-checking verifies proof correctness, not the improvement claim, and the benchmark comparisons are author-run against published numbers, so this is cross-task rather than independently verified. Choose the latter only if the confirmer counts the Lean checks as independent verification of the headline result.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Is the loop semi-automatic or fully automatic?** (affects: loop automation; see Discussion (autonomy vs human review); Sec. 2.6 (user-selected closures/proposals); Fig. 2A (expert verification of encodings))
+     - Option A: semi-automatic. Evidence: 'human review remained important ... When a problem or proposed method cannot be encoded, the workflow returns to the user for guidance and expansion'; users selected the regularizer and the spectral-PINN proposal, and experts verify encoded science.
+     - Option B: fully automatic. Evidence: 'most evaluations proceeded autonomously once the semantic spaces and seeds were established ... with no live human-in-the-loop step at runtime' for reward scoring.
+     - **Recommendation: A.** Although per-run evaluation is autonomous, people intervene at fixed points (encoding verification, closure/proposal selection, expansion, strengthening accepted-but-weak results), which is the definition of semi-automatic. Pick fully automatic only if those interventions are judged to be setup rather than part of the running loop.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P003 The AI Scientist (R0) — a scientific-discovery agent whose idea archive is external and (in the reported runs) not fed back; GRAFT differs in that its solved-case memory and graphs are explicitly reused as priors to guide later problems, raising it to R1 self-reference. P005 SICA and P006 Darwin Gödel Machine (agent self-improvement, R2, open-ended archive) share the accumulating-archive + closed-loop pattern, but GRAFT improves a memory/knowledge substrate (R1) rather than rewriting its own code (R2). P001 STaR (tags 0;2) is the precedent for adding tag 0 when a general self-improvement mechanism is demonstrated in a science domain. Annotations are consistent with these: R1 sits between P003's R0 (archive not reused for self-reference) and P005/P006's R2 (code edited).
+
+  **Signals useful for the survey:** Gap between claim and evidence: "self-improving" here is an accumulating experience/knowledge substrate (R1), not weight or code self-modification; the authors concede that genuinely new methods did not emerge from autonomous sampling but from human-involved mathematical analysis by the Formalization team (Fig. 8: no uniform sampling recovered the validated spectral-PINN within 1,000 candidates). Reported evaluator unreliability: the final LLM audit accepted a weaker Lean-verified LNO theorem than requested, requiring human review to strengthen it (Discussion) — a clean example of judge/evaluator gaming. The paper also documents commercial agents (Opus 4.8, Fable 5) passing their own validation on physically invalid solutions (altered Apollo geometry, unphysical wall layer).
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
