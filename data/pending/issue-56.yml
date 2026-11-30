@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #56. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Semantic Representation for Agentic Self-Play in Automated Laboratories
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2610.32755
+
+# First released, YYYY-MM
+date: 2026-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2;3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chemistry and materials; Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Case Study 3: a blind autonomous agent infers the composition of four blinded binary dye mixtures (RGB camera only, fixed physical budget) on a liquid-handling robotic workcell by designing and executing closed-loop cycles (serial dilutions, reference mixtures, standard-addition spikes), inheriting distilled learnings across generations; Case Studies 1-2 cover HITL/supervised protocol debugging and stateful recovery on dye/water mixtures
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's experiential knowledge base of distilled natural-language operating bounds and observation/physics models that initialize later cycles and generations (plus the experimental strategy refined within a run)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.3: "an agent identifies gaps in its assumptions and patterns of unexpected physical behavior, distilling key operational rules and observation models to initialize subsequent iterations ... persisted as structured natural-language operating bounds and analytical models in an experiential knowledge base [34]"; Section 3.3: "only a sample-blind summary of general physical and procedural learnings is passed to the next generation." The agent does not modify its own scaffold code or weights; RL of the underlying model is listed as future work (Section 4.2-4.3)
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Case Study 3: MC-2A 4 cycles and MC-2B 2 cycles across a 2-generation lineage (Challenge 2A to 2B); Challenge 1 single generation (MC-1 vs SC-1)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: In Case Study 3 dye-mixture identification, the multi-cycle agent with inherited learnings (MC-2B) reached 58 mnats mean Oracle loss, a >5-fold improvement over MC-2A (307 mnats final); within-run feedback alone gave MC-1 85 mnats vs single-cycle SC-1 205 mnats, while the single-cycle lineage stalled (SC-2A 142 to SC-2B 162 mnats)
+
+# Failures and limitations: as reported in the paper
+limits: MC-2A degraded from 247 to 307 mnats across four cycles (spikes saturated the camera red channel and added small-volume pipetting variance); with only 3 RGB channels, uniquely inferring four concentrations in the linear regime is impossible; all case studies use only dye/water proof-of-principle, not real biology; demonstrating that gains lead to "significant biological breakthroughs" is "the next step"; large-scale knowledge extraction across archived dossiers "remains future work"
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Primarily an infrastructure paper (a persistent semantic digital twin, VERID, with introspection, simulation gate, trace persistence, safe execution); the RSI instance is Case Study 3 (Section 3.3, Figure 4), with the conceptual loop in Section 4.3. Feedback: real-world physical dye assays measured by the agent's own RGB camera; the agent judges its own internal-consistency/curve-fit residuals (self-evaluation, Section 4.3) and never sees the independent Oracle plate-reader scores inside the loop (Section 3.3), so the Oracle is final scoring only. Loop: Case Study 3 is autonomous ("Unsupervised self-learning"); Case Study 1 is HITL and Case Study 2 is supervised (Section 3), and Methods 6.2 notes "an operator approval gate locked to the verified script in supervised runs". Accumulation: a single lineage inherits a "sample-blind summary of ... learnings" (Section 3.3). R: R1 experiential knowledge base (Section 4.3, cites ExpeL [34]); no code/weight self-modification; RL of the underlying model and expert corrections feeding a "training archive" are described as capability/future work (Sections 4.2-4.5). Model: "internal preview checkpoint of Gemini 4 Argon" (Methods 6.2). Cost: time per physical run not reported.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does the paper's self-improvement reach R1 (a reused experiential memory/knowledge base), or is it only an R0 borderline closed loop (the 'learnings' being external experimental records)? And does it belong in the list at all?** (affects: self-reference depth; see Section 4.3 ('Closing the Loop for Self-Play Agentic Learning'), Section 3.3 (MC-2A to MC-2B lineage))
+     - Option A: R1. Evidence: Section 4.3: discoveries are "persisted as structured natural-language operating bounds and analytical models in an experiential knowledge base [34]" (cites ExpeL, an experience-library method); Section 3.3: learnings are "passed to the next generation" to "initialize subsequent iterations" — a growing library the agent calls later, which the rules class as R1.
+     - Option B: R0. Evidence: One could read the "learnings" as records/notes of experimental results (external artifacts) rather than part of the agent, leaving only a closed loop with within-run and cross-generation feedback — an R0 borderline case.
+     - **Recommendation: A.** The rules explicitly treat a growing experience/skill library the agent reuses as R1, and the paper frames the learnings as an experiential knowledge base that initializes later generations. Choose R0 if the confirmer judges the learnings to be experimental data records consumed by an unchanged agent rather than reusable memory of the system.
+     - Annotator's choice: A (R1).
+
+  2. **What is the in-loop feedback signal in Case Study 3?** (affects: feedback source; see Section 3.3 ('Solvers never access ground-truth identities or Oracle scores'); Section 4.3 ('self-supervised prediction error'))
+     - Option A: real-world experiment; self-evaluation. Evidence: The signal comes from real physical dye assays measured by the agent's own RGB camera (real-world experiment), and the agent decides what is better from its own internal-consistency/curve-fit residuals (Section 4.3: "the learning signal is the self-supervised prediction error"), the model judging itself.
+     - Option B: self-evaluation. Evidence: If the physical measurement is viewed only as observation and the decision rule is purely the model's own consistency check, self-evaluation alone captures it.
+     - Option C: real-world experiment; self-evaluation; automated evaluation. Evidence: The independent four-wavelength Oracle plate reader scores runs in mnats; if the confirmer counts Oracle scoring as part of the loop it would add automated evaluation — but Section 3.3 says "Solvers never access ground-truth identities or Oracle scores," so the Oracle appears to be final scoring, not in-loop.
+     - **Recommendation: A.** The loop is grounded in real wet-lab measurements but the decision signal is the agent's own self-supervised residuals, so both real-world experiment and self-evaluation apply; the Oracle is excluded because the solvers never see its scores. Drop real-world experiment only if the confirmer treats the physical readings as mere observation rather than the evaluative signal.
+     - Annotator's choice: A (real-world experiment; self-evaluation).
+
+  3. **Which domain tags and subfield best fit — physical/embodied lab (3), natural sciences (2), or both — and is there a fitting subfield?** (affects: domain tags; see Methods 6.1 (physical robotic workcell); Abstract/Intro (biochemical/biomedical framing); experiments use only dye/water)
+     - Option A: 2;3. Evidence: The loop runs through a real robotic wet lab (Hamilton STAR liquid handler, plate reader, robot arm) = domain 3; the stated application is self-driving labs for biochemical/biomedical discovery = domain 2.
+     - Option B: 3. Evidence: The actual experiments only characterize dye/water fluidics and optics as proof-of-principle, not real chemistry/biology; the self-improvement is about learning physical lab operation, so domain 3 alone may be cleaner.
+     - Option C: 2. Evidence: Self-driving laboratories are usually catalogued under chemistry/materials; if one weights the application domain, natural sciences alone could be chosen.
+     - **Recommendation: A.** The physical robotic loop makes domain 3 mandatory and the biochemical self-driving-lab framing supports domain 2. No domain-3 subfield (Robot skill acquisition / reward-curriculum / Open-ended embodied learning) cleanly describes a self-driving lab, and the agent learns experimental-design knowledge rather than motor skills — the subfield (and whether a new 'self-driving laboratory' subfield is warranted) should be raised with the maintainers. Pick 3-only if the dye-only experiments disqualify the natural-sciences tag.
+     - Annotator's choice: A (2;3).
+
+  4. **Is the self-improvement loop fully automatic or semi-automatic?** (affects: loop automation; see Section 3 (three case-study modes); Methods 6.2 (operator approval gate))
+     - Option A: fully automatic. Evidence: Case Study 3 is labelled "Unsupervised self-learning via challenge solving"; the blind Solver autonomously designs and executes closed-loop cycles and distills learnings with no human step described.
+     - Option B: semi-automatic. Evidence: The paper's other case studies are HITL (CS1) and supervised (CS2), and Methods 6.2 says agents operated with "an operator approval gate locked to the verified script in supervised runs"; if that gate also applied to CS3, a human approves each dispatch.
+     - **Recommendation: A.** The self-improvement instance (Case Study 3) is explicitly the unsupervised mode, so fully automatic fits it; choose semi-automatic if the confirmer finds the operator approval gate was active during the Case Study 3 self-play runs too.
+     - Annotator's choice: A (fully automatic).
+
+  5. **Is the improvement evidence in-task or cross-task?** (affects: evidence strength; see Section 3.3 (Challenge 1, 2A, 2B lineages and Oracle scoring))
+     - Option A: in-task. Evidence: Gains are on the same dye-mixture identification assay; MC-2A to MC-2B are paired challenges of one task type, scored by the authors' own Oracle instrument, with no held-out domain or third-party evaluation.
+     - Option B: cross-task. Evidence: Challenge 2A and 2B use different target dye mixtures, so transferring inherited learnings to new mixtures could be read as generalization to unseen instances.
+     - **Recommendation: A.** The challenges are different instances of the same identification task on the same hardware and the Oracle is author-run, so in-task is the conservative reading; choose cross-task if the confirmer treats the 2A to 2B mixture change as a genuinely different task.
+     - Annotator's choice: A (in-task).
+
+  **Comparison with the existing list:** Not currently in data/papers.tsv (P001-P006). Most similar in spirit: P003 The AI Scientist (R0, automated science, self-evaluation + automated evaluation) — both are autonomous-science loops, but VERID runs through a real physical wet lab rather than code/simulation. The accumulation mechanism (distilled natural-language learnings inherited across generations, citing ExpeL) is an experience-library pattern not present in any current entry: P002 ADAS and P006 DGM keep an archive of agent code (R0/R2), P001 STaR accumulates into weights (R3). If R1 is accepted, VERID would be the list's first R1 experience-library entry and its first paper with a real-world physical feedback loop (domain 3). Its R1 reading is consistent with the annotation-rules clause that a growing experience/skill library is R1.
+
+  **Signals useful for the survey:** Large gap between claims and evidence: the paper motivates navigating ~10^60 molecule / 20^100 protein spaces and enabling "biological breakthroughs," but all experiments are proof-of-principle dye/water mixtures and the authors state biological breakthroughs are "the next step." The self-improvement is a short proof-of-principle (a 2-generation lineage, up to 4 cycles). Possible counterexample within the paper: MC-2A actually got worse across cycles (247 to 307 mnats) as its own spiking strategy saturated the camera. The in-loop signal is self-supervised prediction error with no ground truth available to the agent (Oracle scores withheld), a setup prone to self-consistent-but-wrong conclusions. Most of the paper is infrastructure (a verified digital twin / safe-execution gate), with self-improvement as one of three case studies.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
