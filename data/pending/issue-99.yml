@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #99. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: RoboCat: A Self-Improving Generalist Agent for Robotic Manipulation
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2306.11706
+
+# First released, YYYY-MM
+date: 2023-06
+
+# Publication status: arXiv preprint, or venue and year
+venue: Transactions on Machine Learning Research 2023
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Vision-based goal-conditioned robotic manipulation across multiple embodiments; fine-tune to a new task/robot with 100-1000 demonstrations, autonomously self-generate experience on real robots, and retrain a stronger generalist
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's own weights (the generalist manipulation policy), retrained on an accumulating dataset that includes its own self-generated trajectories
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.1.2 (Fine-tuning and self-improvement): "using this data, we can construct a new training dataset for training the next iteration of our generalist RoboCat agent. We combine all trajectories with the previous data to form the next dataset, Dnext = D ∪ (Ddemo ∪ Dimp) ... which is then used to train a new VQ-GAN model, after which we continue with the next iteration of training a new generalist θnext = arg maxθ L(θ; Dnext)."
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: single round
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 1 iteration
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Fine-tuning to new tasks/robots needs only 100-1000 demonstrations; in a controlled proof-of-concept a 364M "self-improved" agent (fine-tuning plus self-generated data) outperforms the demonstrations-only baseline on all four tasks (Figure 10), and the full generalist trained with self-generated data from many fine-tuned agents matches or exceeds the data-generating agents (Figure 11), validated with tens of thousands of real evaluations on 36 robots
+
+# Failures and limitations: as reported in the paper
+limits: Only one self-improvement iteration demonstrated; learned reward models are ~90% accurate so manual visual assessment was needed for reported numbers (Appendix F.2.1); fine-tuning "may lose performance on the original training tasks" (Section 2.1.2); insert tasks do not reach human-teleoperator performance (Appendix); the work does not address goal distance, goal generation, or exploration (Section 6.3)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: partial text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources: R3 from Section 2.1.2 / Eq 4; feedback (real-world experiment + learned reward models) from Sections 2.1.2 and 2.2 and Appendix F.2.1; loop (semi-automatic) from Section 2.1.2 (human teleoperated demos) plus autonomous resets/success detection (Section 2.2); accumulation/rounds (one iteration) from Figure 1 caption and Section 5.3; cost from Appendix F.2.1 (manual success counting, no per-eval time); evidence in-task from Figure 10 (all evaluations authors' own). Open questions: whether simulation should be added to feedback; whether the self-improvement evidence counts as cross-task (Fig 9 transfer) vs in-task (Fig 10); whether cost should be "not reported" since no explicit time is given. First physical/embodied-systems (domain 3) entry in the list.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does RoboCat belong in the list, given it demonstrates only one iteration of the self-improvement loop?** (affects: inclusion; see Figure 1 caption; Section 2.1.2 (Eq 4); Section 5.3)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (deploy fine-tuned agent → collect data → retrain, Fig 1), self-reference (its own weights are retrained, Eq 4), accumulation (Dnext = D ∪ new data). A clean controlled proof-of-concept shows self-generated data helps (Fig 10).
+     - Option B: include as R0 borderline case. Evidence: Only one iteration is demonstrated ("one successful iteration"), so the accumulation-into-later-rounds criterion is shown only once.
+     - **Recommendation: A.** All three criteria are clearly met and the object improved is the agent's own weights; a single demonstrated iteration is like STaR/other included R3 work and does not reduce it to R0. Choose R0-borderline only if you judge that one iteration fails the accumulation criterion.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **What is the feedback signal inside the self-improvement loop?** (affects: feedback source; see Sections 2.1.2 and 2.2; Appendix F.2.1)
+     - Option A: real-world experiment; learned judge. Evidence: Data is collected by deploying the fine-tuned policy on real robots (Section 2.2), and success for semantically-equivalent goal relabelling is decided by separately trained vision reward models (ResNet-18 classifiers), Section 2.1.2 / Appendix F.2.1.
+     - Option B: real-world experiment; simulation; learned judge. Evidence: Some training tasks and data generation are in simulation (Section 3), and reward models are used there too; the overall pipeline spans sim and real.
+     - Option C: real-world experiment. Evidence: The headline self-improvement tasks are real-world; hindsight relabelling needs no reward model, and final numbers were counted by humans, not the reward model.
+     - **Recommendation: A.** The self-improvement loop runs on real robots and the in-loop success label for semantically-equivalent goals comes from a separate learned reward model (learned judge). Add simulation only if you count the sim training tasks as part of the same loop; drop the learned judge if you treat hindsight relabelling (no reward model) as the sole mechanism.
+     - Choice: A (real-world experiment; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the accumulation pattern a single round or a multi-generation single lineage?** (affects: accumulation; see Figure 1 caption; Section 5.3)
+     - Option A: single round. Evidence: Figure 1 caption: "Our experiments demonstrate one successful iteration of this process." Only one generation of self-improvement was actually run.
+     - Option B: multi-generation single lineage. Evidence: The method is explicitly designed to iterate (Eq 4, "next iteration of our generalist") along a single lineage, and the paper frames it as a repeatable loop.
+     - **Recommendation: A.** Annotate what was actually done: one iteration was demonstrated, so single round. Choose multi-generation single lineage only if you annotate the intended/described process rather than the experiments.
+     - Choice: A (single round). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **What verification cost should be recorded?** (affects: verification cost; see Appendix F.2.1)
+     - Option A: months or longer, or requires humans. Evidence: Appendix F.2.1: reward models are only ~90% accurate and were not used for reporting; "we visually assessed when an experiment has succeeded or failed," i.e. trustworthy evaluation required humans.
+     - Option B: not reported. Evidence: No explicit wall-clock time per evaluation is given anywhere; automated in-loop success detection runs in seconds.
+     - **Recommendation: A.** The paper explicitly states trustworthy success counting was done manually by humans, which matches the "requires humans" bucket. Choose "not reported" if you read the field strictly as elapsed time (which the paper never states).
+     - Choice: A (months or longer, or requires humans). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is the improvement evidence in-task or cross-task?** (affects: evidence strength; see Section 5.3 (Fig 10) vs Section 5.2 (Fig 9))
+     - Option A: in-task. Evidence: The controlled self-improvement comparison (Fig 10, self-generated data vs not) is on the same four self-improvement tasks; all evaluations are the authors' own.
+     - Option B: cross-task. Evidence: RoboCat (trained with more/self-generated data) shows positive transfer and better fine-tuning on held-out tasks and a held-out embodiment (Figs 7, 9), tasks not used to generate that data.
+     - **Recommendation: A.** The clean attribution of gains to self-generated data is in-task (Fig 10). Choose cross-task if you credit the broader generalisation/transfer results (Fig 9) as the self-improvement evidence; it is not independently verified either way.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **What is the failure reversibility of the improvement process?** (affects: failure reversibility; see Section 2.2 (real-robot data collection))
+     - Option A: retryable at a cost. Evidence: The loop collects data on physical robots, incurring real-time operation, resets and wear; no permanent damage is reported.
+     - Option B: fully reversible. Evidence: The artefacts changed are weights and a dataset, which can be rolled back; the agent only manipulates tabletop objects.
+     - **Recommendation: A.** Because the loop runs through physical robots (real-world cost, wear, time), retryable at a cost fits better than fully reversible; pick fully reversible only if you judge reversibility by the digital artefact (weights) alone.
+     - Choice: A (retryable at a cost). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar by self-reference depth is P001 STaR (R3, Data and weight self-adaptation): both retrain the model on its own self-generated, success-filtered data, so both are R3 with accumulation — consistent. Differences: STaR is text reasoning, fully automatic, with automated ground-truth evaluation and many iterations; RoboCat is physical robot manipulation, semi-automatic (human teleoperated demos), uses real-world + learned-reward-model feedback, and demonstrates only one iteration. Also related is the general pattern in P003/P006 of self-generated data feeding the next round, but those are R0/R2 scaffold-level, whereas RoboCat changes weights (R3). RoboCat would be the first domain-3 (Physical and embodied systems) entry and the first semi-automatic, real-world-feedback paper in the list.
+
+  **Signals useful for the survey:** Gap between claim and evidence: titled "self-improving" but only one loop iteration is demonstrated ("Our experiments demonstrate one successful iteration"), and the clean attribution to self-generated data (Fig 10) is in-task on a small 364M model; no accelerating or multi-generation curve. Honest failure disclosures useful for the survey: learned reward models only ~90% accurate so humans had to count successes manually (Appendix F.2.1); fine-tuning can degrade original-task performance (catastrophic forgetting, Section 2.1.2); insert tasks don't reach human-teleoperator level. These make it a good example of real-world RSI being bottlenecked by real-time data collection and trustworthy (human) evaluation.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
