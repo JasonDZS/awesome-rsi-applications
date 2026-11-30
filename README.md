@@ -4,11 +4,11 @@ A list of papers that apply recursive self-improvement (RSI), maintained alongsi
 
 Most existing RSI surveys and lists are organized by mechanism: whether the model or the scaffold is changed, and how closed the loop is. This list is organized by **application domain** and asks one question: **how far has RSI progressed in each application domain?**
 
-It currently holds 118 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
+It currently holds 119 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
-> **Human confirmation: 118 / 118.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
+> **Human confirmation: 119 / 119.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
-> **Status: in progress.** 118 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
+> **Status: in progress.** 119 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.
 
 ## Contents
 
@@ -25,7 +25,7 @@ Papers in each domain by self-reference depth (R0–R4). A paper can carry sever
 | Domain | R0 | R1 | R2 | R3 | R4 | Unclear | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0. AI R&D itself | 6 | 20 | 16 | 18 | 5 | 0 | 65 |
-| 1. Engineering | 4 | 6 | 11 | 2 | 3 | 0 | 26 |
+| 1. Engineering | 5 | 6 | 11 | 2 | 3 | 0 | 27 |
 | 2. Natural sciences | 13 | 25 | 3 | 12 | 4 | 0 | 57 |
 | 3. Physical and embodied systems | 2 | 10 | 3 | 13 | 1 | 0 | 29 |
 | 4. Social sciences | 1 | 11 | 0 | 4 | 1 | 0 | 17 |
@@ -140,7 +140,7 @@ General-purpose AI that improves itself, not tied to one application domain. May
 | P013 | [Evaluation-Free Recursive Self-Improvement for Coding Agents](https://arxiv.org/abs/2611.21056) (also 1) | 2026-11 | Agent self-improvement; Software engineering | The agent's own scaffold source-code repository: tools, prompts, utilities and control logic | R2 | formal verification; self-evaluation | fully automatic | cross-task | RSI | full text | ✅ @JasonDZS |
 | P027 | [SciMARS: Multi-Agent Recursive Self-Improvement for Closed-Loop Scientific Discovery](https://arxiv.org/abs/2611.12552) (also 1, 2) | 2026-11 | Agent self-improvement; Cross-subfield | Role procedures (prompts), coordination contracts (handoffs/routing), and memory policy (recording/retrieval/subscriptions) of the multi-agent execution harness; the meta-level optimizer stays fixed | R1 | automated evaluation; simulation | fully automatic | in-task | RSI (states the meta-level optimizer does not rewrite itself) | full text | ✅ @JasonDZS |
 
-### 1. Engineering (26)
+### 1. Engineering (27)
 
 Software engineering, algorithm discovery, chip design and systems optimization. The loop runs only through digital environments.
 
@@ -149,6 +149,7 @@ Software engineering, algorithm discovery, chip design and systems optimization.
 | P036 | [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366) (also 0, 3) | 2023-03 | Agent self-improvement; Software engineering | Episodic long-term memory of verbal self-reflections appended to the agent's context; no weight updates | R1 | automated evaluation; self-evaluation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P010 | [Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation](https://arxiv.org/abs/2310.02304) (also 0) | 2023-10 | Agent self-improvement; Algorithm discovery | The improver scaffolding program itself (its own Python code that queries the LM to generate and select improvements) | R4 (limited to the scaffold/code level; the underlying LM is unchanged) | automated evaluation | fully automatic | cross-task | RSI (states it is not full RSI because the LM is unchanged) | partial text | ✅ @JasonDZS |
 | P111 | [Mathematical discoveries from program search with large language models](https://www.nature.com/articles/s41586-023-06924-6) (also 2) | 2023-12 | Mathematics; Algorithm discovery | External artifacts only: the evolved candidate programs (priority/heuristic functions) stored in the programs database; the FunSearch pipeline, prompts and the frozen LLM are not changed | R0 | automated evaluation | fully automatic | cross-task | not claimed | full text | ✅ @JasonDZS |
+| P120 | [Evolution of Heuristics: Towards Efficient Automatic Algorithm Design Using Large Language Model](https://arxiv.org/abs/2401.02051) | 2024-01 | Algorithm discovery | Heuristics for combinatorial optimization, each a natural-language 'thought' plus a Python code implementation | R0 | automated evaluation | fully automatic | in-task | not claimed | full text | ✅ @JasonDZS |
 | P113 | [TextGrad: Automatic "Differentiation" via Text](https://arxiv.org/abs/2406.07496) (also 2) | 2024-06 | Cross-subfield | External artifacts optimized by a fixed optimizer: code, solutions, SMILES molecules, treatment-plan hyperparameters and system prompts | R0 | automated evaluation; simulation; self-evaluation; learned judge | fully automatic | in-task | not claimed | partial text | ✅ @JasonDZS |
 | P005 | [A Self-Improving Coding Agent](https://arxiv.org/abs/2504.15228) (also 0, 2) | 2025-04 | Agent self-improvement; Software engineering; Mathematics | The agent's own Python codebase: tools, sub-agents, prompts and orchestration logic. The best agent so far is also the meta-agent that makes the next change, so the edited code takes part in later improvement steps | R2 | automated evaluation | fully automatic | in-task | self-improvement | full text | ✅ @JasonDZS |
 | P006 | [Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954) (also 0) | 2025-05 | Agent self-improvement; Software engineering | The coding agent's own Python repository: its tools (e.g. line-range file viewing, string-replacement editing), workflow (several patch attempts, ranking by another FM, history-aware retries, non-empty patch validation) and context handling (auto-summarize at the context limit). The modified agent then carries out the next self-modification; the archive and parent selection stay fixed | R2 | automated evaluation | fully automatic | cross-task | self-improvement | full text | ✅ @JasonDZS |
