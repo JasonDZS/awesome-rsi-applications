@@ -1,0 +1,125 @@
+# Annotation for the paper recommended in issue #151. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: CASCADE: Cumulative Agentic Skill Creation through Autonomous Development and Evolution
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2512.23880
+
+# First released, YYYY-MM
+date: 2025-12
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Chemistry and materials
+
+# Task: what the system does in the experiments
+task: Autonomous materials-science and chemistry research: mastering external tools via code generation/debugging for data retrieval, analysis, processing and simulation (SciSkillBench, 116 tasks), plus demos of piezoelectricity determination, MLIP systematic-error prediction, autonomous-lab synthesis, and reproducing published battery voltage calculations
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Consolidated memory: accumulated skill sets and experiences, written via save_to_memory and retrieved via search_memory and reused across sessions (within a task, tool knowledge is acquired transiently via web search and self-reflection)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec 2.1: "CASCADE accumulates executable skills... Upon receiving a user query, the Orchestrator retrieves relevant information from consolidated memory containing skill sets... and accumulated experiences." Fig 5/Sec 2.3: "CASCADE stores this experience in its memory for future use. In a new conversation... CASCADE retrieves relevant information from its memory system and successfully extends the calculation." All agent code/prompts are fixed; the save_file skill tool "is not utilized" (Appendix A.1), so skills live in memory, not as modified code -> R1, not R2
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: human-in-the-loop
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: seconds to minutes
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On SciSkillBench (116 materials/chemistry tasks) DeepSolver with GPT-5 reaches 93.3% success vs 35.4% for the no-evolution Native baseline and 89.7% for Search&Debug; with O3 the gain over Native is ~69 points (91.8% vs 23.1%); a Claude-Sonnet-4.5 Claude Code baseline reaches 82.5%
+
+# Failures and limitations: as reported in the paper
+limits: Still far from autonomous end-to-end discovery with novel insights; gaps between documented methods and practical execution hinder reproduction; weak models (GPT-4.1-nano) cannot use the tools (near-zero on difficult tasks); for GPT-4.1 continuous-learning tools acted as extraneous interference and hurt accuracy; outcome-based scoring does not guarantee intermediate-step correctness; a small number of workflow failures (invalid JSON) were excluded from accuracy; DeepSolver is slower than baselines; identifying optimal tools and their sequence remains hard
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Duplicate check: not in data/papers.tsv or data/pending/. Sources by field — R/object: Sec 2.1, Methods 4.1.2, Appendix A.1 (consolidated memory of skills/experiences; save_file skill tool unused). feedback: Methods 4.1.4 (execution-driven debugging = automated evaluation; Output Processor selects best = self-evaluation), 4.2.3 (ground-truth comparison, final eval only), 4.1.2 + Fig 5 (user satisfaction triggers memory save; human corrections = human review). loop: Sec 2.2 "without any human intervention" and Methods 4.2.3 "memory-based tools were disabled for all benchmark systems" (benchmark fully automatic) vs Fig 5 human-guided memory accumulation. accumulation: Sec 2.1, 2.3, Methods 4.1.2. cost: Table 1 average times; physical-lab demo (Fig 4) is much longer and used human-executed measurement. reversibility: Methods 4.2.3 isolated subprocesses; Sec 2.3 lab code human-verified before activation. claim: Abstract/Discussion "self-evolving". evidence: Table 1 (in-task architecture comparison); Sec 2.3 demos qualitative/cross-task. Open questions in review_points: whether the memory-based self-reference/accumulation (disabled in the headline benchmark) is enough for full inclusion vs R0 borderline; which loop setting to record; whether to add domain tags 0 and/or 3.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does CASCADE qualify for full inclusion, given that its self-referential/accumulating component (the consolidated skill/experience memory) is disabled in the headline benchmark and shown only in one qualitative human-guided demo?** (affects: inclusion; see Sec 2.1 (memory architecture), Sec 2.2 and Methods 4.2.3 ("memory tools disabled" for the benchmark), Sec 2.3 / Fig 5 (memory reuse demo))
+     - Option A: include. Evidence: The system genuinely has a consolidated memory of skill sets and experiences that it writes to (save_to_memory) and retrieves across sessions (search_memory), and Fig 5 demonstrates learning in one session being reused in a new conversation to extend a calculation — satisfying closed loop + self-reference (R1) + accumulation.
+     - Option B: include as R0 borderline case. Evidence: The quantitative result (93.3% vs 35.4%) is an architecture comparison run "with all memory tools disabled and without any human intervention" (Sec 2.2); with memory off the system is a fixed scaffold doing within-task problem solving via external web search (external artifacts) + self-reflective debugging, i.e. only a closed loop, with self-reference/accumulation shown merely qualitatively.
+     - Option C: exclude. Evidence: If one holds that self-reference/accumulation must be demonstrated in the evaluated experiments, nothing persistent in the system is improved in any quantified result.
+     - **Recommendation: A.** Recommend include (R1): the skill/experience memory is a real system component the agent calls later, and Fig 5 shows accumulation+reuse, which the rules map to R1 ("a growing tool, skill or experience library"). Choose R0 borderline if the confirmer judges a single qualitative, human-driven demo insufficient evidence that the memory is a genuine improvement loop rather than ordinary RAG context.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the self-reference depth R1 (skill/memory library) or R0 (external artifacts only)?** (affects: self-reference depth; see Sec 2.1, Methods 4.1.2 (mem0 memory), Appendix A.1 ("the save_file tool is not utilized"))
+     - Option A: R1. Evidence: Consolidated memory accumulates skill sets and experiences retrieved via search_memory and reused across sessions (Sec 2.1; Fig 5), matching the rule "a growing tool, skill or experience library -> R1".
+     - Option B: R0. Evidence: In the benchmark the memory is disabled and the only persistent artifacts are external web-extracted code and results; no agent code/scaffold/weights change, and skills are not saved as reusable code (save_file unused), so under a strict reading the evaluated system improves only external artifacts.
+     - **Recommendation: A.** Recommend R1: the memory store holds skills/experiences the agent itself retrieves and reuses, which is exactly the R1 definition; it is clearly below R2 since no code/scaffold is modified. Pick R0 only if the confirmer treats the (benchmark-disabled) memory as not actually part of any demonstrated improvement loop.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What loop-automation setting best describes the improvement loop?** (affects: loop automation; see Sec 2.2 ("without any human intervention"), Methods 4.2.3 (memory disabled in benchmark), Methods 4.1.2 and Fig 5 (human guidance drives memory consolidation))
+     - Option A: human-in-the-loop. Evidence: The accumulation that gives self-reference depends on humans: Fig 5 shows scientists giving substantive corrections that CASCADE stores, and "users indicate satisfaction (which triggers memory preservation)" (Methods 4.1.2).
+     - Option B: fully automatic. Evidence: The quantitative DeepSolver benchmark runs "without any human intervention" with memory disabled (Sec 2.2, Methods 4.2.3); the within-task solve/debug loop is fully autonomous.
+     - Option C: semi-automatic. Evidence: Humans intervene at fixed points only (approving/indicating satisfaction to trigger a memory save), while problem-solving is otherwise autonomous.
+     - **Recommendation: A.** Recommend human-in-the-loop because the self-referential accumulation loop (the reason the paper is in scope) relies on continuous human corrections and satisfaction signals. If the confirmer instead annotates the loop by the quantitative benchmark engine (DeepSolver), choose fully automatic; semi-automatic fits if the human role is seen as only a fixed approve-to-save gate.
+     - Choice: A (human-in-the-loop). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Which feedback sources operate inside the loop (not just final scoring)?** (affects: feedback source; see Methods 4.1.4 (Code Agent / Output Processor), 4.2.3 (benchmark scoring), 4.1.2 + Fig 5 (memory))
+     - Option A: automated evaluation; self-evaluation; human review. Evidence: Execution errors drive debugging (automated evaluation); the Output Processor Agent judges and selects the best of 3 debug outputs (self-evaluation); memory preservation is triggered by user satisfaction and human corrections (human review).
+     - Option B: automated evaluation; self-evaluation. Evidence: If only the memory-disabled benchmark loop is considered, the in-loop signals are execution success (automated evaluation) and the agent's own selection/self-reflection (self-evaluation); ground-truth comparison is a final eval, not in-loop.
+     - Option C: automated evaluation. Evidence: Treating code-execution success as the only decisive in-loop signal that gates debugging.
+     - **Recommendation: A.** Recommend all three because the paper's self-referential contribution (memory accumulation) is gated by human satisfaction/corrections, while the within-task loop uses execution checks plus the agent's own result selection. Drop human review (option 2) if the confirmer annotates only the fully-automatic benchmark loop, where humans play no role.
+     - Choice: A (automated evaluation; self-evaluation; human review). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Which domain tags apply — only 2 (Natural sciences), or also 3 (physical lab) and/or 0 (self-evolving agent)?** (affects: domain tags; see Sec 2.2 (benchmark domain), Sec 2.3 / Fig 4 (autonomous lab), Abstract/Intro (domain-agnostic self-evolving framing))
+     - Option A: 2. Evidence: All quantitative tasks and three of four demos are computational materials-science/chemistry; the self-evolution is a memory library (R1), which per the rules is NOT "scaffold, code or improvement process", so domain 0 does not apply, and the physical-lab demo is still materials synthesis (domain 2).
+     - Option B: 2;3. Evidence: One real-world scenario operates a physical autonomous lab (A-Lab) for inorganic synthesis, characterization and measurement (Fig 4), i.e. an experimental task running through the physical world.
+     - Option C: 0;2. Evidence: The paper frames CASCADE as a general, domain-agnostic self-evolving agent ("predefined tools are entirely domain-agnostic"), and "Agent self-improvement" is a domain-0 subfield.
+     - **Recommendation: A.** Recommend 2: experiments are materials/chemistry, and the R1 memory-level self-improvement does not meet the rule's trigger for domain 0 (which requires AI R&D or changes to scaffold/code/improvement process). Choose 2;3 if the confirmer counts the physical autonomous-lab scenario as a separate experimental domain (note: no domain-3 subfield fits cleanly); choose 0;2 only if the self-evolving-agent framing is judged to outweigh the strict R-level rule.
+     - Choice: A (2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Is accumulation best recorded as an open-ended archive, or as single round?** (affects: accumulation; see Sec 2.1 and Methods 4.1.2 (growing consolidated memory), Methods 4.2.3 (memory disabled in benchmark), Fig 5 (session-to-session reuse))
+     - Option A: open-ended population or archive. Evidence: Consolidated memory is a continuously growing store of skills/experiences retrieved on demand across sessions and shareable across agents/scientists (Sec 2.1).
+     - Option B: single round. Evidence: The benchmark disables memory (Methods 4.2.3), so each task is solved independently with no accumulation; the only accumulation shown is one learn-then-reuse pair in Fig 5.
+     - Option C: multi-generation single lineage. Evidence: In Fig 5, experience saved in one conversation is retrieved and built upon in the next, forming a short chain of accumulated knowledge rather than a selected population.
+     - **Recommendation: A.** Recommend open-ended archive because the memory is a growing, retrieval-based knowledge store (not a selected population and not a single improvement chain). Pick single round if the confirmer annotates by the memory-disabled benchmark; pick single-lineage if the Fig 5 session->session reuse is seen as a linear accumulation chain.
+     - Choice: A (open-ended population or archive). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No existing row is R1; CASCADE would be the first skill/memory-library (R1) entry. Closest by domain is P003 The AI Scientist (R0, automated evaluation; self-evaluation, scientific-discovery agent) — like CASCADE it is a scientific agent whose described feedback loop is partly disabled/weakened in the actual experiments (P003's reviewer did not feed the archive; CASCADE's memory is disabled in the benchmark), and both mix automated evaluation with self-evaluation. Closest by mechanism are P005 SICA and P006 DGM (R2, self-improving coding agents), but those edit their own code/scaffold, whereas CASCADE only grows a memory/skill library and leaves all agent code fixed, so it sits one level below them at R1. Consistency note: P005/P006 are tagged domain 0 because they change their own code (R2); CASCADE's change is at the memory level (R1), which per the rules is NOT "scaffold, code or improvement process", so I do not tag it 0 — this is the main point to confirm.
+
+  **Signals useful for the survey:** Clear gap between claim and quantitative evidence: the 93.3% vs 35.4% result is an ARCHITECTURE comparison (DeepSolver vs no-evolution Native) with "all memory tools disabled and without any human intervention" (Sec 2.2, Methods 4.2.3), so the self-evolution it measures is within-task (web search + self-reflective debugging), not persistent self-improvement. The self-referential, accumulating component (consolidated skill/experience memory) is demonstrated only once, qualitatively, in a human-guided reproduction of published battery-voltage calculations (Fig 5). Useful survey signals: (1) self-reflection alone often beats the conventional search+self-debug baseline; (2) objective-honesty caveat — outcome-based scoring "does not guarantee the correctness of every intermediate step" and a small number of workflow failures were excluded; (3) weak models (GPT-4.1-nano) cannot use the tools and self-evolution collapses to near-zero on difficult tasks; (4) for GPT-4.1 adding continuous-learning tools HURT performance (extraneous interference); (5) safety: generated lab code was human-verified before activating physical devices, and an internal stoichiometric-balancing function needed an agent-built fallback.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
