@@ -1,0 +1,117 @@
+# Annotation for the paper recommended in issue #139. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Evolution in Simulation: AI-Agent School with Dual Memory for High-Fidelity Educational Dynamics
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2510.11290
+
+# First released, YYYY-MM
+date: 2025-10
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Social simulation
+
+# Task: what the system does in the experiments
+task: Simulate a middle-school of 10 teacher and 40 student LLM agents over a 5-day class schedule in a Tiled/Cocos environment; agents act, reflect and evolve via the Zero-Exp cycle to generate high-fidelity educational interaction data
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Each agent's dual memory base (experience and knowledge bases, short/long-term) and its role setting (persona prompt: teaching methods, study habits, personality traits)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2: "Memory Update: ... update the agent's Experience Memory Base. New insights, facts, or optimized strategies ... are added to the Knowledge Memory Base"; "State Update: Agent's reflection ... used to dynamically update aspects of their internal Role Setting (e.g., teaching methods, study habits)"; Appendix C "Role Settings Update" prompt revises the persona
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: not reported as discrete rounds; a 5-day simulation evaluated at 20 checkpoints (every 5%) for automated and 10 checkpoints (every 10%) for human evaluation, with ~37,000 recorded actions
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: With GPT-4o, the full-memory model (ID 1) ROUGE-L against expert ground truth rises from ~0.11 (5% of simulation) to ~0.53 (100%) vs ~0.25 for the context-only baseline (ID 9); expert blind-vote preference for ID 1 rises from 2% (10%) to 44% (100%), approaching the expert-curated standard group (ID 0, ~46%)
+
+# Failures and limitations: as reported in the paper
+limits: Small scale (50 agents, 5-day period); no VLM so agents cannot perceive visual or non-verbal cues; fidelity depends on the quality and diversity of the expert-curated initial dataset; cannot fully capture human cognitive and social complexity; behaviours constrained by the underlying LLM's capabilities and biases
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources by field: claim/title/date = title page and Abstract ("self-evolving", "autonomous evolution", arXiv:2510.11290v1, 13 Oct 2025). R/object = Section 3.2 (Memory Update, State Update) and Appendices B-C (memory-update and role-setting-update prompts); R1 because only memory and the role-setting prompt change, not code. Feedback = self-evaluation: Section 3.2 shows the agent reflects on its own actions to update memory/role; the ROUGE-L metric (Section 5.1) and nine-expert blind vote (Section 5.2) are periodic external measurements of fidelity, not the in-loop signal that decides updates. Loop = fully automatic during the run; experts only curate the initial standard-group dataset (Section 4.1) and judge the final output (Section 5.2). Accumulation = Section 3.1.3 (memory accumulates over the agent's "simulation lifetime"). Rounds = Section 5.1/5.2 checkpoints and Appendix D.2 Table 8 (~37k actions); no discrete improvement-round count. Cost = no time reported; alternative reading "months or longer, or requires humans" if the nine-expert fidelity vote is taken as the trustworthy evaluation. Evidence = in-task (same expert-curated data, authors' own evaluation). Models: QwQ-32B for role generation, Gemini-2.5-Pro for the initial 5-day sequence, and GPT-4o / Qwen3-235B-A22B / Qwen3-8B as agents (Sections 4.1-4.2). Open question: whether experiential memory accumulation here is genuine self-improvement or mainly context accumulation, since no external quality gate discards bad updates. This is the first domain-4 (Social sciences) paper in the list, so there is no direct calibration row.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Should the paper be included, given that the 'loop' is the agents' own experience-reflection-optimization cycle with no external score that accepts or rejects a change?** (affects: inclusion; see Section 3.2 (Zero-Exp cycle: Memory Update, State Update, self-reflection); Section 5 (ROUGE-L and expert voting are measurements, not in-loop gates))
+     - Option A: include. Evidence: Section 3.2: a "continuous experience-reflection-optimization cycle" updates the agent's own memory and role prompt and feeds later behaviour (closed loop via self-evaluation; self-reference; accumulation all met)
+     - Option B: include as R0 borderline case. Evidence: The cycle only accumulates self-reflected memory with no evaluative signal that discards bad updates, so one could treat it as a closed loop only
+     - Option C: exclude. Evidence: The paper is primarily a simulation / data-generation system for education; 'evolution' may be context/memory accumulation rather than self-improvement
+     - **Recommendation: A.** All three criteria are met: the thing improved is the agent's own memory and role prompt (self-reference), updates accumulate over the simulation lifetime (accumulation), and self-reflection drives the next round (closed loop). I recommend include as R1. Choose R0-borderline if the confirmer judges the self-reflection too weak to count as evaluation; choose exclude only if the rising ROUGE-L is attributed entirely to context accumulation with no behavioural change.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the self-reference depth R1 (memory and role prompt) or R0 (external artifacts only)?** (affects: self-reference depth; see Section 3.2 Memory Update / State Update; Appendices B-C prompts)
+     - Option A: R1. Evidence: Section 3.2: the agent updates its Experience/Knowledge memory bases and "dynamically update[s] aspects of their internal Role Setting (e.g., teaching methods, study habits)" — the memory and persona prompt it itself uses later
+     - Option B: R0. Evidence: One could argue the generated interaction data is the product and the memory is just an external store, not part of the system being improved
+     - **Recommendation: A.** Per the rules, a growing experience library is R1 and a changed prompt/persona is R1; the role setting is the agent's own system prompt, which it rewrites and reuses, so R1. Choose R0 only if the confirmer views the memory/role store as an external artifact rather than part of the agent.
+     - Choice: A (R1). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What is the feedback signal inside the loop?** (affects: feedback source; see Section 3.2 (self-reflection drives updates); Sections 5.1-5.2 (ROUGE-L metric and nine-expert blind vote))
+     - Option A: self-evaluation. Evidence: Section 3.2: the agent's own reflection on its actions decides what memory/role updates to make; the model improving is also the one judging
+     - Option B: human review. Evidence: Section 5.2: nine educational experts blind-vote on realism, and experts curate the ground-truth dataset
+     - Option C: automated evaluation. Evidence: Section 5.1: ROUGE-L against a reference ground-truth answer is computed at checkpoints
+     - **Recommendation: A.** The in-loop signal that drives updates is the agent's own reflection (self-evaluation). ROUGE-L and expert voting are periodic external measurements of fidelity, not gates that keep or discard a change, so they are not loop feedback; pick human review or automated evaluation only if the confirmer reads the checkpoint evaluations as steering the agents' evolution.
+     - Choice: A (self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Which subfield (and should domain 0 be added)? This is the first domain-4 paper in the list.** (affects: subfield; see Introduction and Related Work (education framing; cites AI-agent town and Agent Hospital); Section 3 (school simulation))
+     - Option A: Social simulation. Evidence: An agent-based simulation of a social system (a school), built on Generative Agents / Agent Hospital, evaluated on behavioural realism
+     - Option B: Policy and education. Evidence: The application domain is education; the paper coins "Computational Education Science" and targets teacher training and educational digital twins
+     - Option C: Social simulation; Policy and education. Evidence: Both the method (social simulation) and the application domain (education) are central
+     - **Recommendation: A.** I recommend tags=4 with subfield Social simulation because the task is an agent-based social simulation and the method follows Generative Agents / Agent Hospital; add or switch to Policy and education if the maintainers prefer tagging by application domain. The paper is not tagged domain 0 because the self-evolution serves an education-domain simulation rather than general AI R&D. No existing domain-4 row exists for calibration, so the maintainers should confirm the convention.
+     - Choice: A (Social simulation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Is accumulation 'multi-generation single lineage' or 'single round'?** (affects: accumulation; see Section 3.1.3 (long-term memory accumulates over the simulation lifetime); Section 5 (performance tracked across checkpoints))
+     - Option A: multi-generation single lineage. Evidence: Section 3.1.3: long-term memory is "a comprehensive repository of all accumulated experiences and knowledge over the agent's simulation lifetime"; each agent continuously accumulates across many steps
+     - Option B: single round. Evidence: There are no discrete generations and no forking; it is one continuous simulation run per configuration
+     - **Recommendation: A.** Memory and role updates accumulate continuously within each agent across the 5-day run and feed later behaviour, which is closest to multi-generation single lineage (one lineage improving over time). Choose single round if the confirmer treats the whole run as a single pass with no re-use across rounds; it is not an open-ended population/archive because there is no selection over a pool of agents.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No existing row is in domain 4, so there is no close calibration match. By mechanism the closest listed papers are: P003 The AI Scientist (R0, feedback includes self-evaluation, a simulation/generation framing) — this paper is one rung higher at R1 because the agents' own memory and persona prompt change, but shares the self-evaluation signal and the in-task, authors-run evaluation; and the self-improving agents P004 Godel Agent / P005 SICA / P006 DGM (R2, automated-evaluation feedback with an explicit utility/selection gate) — this paper is weaker than all three because it has no external score that accepts or rejects a change (only self-reflection) and only R1 self-reference. My R1 + self-evaluation + in-task annotation is consistent with how P003 handled a self-evaluation, generation-style system, and is deliberately lower on the self-reference ladder than P004-P006.
+
+  **Signals useful for the survey:** Gap between claim and evidence worth flagging for the survey: the paper claims "self-evolving" / "autonomous evolution" and "high-fidelity", but (1) the only in-loop signal is the agent's own self-reflection with no external quality gate that discards bad updates, so rising ROUGE-L may reflect memory/context accumulation rather than genuine capability gain; (2) all improvement is in-task against the same expert-curated standard-group data and evaluated by the authors; (3) scores plateau or fluctuate in the later stages of the simulation ("performance tends to stabilize or fluctuate", Section 5.1); (4) small scale (50 agents, 5 days). A useful counterexample to strong RSI narratives: self-evolution here is bounded by the fixed expert ground truth it is scored against and converges to it rather than surpassing it.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
