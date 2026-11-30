@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #115. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Meta-Rewarding Language Models: Self-Improving Alignment with LLM-as-a-Meta-Judge
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2407.19594
+
+# First released, YYYY-MM
+date: 2024-07
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation
+
+# Task: what the system does in the experiments
+task: Self-improving instruction following and alignment: the model generates responses (actor), scores them (judge) and compares its own judgements (meta-judge) to build self-generated preference pairs for actor and judge, then trains itself with DPO
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights (via DPO on self-generated preference pairs), improving both the actor's response generation and the judge's judging/reward ability
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: R3: weights are updated by DPO each iteration. Sec 2: "Once we have the preference data both for the actor and the judge, then we apply preference optimization on the dataset via DPO ... After the training, we end up with an improved model that will be then used for the next iteration". Sec 3.1: "Iter 1 Obtain M1 by training using DPO ...; Iter 2 Obtain M2 by training M1 using DPO ...". The meta-judge improves the judge (the feedback-generating role), but the improvement process itself (DPO algorithm, data-selection code, judge/meta-judge prompts, rubric) is fixed and only weights change, so R3, not R4.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 4 iterations
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Four Meta-Rewarding iterations on Llama-3-8B-Instruct raise AlpacaEval 2 LC win rate from 22.92% to 39.44% and Arena-Hard from 20.6% to 29.1%, beating Self-Rewarding+length-control (35.49%) and SPPO (38.77%)
+
+# Failures and limitations: as reported in the paper
+limits: 5-point judge scoring yields many ties and saturates toward the max score, hiding further gains; meta-judge positional bias persists and hindered Iteration 3; the judge increasingly assigns higher scores (score-bias, Table 5) accelerating saturation; the judge improves little on non-self-generated responses; judge-human correlation is not sustained in later iterations
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: self-evaluation only; all three roles are the same model being improved (Sec 1 "all three roles ... are performed by the same model"); not a learned judge (judge is not a different model). Loop: fully automatic, humans only seed and start it (Sec 2). Accumulation: single lineage M1->M4 (Sec 3.1). Rounds: 4 iterations (Sec 3.1). Evidence: cross-benchmark but author-run GPT-4 auto-eval, so cross-task not independently verified. Cost/reversibility: no timing reported; weight checkpoints make it fully reversible (Appendix A.3). R is R3 because only weights change and the DPO pipeline/prompts/selection code are fixed; the R4 case (the meta-judge improves the judge = the feedback-generating role) is the main open question. Builds on Self-Rewarding (Yuan et al., 2024c). Adds a length-control mechanism to curb length explosion (Sec 2.1).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R3 (weights only) or R4 limited to the judge/reward level? The meta-judge explicitly improves the judge, i.e. the component that produces the training signal used to improve the actor.** (affects: self-reference depth; see Sec 2 (method, DPO), Sec 3.1 (iterations), Abstract)
+     - Option A: R3. Evidence: Everything that changes is model weights, via a fixed DPO pipeline with fixed data-selection code, fixed judge/meta-judge prompts and a fixed rubric; nothing in the improvement process (code/algorithm/prompts) is modified. Parallels the Darwin Gödel Machine annotation (P006), which stayed at R2 and did not get R4 for improving the very coding ability used to self-modify, because the improvement process was fixed.
+     - Option B: R4 (limited to the judge/reward level, via weight updates). Evidence: Abstract: "we introduce a novel Meta-Rewarding step to the self-improvement process, where the model judges its own judgements and uses that feedback to refine its judgment skills" — the judge is the part that generates the improvement signal for the actor, and the loop improves it, matching the rules' R4 case "the part that generates improvements is improved."
+     - **Recommendation: A.** Recommend R3: only weights change and the improvement machinery (DPO, selection logic, prompts, rubric) is fixed, directly parallel to how P006 was kept below R4 for improving a capability used in its loop. Choose R4 (limited to the judge level) if the maintainers treat improving the model's own reward/judge signal as improving the improvement process itself.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the evidence in-task or cross-task? Training uses ~20k Open Assistant-style prompts; evaluation is on different benchmarks (AlpacaEval 2, Arena-Hard, MT-Bench) measuring the same general instruction-following capability.** (affects: evidence strength; see Sec 3.1 (training prompts), Sec 3.2-3.3 (eval benchmarks), Fig 6 (prompt distribution))
+     - Option A: cross-task. Evidence: The evaluation benchmarks were not used for tuning and are distinct from the training prompt set; Table 2/Sec 3.3 stress Arena-Hard is "far from the distribution" of training prompts.
+     - Option B: in-task. Evidence: It is all one capability (instruction following/chat) measured on held-out prompt sets; Fig 6 notes training prompts are closer in distribution to AlpacaEval, so the eval resembles a held-out test set of the same task.
+     - **Recommendation: A.** Recommend cross-task because the benchmarks differ from and were not used in tuning (per the rule, 'other benchmarks ... not used for tuning'). Choose in-task if the maintainers consider AlpacaEval/Arena-Hard to be the same task family as the training prompts. Either way it is not independently verified, since GPT-4 auto-eval is run by the authors.
+     - Choice: A (cross-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the in-loop feedback purely self-evaluation, or should learned judge also be listed?** (affects: feedback source; see Sec 1-2 (roles), Sec 3.1 (SFT seed), Sec 3.2 (final eval))
+     - Option A: self-evaluation. Evidence: Sec 1: "all three roles - actor, judge, and meta-judge - are performed by the same model"; the model being improved produces its own reward and meta-reward signal.
+     - Option B: self-evaluation; human review. Evidence: The SFT warm-up uses the human-ranked EFT (Open Assistant) dataset (Sec 3.1); if one counts that as part of the loop, human review contributed.
+     - **Recommendation: A.** Recommend self-evaluation only: the EFT human data and GPT-4 are used for the pre-loop SFT and for final evaluation, not as the in-loop signal that decides which candidates are kept. Add human review only if the maintainers count the SFT warm-up data as part of the improvement loop.
+     - Choice: A (self-evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is domain 0 alone correct, or should an application-domain tag (1-4) be added?** (affects: domain tags; see Sec 3 experiments; Fig 4 category breakdown)
+     - Option A: 0. Evidence: The system is a general-purpose LLM improving its own weights on general alignment/instruction following; no experiment targets a specific application domain (unlike STaR/P001 which does math and is 0;2).
+     - Option B: 0;4. Evidence: Instruction following / chat assistants could be read as a deployed service capability (domain 4, Deployed service agents); Fig 4 breaks results into categories like science and mathematics.
+     - **Recommendation: A.** Recommend 0 only: the contribution is general-purpose weight self-adaptation, and AlpacaEval/Arena-Hard are general instruction-following benchmarks rather than a deployed service or domain experiment. Add 0;4 only if the maintainers treat generic chat-assistant alignment as a domain-4 application.
+     - Choice: A (0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should this paper be included in the list?** (affects: inclusion; see Whole paper)
+     - Option A: include. Evidence: Meets all three criteria (closed loop; self-reference via weights; accumulation across 4 single-lineage iterations) and is an R3 weight-level self-improvement paper, a close sibling of STaR (P001).
+     - Option B: exclude. Evidence: It is a self-rewarding/alignment training method rather than an application of RSI; one could argue it is a general method paper, not a domain application.
+     - **Recommendation: A.** Recommend include: it is a clear closed-loop, self-referential, accumulating self-improvement system that updates its own weights, matching the inclusion criteria and the existing STaR entry. Exclude only if the list is meant to hold application-domain papers and deliberately omits general alignment-method papers.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P001 STaR (R3; Data and weight self-adaptation; automated evaluation; multi-generation single lineage; fully automatic; fully reversible; in-task) — same R3 weight-level self-adaptation and single-lineage structure, but STaR's in-loop signal is automated evaluation against ground-truth answers, whereas Meta-Rewarding's signal is pure self-evaluation (no ground truth), which is weaker and prone to gaming. Also related: P004 Gödel Agent (R4) and P006 Darwin Gödel Machine (R2) — useful calibration for the R question: P006 was kept below R4 even though it improves the coding ability used to self-modify, because the improvement process is fixed; by the same reasoning Meta-Rewarding is R3 despite improving its judge. My recommended values are consistent with P001 (R3, single lineage, fully reversible, fully automatic), differing only in feedback source (self-evaluation vs automated evaluation) and evidence strength (cross-task vs in-task).
+
+  **Signals useful for the survey:** Useful survey signals on the limits of self-evaluation loops: (1) claim-vs-evidence gap — the paper claims "self-improving models without human supervision," yet relies on a human-seeded SFT warm-up (EFT/Open Assistant) and a self-generated signal that visibly degrades; (2) reward/judge gaming — Table 5 shows the meta-judge develops a strong score-bias (prefers higher-score judgments 97.7% of the time by iteration 2) and growing positional bias; (3) saturation — scores concentrate near the 5-point maximum, and judge-human correlation is not sustained in later iterations (Appendix Table 7), so the loop effectively stalls after ~4 iterations; (4) narrow generalisation — the judge improves little on non-self-generated responses. These make it a good illustration of how purely self-evaluated loops saturate and get gamed without an external anchor.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
