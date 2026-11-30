@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #157. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: VLAW: Iterative Co-Improvement of Vision-Language-Action Policy and World Model
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2602.12063
+
+# First released, YYYY-MM
+date: 2026-02
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: Real-robot multi-task contact-rich manipulation on the DROID platform (Franka arm): stacking blocks, opening a book, erasing marks, scooping, drawing a circle; iteratively co-improve a VLA policy and an action-conditioned world model
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: VLA policy weights (pi0.5) and action-conditioned world-model weights (Ctrl-World); also a finetuned Qwen3-VL-4B reward model
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4 / Algorithm 1: 'We alternate between Steps 1 and 2, iteratively improving both the world model and the policy'; Step 1 'We finetune the world model M using real-world rollout data', Step 2 'This dataset is then used to finetune the VLA policy' — both are weight/training-pipeline updates on self-generated (world-model and real) rollout data; the alternating algorithm, AWR objective and reward thresholding are fixed
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; simulation; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 2
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On 5 real-robot DROID manipulation tasks the mean success rate rises from 46.0% (base pi0.5) to 86.8% after two VLAW iterations (Ours-1 74.4%), a reported 39.2% absolute gain over base and 11.6% over filtered behavior cloning (75.2%)
+
+# Failures and limitations: as reported in the paper
+limits: Evaluation limited to five task categories (Sec 6); the world model is grounded/high-fidelity only on tasks from which online data were collected, so broader generalization is left to future work (Sec 6); only two iterations run; the reward model is over-optimistic unless a conservative p(yes)>0.8 threshold is used, which cuts false positives but raises false negatives (Table 3, Appendix C); real-robot rollouts are expensive and need human resets/monitoring, and DSRL could only be evaluated 10 times for being too time-consuming (Intro, Appendix B)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback (Sec 4.1-4.2, Algorithm 1): synthetic rollouts are generated inside the learned world model (simulation) and filtered by a separately finetuned Qwen3-VL-4B reward model (learned judge, Eq. 3, Appendix C, threshold p(yes)>0.8); real-world rollouts carry a sparse success/failure reward assigned 'every time we reset robot' (real-world experiment; the label may be human-assigned at reset, see Appendix B outcome-based criteria). Loop (Intro; Sec 4.1): real rollouts 'require significant human labor, such as resetting the environment and monitoring robot execution' and a reward is assigned at each robot reset, so humans intervene at fixed points (semi-automatic). Accumulation (Sec 4.1): 'During successive iterations, we continuously append newly collected real-world trajectories into the dataset'; improved world model and policy carry into the next iteration (multi-generation single lineage). Rounds: 'We perform a total of two iterations of this procedure' (Sec 5.1). Evidence: all results on the same 5 DROID task categories used for training, author-run, no transfer (in-task; Table 2, Figure 7). Result: Table 2 mean success 0.460 base to 0.744 Ours-1 to 0.868 Ours-2; Filtered BC-2 0.752; DSRL 0.500. Cost: Intro calls real rollouts expensive and time-consuming and requiring human labor; DSRL 'too time-consuming to evaluate too many rollouts' (Appendix B); no wall-clock time reported. Reversibility: real Franka-arm contact-rich rollouts, failed episodes reset and retried (retryable at a cost). Claim: title 'Iterative Co-Improvement', abstract 'iterative improvement algorithm'; self-improvement and recursive not used (not claimed). Base models: policy pi0.5, world model Ctrl-World, reward model Qwen3-VL-4B-Instruct (Sec 5.1). Reading: full main text and Appendices A-C.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does VLAW reach R3 (weights / training pipeline, with self-reference), or is it an R0 closed-loop optimizer (two models trained by a fixed procedure over external artifacts)?** (affects: self-reference depth; see Section 4 overview, Algorithm 1, Sections 4.1-4.2 and 4.3)
+     - Option A: R3. Evidence: Both the policy and the world-model weights are updated each iteration on data the system generates itself (world-model synthetic rollouts and real rollouts), and each improved model feeds the other; Algorithm 1: 'iteratively improving both the world model and the policy'. This is the STaR-style self-generated-data retraining pattern annotated as R3 for P001.
+     - Option B: R0. Evidence: The improvement algorithm itself (alternating AWR training, reward thresholding, data-growth rule) is fixed and never modified; one could treat the trained policy and world model as external artifacts optimized by a fixed procedure, and the paper never claims to change its own improvement process.
+     - **Recommendation: A.** The weights being improved are themselves the loop's data generator (world model) and data collector (policy), so improving them improves the system's own components on self-generated data — exactly the case the list labels R3 for STaR (P001). Choose R0 only if you judge that any trained model inside a model-based-RL loop is an external artifact rather than part of the system.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be included, and does it meet the self-reference criterion?** (affects: inclusion; see Section 4 (pipeline), compared against the inclusion criteria in annotation-rules.md)
+     - Option A: include. Evidence: Meets closed loop (generate rollouts -> evaluate -> retrain), self-reference (improves the world model and policy that drive the loop), and accumulation (growing dataset, models carried across iterations).
+     - Option B: include as R0 borderline case. Evidence: If the trained models are judged to be external artifacts, only closed loop + accumulation hold, making it an R0 borderline case (criteria would be 'closed loop; accumulation').
+     - Option C: exclude. Evidence: If judged to be ordinary model-based RL with a fixed training recipe and no self-reference.
+     - **Recommendation: A.** Same crux as the R question. Recommend include with full self-reference, mirroring STaR's self-generated-data loop. Drop to R0-borderline if you decide the trained policy/world-model weights are external artifacts; exclude only if you reject the self-generated-data framing entirely.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Which feedback sources decide what is kept in the loop?** (affects: feedback source; see Section 4.1-4.2, Eq. 3, Appendices B and C)
+     - Option A: real-world experiment; simulation; learned judge. Evidence: Real rollouts are grounded by real-world success/failure (real-world experiment); synthetic rollouts are generated inside the learned world model (simulation) and filtered by a separate finetuned Qwen3-VL reward model (learned judge, Eq. 3).
+     - Option B: real-world experiment; learned judge. Evidence: If the world model is treated only as the data generator rather than a feedback signal, the decision signals are real-world success plus the reward model.
+     - Option C: real-world experiment; simulation; learned judge; human review. Evidence: Real-rollout success is 'assign[ed] ... every time we reset robot' (Sec 4.1), which may be a human label at reset; Appendix B gives 'outcome-based criteria' that could be human-judged.
+     - **Recommendation: A.** The world model is explicitly the learned simulator that produces the training trajectories (the rules count world models as 'simulation'), the Qwen3-VL reward model is a different model from the policy (learned judge), and the real rollouts provide grounding (real-world experiment). Add 'human review' if you confirm the real-rollout success labels are assigned by a person rather than by an automatic outcome check.
+     - Choice: A (real-world experiment; simulation; learned judge). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is the loop semi-automatic or human-in-the-loop?** (affects: loop automation; see Introduction; Section 4.1; Appendix B)
+     - Option A: semi-automatic. Evidence: Humans reset the environment and monitor each real rollout ('resetting the environment and monitoring robot execution') and a reward is assigned at each reset — intervention at fixed points, which the rules call semi-automatic.
+     - Option B: human-in-the-loop. Evidence: If humans also assign the success/failure label of every real rollout, they continuously supply part of the feedback signal.
+     - **Recommendation: A.** Resetting the environment is the rules' canonical example of semi-automatic. Choose human-in-the-loop only if the per-rollout success labels are human judgements that feed the reward model, making people part of the signal rather than just the environment handlers.
+     - Choice: A (semi-automatic). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see Introduction; Appendix B)
+     - Option A: months or longer, or requires humans. Evidence: Real-robot evaluation 'requires significant human labor, such as resetting the environment and monitoring robot execution' and DSRL was 'too time-consuming to evaluate too many rollouts'.
+     - Option B: not reported. Evidence: The paper gives no wall-clock time for one evaluation; it only calls real rollouts expensive and time-consuming.
+     - **Recommendation: A.** A trustworthy evaluation here is a real-robot success rate over ~50 rollouts that needs a human to reset and monitor, so the 'requires humans' bucket fits. Use 'not reported' if you require an explicit time figure, since none is given.
+     - Choice: A (months or longer, or requires humans). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** No embodied/robotics papers are in the list yet (P001-P006 are AI R&D, software and math). The closest by mechanism is P001 STaR (R3, multi-generation single lineage, self-generated training data): VLAW uses the same self-generated-data retraining pattern but with two coupled models (policy + world model) that improve each other, and a learned-judge/real-world reward instead of ground-truth answer checking; it is semi-automatic (human robot resets) rather than fully automatic. Unlike the agent-self-improvement papers P004/P005/P006 (R2/R4, code/scaffold edits), VLAW changes only model weights, so R3 is consistent with how STaR is labelled.
+
+  **Signals useful for the survey:** Co-improvement framing without claiming self-improvement or recursion — an RSI-shaped method that does not use the label, useful for the survey. Feedback-reliability concern: the reward model is over-optimistic and needs a conservative p(yes)>0.8 threshold to cut false positives (Table 3). Real-world grounding caps throughput (human robot resets; DSRL could only be run 10x). Evidence is in-task only, five tasks, two iterations, so there is no evidence of accelerating or transferable self-improvement.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
