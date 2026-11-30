@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #264. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-evolving Agentic Customer Support System at LinkedIn
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2608.10224
+
+# First released, YYYY-MM
+date: 2026-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Deployed service agents
+
+# Task: what the system does in the experiments
+task: LinkedIn production support agent that answers product/technical questions, completes cancellations and routes conversations to the correct human queue, grounded in retrieved support content; its system prompt is evolved by a genetic algorithm against a modular evaluation framework.
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The agent's system prompt (prompt policies for tool use, tone, reasoning depth, response structure) and retrieval configuration; the base LLM and content snapshot stay fixed per iteration.
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Figure 1: "What evolves: prompt policies (tool use, tone, structure); What stays fixed per iteration: base LLM + content snapshot." Section 2.2: "a population of candidate prompts evolves through selection, crossover, and mutation, evaluated each generation against task-specific metrics; only the strongest survive into the next iteration."
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; learned judge
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: semi-automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 2 generations reported in the auto-prompt simulation (Table 2); the production outer optimization loop runs weekly
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: In a two-week production A/B test the self-evolved workflow raised QA self-serve 33.7%->42.7% (+9.0 pp), cancellation self-serve 61.9%->66.6% (+4.8 pp) and routing accuracy 38.2%->68.8% (+30.6 pp); offline the full agent cut hallucination from 4.8-6.2% to <0.1% and auto-prompt accuracy rose 62.6%->68.0% over two generations.
+
+# Failures and limitations: as reported in the paper
+limits: Closed-loop fitness depends on LLM-as-judge evaluators (GPT-4.1); evolution cycles cost hours to days; the online study is a single two-week A/B on one enterprise deployment; the online treatment bundles auto-prompt + agent-invoked RAG + evaluator-driven iteration so per-component contribution is not isolated; response quality is bounded by retrieval coverage; the multilingual stress test is limited to English-Chinese; depends on closed-source models (not reproduced end-to-end with open ones).
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: high
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R: Section 2.2 and Figure 1 (object is the system prompt; optimizer and base LLM fixed) => R1. Feedback: Section 2.4 (rule-based + LLM judgments) and Section 4.1 (judge GPT-4.1 differs from generator GPT-4o-mini => learned judge; ground-truth intent labels in Table 2 => automated evaluation). Loop: Section 3 (gated/staged promotion => semi-automatic). Accumulation: Algorithm 1 and Figure 2 (population + elites + versioned artifact registry => open-ended population or archive). Rounds: Table 2 (2 generations) and Section 3 ("runs weekly"). Cost: Section 3 ("one end-to-end evolution cycle takes hours to days"); one fitness evaluation not separately timed; the final online A/B verification itself took two weeks. Reversibility: Section 3 (rollback to prior versioned artifact); note the loop also runs on live production traffic so a shipped bad prompt touches real users before rollback (retryable-at-a-cost reading). Evidence: in-task (same support task, author-run). Claim: "self-evolving" (self-improvement); recursion not claimed. Tags: domain 4 (experimental task = deployed support); domain 0 not added because what changes is a prompt (R1), not the agent's scaffold/code/improvement process. Open question: whether evolving the agent's own system prompt counts as self-reference (R1) or an external-artifact optimizer (R0).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does evolving the agent's own system prompt count as self-reference (R1), or is this an optimizer improving an external artifact (R0)?** (affects: self-reference depth; see Section 2.1-2.2, Figure 1, Algorithm 1)
+     - Option A: R1. Evidence: The evolved object is the deployed agent's own system prompt, which conditions it at inference ("the agent is conditioned by a system prompt from the Automatic Prompt Engine", Section 2.1); R1 is defined as "Prompts, memory, skill and tool libraries", and the improved prompt is reused by the same production agent and carried across generations.
+     - Option B: R0. Evidence: annotation-rules.md borderline: "An optimizer iteratively optimizes prompts, code or molecules, and the optimizer itself does not change => R0." The Auto-Prompt engine is a fixed, separate optimizer and the paper repeatedly calls prompts "versioned artifacts" (Section 3).
+     - **Recommendation: A.** The prompt here is the agent's own policy (not a deliverable detached from a persistent agent), it feeds back into the same agent, persists as elites, and is reused in production — matching the R1 "prompts/memory" definition. Choose R0 if the confirmer reads the fixed Auto-Prompt engine optimizing a "versioned artifact" prompt as the external-optimizer borderline; under R0 the paper is still included as an R0 borderline (closed loop).
+     - Annotator's choice: A (R1).
+
+  2. **Should the paper be included in the list?** (affects: inclusion; see Whole paper; criteria in annotation-rules.md)
+     - Option A: include. Evidence: Meets closed loop (inner+outer loops, Section 2.1), self-reference (evolves the agent's own system prompt), and accumulation (elites survive generations; versioned-artifact registry, Figure 2).
+     - Option B: include as R0 borderline case. Evidence: If the self-reference reading is rejected (R0), only the closed-loop criterion is clearly met, which annotation-rules.md calls an R0 borderline case.
+     - **Recommendation: A.** Under either R reading the paper belongs in the list; it is the first real-world deployed-service-agent example of prompt-level self-evolution. Pick option B only if the confirmer settles on R0.
+     - Annotator's choice: A (include).
+
+  3. **Is the self-evolution loop fully automatic or semi-automatic?** (affects: loop automation; see Section 3 ("Optimization cadence", "Deployment learnings"))
+     - Option A: semi-automatic. Evidence: "Candidate prompts and retrieval configurations are promoted only after offline regression checks and staged rollout"; "gated promotion of improvements"; staged rollout in greenfield workflows before broader deployment.
+     - Option B: fully automatic. Evidence: The genetic search runs automatically each generation (Algorithm 1) and "typically runs weekly and can also be triggered by content refreshes or detected regressions" without a person in the search loop.
+     - **Recommendation: A.** The GA optimization itself is automated, but promotion to production is gated and staged, which reads as people stepping in at fixed deployment points (semi-automatic). Choose fully automatic if the confirmer judges the search loop in isolation and treats gating as outside the improvement loop.
+     - Annotator's choice: A (semi-automatic).
+
+  4. **Which accumulation pattern fits the auto-prompt engine?** (affects: accumulation; see Algorithm 1, Section 2.2, Figure 2)
+     - Option A: open-ended population or archive. Evidence: Population of size N with elite size K, parents sampled and recombined by crossover (Algorithm 1), plus a "Versioned Artifacts Registry" (Figure 2) — a maintained population, not a single line of descent.
+     - Option B: multi-generation single lineage. Evidence: Each optimization run uses a fixed number of generations G and returns a single best prompt p* (Algorithm 1 line 22); production ships one prompt at a time.
+     - **Recommendation: A.** Crossover between multiple parents and an elite-preserving population make this population-based rather than a single lineage. Choose multi-generation single lineage if the confirmer weights the fixed-G, single-winner output over the within-run population.
+     - Annotator's choice: A (open-ended population or archive).
+
+  5. **What verification cost should be recorded?** (affects: verification cost; see Section 3 ("Optimization cadence") and Section 5)
+     - Option A: hours. Evidence: "One end-to-end evolution cycle takes hours to days depending on dataset size and fitness-evaluation budget" — the lower bound of the reported cycle time.
+     - Option B: days to weeks. Evidence: Same sentence gives "hours to days" (upper end = days); and the trustworthy real-world signal (the A/B test) "concluded after two weeks" (Section 5).
+     - Option C: not reported. Evidence: The paper times a full evolution cycle, not one single fitness evaluation, which is the quantity the field defines.
+     - **Recommendation: A.** The only reported figure for the improvement loop is "hours to days" per cycle; I take the lower bound since a single in-loop fitness evaluation is faster than a full cycle. Choose days-to-weeks if the confirmer anchors on the two-week online validation, or not reported if they require a per-evaluation figure.
+     - Annotator's choice: A (hours).
+
+  **Comparison with the existing list:** No existing paper has subfield "Deployed service agents"; this would be the first. Closest by mechanism: P041 AlphaMemo (domain 4 Economics and finance, R1, reuses edit-level experience in a mutate-backtest-admit loop) — consistent in being an R1, domain-4, automated-evaluation self-evolving agent. Also related: the cited PromptBreeder is R4 (it also evolves its mutation prompts); this paper evolves only task prompts, not the mutation operators, so it sits below that at R1. ADAS (P002) is R0 because its meta agent designs external agents that never feed back — here the evolved prompt does feed back into the same agent, which is why I lean R1 rather than R0. Annotations are consistent with how R1 prompt/experience-library agents are treated.
+
+  **Signals useful for the survey:** Gap between claim and evidence: claims "self-evolving" and strong real-world lift, but authors concede the online treatment bundles auto-prompt + RAG + evaluator-driven iteration so the marginal contribution of the self-evolution component is not isolated ("Online component attribution"), and the offline auto-prompt gain is small (62.6%->68.0% over just two generations on N=30). Reported failure modes / weaknesses useful for the survey: closed-loop fitness depends on an LLM judge whose variance/bias is acknowledged ("Evaluator dependence"); a polluted vector index once required hours-long reindexing with fallback redirection; quality is capped by retrieval coverage; single two-week, single-tenant evaluation. Possible counterexample angle: this is prompt-level self-evolution with a fixed optimizer and base model, so it is a conservative, safety-gated form of RSI rather than open-ended self-modification.
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
