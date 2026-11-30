@@ -1,0 +1,115 @@
+# Annotation for the paper recommended in issue #123. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: ConRFT: A Reinforced Fine-tuning Method for VLA Models via Consistency Policy
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2502.05450
+
+# First released, YYYY-MM
+date: 2025-02
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Robot skill acquisition
+
+# Task: what the system does in the experiments
+task: RL fine-tuning of an Octo-small VLA policy on 8 real-world Franka manipulation tasks (pick/place banana, spoon, bread; open drawer, toaster; insert wheel; hang Chinese knot)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights: the consistency-policy action head and the critic of the VLA model (visual encoder and transformer backbone kept frozen)
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Sec IV.B: "the VLA model is further fine-tuned online via the consistency policy through interacting with the real-world environment"; Limitations B: "fine-tuning only the action head network ... keeping the visual encoders and transformer backbone frozen" — RL updates the agent's own weights from self-generated transitions; the ConRFT algorithm is fixed.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: real-world experiment; human review
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: human-in-the-loop
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: Not reported as discrete rounds; per task about 80-120 online rollout trajectories over 45-90 min of online fine-tuning (offline stage uses 20-30 demonstrations)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: months or longer, or requires humans
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: retryable at a cost
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On 8 real-world Franka tasks (Octo-small VLA), HIL-ConRFT raises average success rate from 39.4% after offline fine-tuning to 96.3% after 45-90 min online fine-tuning (+144% over SFT), vs 65% HG-DAgger and 71.3% PA-RL, with 1.9x shorter episodes
+
+# Failures and limitations: as reported in the paper
+limits: Reward hacking of the binary success classifier (e.g. end-effector triggering false positives); sparse reward → slow learning and over-specialized policies that do not generalize; only the action head is fine-tuned while the visual encoder and backbone stay frozen, limiting perception refinement on unseen scenarios; inconsistent human corrections hurt supervised baselines (HG-DAgger)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback: online RL reward is a task-specific binary success classifier trained from human-labeled positive/negative demos (Sec V.A: "a binary classifier that gives binary feedback on whether the corresponding task is done successfully"; Limitations A), applied to real physical-robot rollouts (real-world experiment, Sec IV.B), plus human teleoperation corrections added to demo buffer D (human review, Sec IV.B); the classifier is a separate model, so 'learned judge' is a possible extra tag. Loop: human-in-the-loop — operator intervenes during online exploration and corrections become training data; humans also reset scenes (Sec V.A). Accumulation: single policy updated in place (multi-generation single lineage); no archive. Rounds: offline 20-30 demos, online ~80-120 trajectories/task over 45-90 min; no discrete self-improvement rounds. Evidence: in-task, 20 trials/task, authors' own; Table IV repeats on RoboVLM (Kosmos-2 1.6B, PaliGemma 3B) on the same tasks. Model: Octo-small on 7-DoF Franka (Sec V.A). Cost: Table I gives 15-90 min training time/task; real-robot evaluation needs human resets/interventions. R: only the consistency-policy action head and critic are updated; visual encoder and transformer backbone frozen (Limitations B); the ConRFT algorithm is fixed. Venue: arXiv v2 (14 Apr 2025), no venue line in PDF. Duplicate check: not in data/papers.tsv or data/pending/; a prior Chinese-vocabulary scratch draft exists in data/local/unconfirmed-papers.tsv (P099) and agrees with these values (it did not tag 'learned judge').
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does this paper belong in an RSI list, and if so as what?** (affects: inclusion; see Sec IV.B (online RL loop); Sec VI (no self-improvement claim); taxonomy note that a single robot policy is not tagged 0)
+     - Option A: include. Evidence: A closed online-RL loop improves the VLA policy's own weights from self-generated experience (Sec IV.B: "continuously gathers new transitions based on its current policy"), weights carried forward — closed loop + self-reference + accumulation, structurally like STaR (P001, R3).
+     - Option B: include as R0 borderline case. Evidence: ConRFT is a fixed RL procedure optimizing a policy; under the rule "an optimizer ... that does not change itself → R0," the policy is an external artifact, leaving only the closed loop.
+     - Option C: exclude. Evidence: It is standard human-in-the-loop online RL fine-tuning of one robot policy, claims no self-improvement, and much of the gain comes from human corrective demonstrations rather than the system improving itself.
+     - **Recommendation: A.** The mechanism (self-generated experience improving the agent's own weights, carried into later steps) matches how STaR (P001) was admitted at R3, and domain 3 already has a 'Robot skill acquisition' subfield. Choose 'exclude' if the maintainers treat RL policy training as out of scope; choose R0 borderline if they view the policy as an external artifact optimized by a fixed procedure.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is updating the VLA policy's weights self-reference (R3), or optimizing an external artifact (R0)?** (affects: self-reference depth; see Sec IV.B; Limitations B (only action head + critic updated))
+     - Option A: R3. Evidence: The VLA policy IS the agent that acts; RL updates its weights (action head + critic) from its own rollouts, matching STaR's weight self-improvement (R3).
+     - Option B: R0. Evidence: The ConRFT algorithm is fixed and only optimizes a policy; by the "fixed optimizer → R0" rule the policy can be read as an external artifact.
+     - **Recommendation: A.** For an embodied agent the policy is the system, so improving its weights is self-reference → R3, consistent with P001. Pick R0 if the maintainers consistently treat a trained policy as an external artifact separate from the improving system; the prior scratch draft also used R3.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the online loop human-in-the-loop or semi-automatic?** (affects: loop automation; see Sec IV.B (HIL interventions added to buffer D); Sec V.A (human resets))
+     - Option A: human-in-the-loop. Evidence: Sec IV.B: a human operator intervenes throughout online exploration and "These human corrections are added to the demo buffer D" — corrections are part of the training signal, not a one-off.
+     - Option B: semi-automatic. Evidence: Interventions are triggered only at unsafe/stuck moments and humans reset scenes at episode boundaries, which could be read as stepping in at fixed points.
+     - **Recommendation: A.** The corrections become training data (part of the feedback signal), which the rules define as human-in-the-loop. Choose semi-automatic only if the confirmer judges interventions as occasional fixed-point oversight rather than a continuous part of the signal.
+     - Choice: A (human-in-the-loop). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Which feedback sources drive the loop — should the learned reward classifier be tagged?** (affects: feedback source; see Sec IV.B (real-world rollouts, human corrections); Sec V.A + Limitations A (binary reward classifier))
+     - Option A: real-world experiment; human review. Evidence: Policy learns from physical-robot interaction (real-world experiment) with human corrections added to the buffer (human review); matches the prior scratch draft.
+     - Option B: real-world experiment; human review; learned judge. Evidence: The scalar RL reward is a separate trained binary success classifier (Limitations A: "a task-specific binary classifier to calculate the reward"), which fits 'learned judge'.
+     - **Recommendation: A.** Real-world experiment and human review are unambiguous and match the maintainer's prior draft. Add 'learned judge' if the confirmer counts the binary reward classifier (a distinct model prone to reward hacking) as an in-loop scoring source — a reasonable reading that also sets reliability to the weakest source.
+     - Choice: A (real-world experiment; human review). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What is the verification cost of one trustworthy evaluation?** (affects: verification cost; see Table I (15-90 min training/task); Sec V.A (human resets); Sec IV.B (per-step automated reward))
+     - Option A: months or longer, or requires humans. Evidence: Real-robot trials need human resets and continuous intervention, so a trustworthy success evaluation requires humans.
+     - Option B: seconds to minutes. Evidence: The automated binary reward is computed per step at 10Hz and one episode lasts ~10-12 s, so a single evaluation signal is fast.
+     - **Recommendation: A.** Physical-robot evaluation with mandatory human resets/interventions is the survey-relevant cost → 'requires humans'. Choose 'seconds to minutes' if the confirmer scores only the automated per-episode reward and treats human resets as operational overhead rather than part of verification.
+     - Choice: A (months or longer, or requires humans). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar in the canonical list is P001 STaR (R3; automated evaluation; fully automatic; multi-generation single lineage): both improve the agent's own weights from self-generated data, so R3 and multi-generation single lineage are consistent. Differences: STaR is fully automatic and explicitly claims self-improvement, whereas ConRFT is human-in-the-loop and does not claim it, and its feedback comes from real-world robot interaction + human corrections (vs STaR's automated answer-matching). No existing domain-3/robotics rows exist for direct calibration; a prior maintainer scratch draft in data/local/unconfirmed-papers.tsv (P099) agrees with R3, tags 3, Robot skill acquisition, object = action head + critic weights, feedback = real-world experiment; human review, loop = human-in-the-loop, claim = not claimed, evidence = in-task.
+
+  **Signals useful for the survey:** No claim gap (authors do not claim self-improvement/RSI). Reported failures useful for the survey: reward hacking of the learned binary reward classifier under distribution shift (end-effector positioned to trigger false positives); over-specialized reward-driven policies that do not generalize; frozen visual encoder/backbone limiting perception refinement on unseen scenes; inconsistent human corrections degrading supervised baselines (HG-DAgger drops on contact-rich tasks). Good example of a human-in-the-loop, real-world-verified, weight-level improvement loop at the shallow end of 'self' (standard online RL), useful as a contrast to fully-autonomous R3 self-training like STaR.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
