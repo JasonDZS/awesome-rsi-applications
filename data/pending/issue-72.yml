@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #72. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: AgentCourt: Simulating Court with Adversarial Evolvable Lawyer Agents
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2408.08089
+
+# First released, YYYY-MM
+date: 2024-08
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 4
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Law
+
+# Task: what the system does in the experiments
+task: LLM lawyer agents alternately play plaintiff and defendant in simulated civil-court debates over 1,000 real cases, evolving three legal knowledge bases, then answer courtroom-dialogue questions and debate against baselines
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The lawyer agent's three retrievable knowledge bases: a legal-provisions (regulations) memory, a debate-experience base, and a case library; the base GPT-4o-mini weights are unchanged
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.3: "K = {R, E, C}" with R the regulations memory, E the experience base, C the case library, evolved by "Kt+1 = fevolve(Kt, Gt)"; Section 3.1: "DL(st) = fLLM(st, Kt)", i.e. the lawyer agent retrieves from the knowledge bases at decision time; Section 4.2: the gains are achieved "without requiring additional model parameters or extensive pre-training", so the base model (GPT-4o-mini) is not changed. What grows is a memory/experience library the agent itself calls later -> R1
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 1000 cases (also variants evolved on 200 and 500 cases)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: On CourtBench the self-evolved GPT-4o-mini-1000 scores 64.52% vs 52.42% for base GPT-4o-mini and 58.06% for GPT-4o-mini+RAG, approaching GPT-4o's 66.13% (Table 1); abstract reports a 12.1% improvement over the original lawyer agents
+
+# Failures and limitations: as reported in the paper
+limits: Token-generation speed (~3,361 tokens/round) and API latency limit real-time use; professional-knowledge gains narrow/plateau after ~500 cases (Figure 3); the framework is confined to a structured civil-law setting and may not generalize across jurisdictions; outputs require review by qualified lawyers and are not legal advice
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Sources by field: R1 -> Section 3.1/3.3/4.2 (knowledge bases retrieved by the agent; weights unchanged). feedback self-evaluation -> Section 3.3.2 (reflection/observation functions run by the same GPT-4o-mini; no external gating signal; all knowledge is appended/refined, none discarded by a metric). loop fully automatic -> Algorithm 1, Section 4.1 (7-day run); humans only curate the 1,000-case dataset (Appendix D). accumulation single lineage -> Algorithm 1 lines 15-18 (one evolving K across cases). rounds -> Section 4.1 (1,000 cases; 200/500 variants in Figure 3). cost -> Section 4.1 reports 7 days for the full 1,000-case run and human-lawyer assessment of 40 cases, but no per-evaluation time -> not reported. evidence cross-task -> Appendix G Table 8 (LawBench transfer), plus CourtBench (Table 1) and human/LLM win-tie-loss (Figure 2), all authors' own. claim -> title/abstract wording ("adversarial evolution", "self-evolution"). Models: all agents GPT-4o-mini; GPT-4o-mini used as the automated evaluator (Section 4.1). Open question: the in-loop feedback is pure self-reflection with no verification gate, so there is no mechanism to discard bad knowledge entries. First domain-4 (Law) paper in the list; the courtroom is a social simulation, so "Social simulation" could be added as a second subfield (raised for maintainers).
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does AgentCourt belong in the list, and as a full inclusion or an R0 borderline case?** (affects: inclusion; see Section 3.3 (knowledge evolution), Algorithm 1, inclusion criteria)
+     - Option A: include. Evidence: The agent generates debate/reflection candidates, grows three knowledge bases it later retrieves from (self-reference), and reuses them across 1,000 cases (accumulation) -> all three criteria met.
+     - Option B: include as R0 borderline case. Evidence: If the knowledge bases are viewed as an external RAG store rather than part of the agent, only the closed loop is clearly met -> R0 borderline.
+     - Option C: exclude. Evidence: There is no explicit evaluate-and-select step; knowledge only accumulates via self-reflection, so the 'closed loop' is weak.
+     - **Recommendation: A.** The three knowledge bases are the agent's own retrieved memory/experience libraries (DL(st)=fLLM(st,Kt)) and drive later cases, satisfying self-reference and accumulation, not just a closed loop; choose R0 borderline only if a reviewer treats the bases as external artifacts.
+     - Annotator's choice: A (include).
+
+  2. **Is the self-reference depth R1 (the agent's own memory/experience libraries) or R0 (external RAG artifacts)?** (affects: self-reference depth; see Section 3.1 (DL(st)=fLLM(st,Kt)), Section 3.3 (K={R,E,C}), Section 4.2 (weights unchanged))
+     - Option A: R1. Evidence: The rules map "a growing tool, skill or experience library" to R1; here the lawyer agent retrieves from its own evolving legal-provisions/experience/case bases, and no model parameters are changed (Section 4.2).
+     - Option B: R0. Evidence: If the knowledge bases are read as a separate retrieval database the agent queries (like GPT-4o-mini+RAG), they could be called external artifacts -> R0.
+     - **Recommendation: A.** The bases are built, refined and consulted by the same agent across the loop and are explicitly its evolving knowledge (not a fixed external corpus), matching the R1 'experience library' case; the weights are frozen so it is not R3. Pick R0 only if the bases are judged external.
+     - Annotator's choice: A (R1).
+
+  3. **What is the in-loop feedback source — self-evaluation only, or also simulation?** (affects: feedback source; see Section 3.3.2 (Eself, Eadv), Section 3.1 (agents are GPT-4o-mini))
+     - Option A: self-evaluation. Evidence: All knowledge is produced by the same GPT-4o-mini reflecting on its own and the opponent's dialogue (freflect, fobserve); no external metric decides what is kept.
+     - Option B: self-evaluation; simulation. Evidence: The experience is generated inside a simulated courtroom (a social simulation), and the judge renders a verdict each case, which could be counted as a simulation signal.
+     - **Recommendation: A.** The deciding signal is the model's own reflection, not a simulation-computed reward (the verdict is part of the dialogue, not used to gate learning), so self-evaluation alone is most faithful; add 'simulation' if the confirmer counts the social-simulation environment and judge verdict as a feedback signal.
+     - Annotator's choice: A (self-evaluation).
+
+  4. **Is the evidence strength cross-task or in-task?** (affects: evidence strength; see Table 1 (CourtBench), Figure 2 (debate win rates), Appendix G Table 8 (LawBench))
+     - Option A: cross-task. Evidence: The court-debate-evolved model also improves on LawBench static legal-knowledge tasks (Table 8), a benchmark not used for tuning.
+     - Option B: in-task. Evidence: CourtBench and the win-tie-loss debates measure the same courtroom-reasoning capability the agents were evolved on, with all evaluations run by the authors.
+     - **Recommendation: A.** The LawBench transfer (different task format, not used for tuning) supports cross-task; it is author-run so not independently verified. Choose in-task if the confirmer treats all legal benchmarks as one task and discounts the modest LawBench gains.
+     - Annotator's choice: A (cross-task).
+
+  5. **What verification cost should be recorded?** (affects: verification cost; see Section 4.1 (7-day run; human-lawyer assessment of 40 cases))
+     - Option A: not reported. Evidence: No time is given for obtaining one trustworthy evaluation; only the full 1,000-case run (7 days) and the fact that 40 cases were assessed by lawyers are reported.
+     - Option B: months or longer, or requires humans. Evidence: The only trustworthy quality signal (vs self/LLM scoring) is the professional-lawyer evaluation, which requires humans.
+     - **Recommendation: A.** The rules forbid inferring cost; the paper gives no per-evaluation time and the in-loop signal is cheap self-reflection, so 'not reported' is safest. Pick 'requires humans' if the confirmer anchors cost to the final professional-lawyer evaluation.
+     - Annotator's choice: A (not reported).
+
+  6. **Is accumulation a single evolving lineage or an open-ended archive?** (affects: accumulation; see Algorithm 1 lines 15-18, Section 3.3)
+     - Option A: multi-generation single lineage. Evidence: One set of knowledge bases is continuously refined (Rt->Rt+1, etc.) across cases; there is one evolving agent, no competing population or selection.
+     - Option B: open-ended population or archive. Evidence: The knowledge bases are append-and-refine stores of many entries, which resembles a growing archive.
+     - **Recommendation: A.** There is a single agent and a single evolving knowledge set with no population-level selection among candidates, so single lineage fits; choose archive only if the confirmer emphasizes the growing library of stored entries over the single-agent lineage.
+     - Annotator's choice: A (multi-generation single lineage).
+
+  **Comparison with the existing list:** No paper in the current list is in the legal/social-sciences domain, so there is no close domain match; AgentCourt would be the first domain-4 (Law) entry. By mechanism: (1) P003 (AI Scientist, R0, feedback includes self-evaluation) shares the self-evaluation signal — consistent with recommending self-evaluation here. (2) P005 (A Self-Improving Coding Agent, R2) and P002 (ADAS, R0) both accumulate in an archive and use automated evaluation to gate selection; AgentCourt differs in that its accumulation is a growing memory/experience library with no evaluate-and-select gate, placing it at R1 — one level below P005's R2 (scaffold/code) and distinct from ADAS's R0 (external agent archive). (3) Cited but not listed: Agent Hospital (MedAgent-Zero) is the closest analogue — evolvable medical agents accumulating experience through simulation; if that is added later it should be annotated consistently (R1, self-evaluation/simulation).
+
+  **Signals useful for the survey:** Claim-vs-evidence gap: the paper claims "state-of-the-art" self-evolution, but the headline win-tie-loss results (Figure 2) and the CourtBench benchmark are the authors' own human/LLM judgments, with no independent verification; the strongest objective transfer (LawBench, Table 8) is modest. Reported failure/limit: professional-knowledge gains narrow sharply from the 200- to the 500-case variant and appear to plateau (Figure 3), suggesting diminishing returns of the accumulation loop. Structural risk for the survey: the loop has no selection or verification gate — knowledge is only appended/refined by self-reflection — so there is no mechanism to discard incorrect entries (possible knowledge drift), a useful counterpoint to loops with automated or formal verification. Taxonomy note: the courtroom is a social simulation, so "Social simulation" could be a second subfield alongside "Law" (for maintainers to decide).
+
+  _Drafted with Claude Code (paper-reading skill); each point above was decided by the annotator._
