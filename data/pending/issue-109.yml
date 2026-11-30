@@ -1,0 +1,114 @@
+# Annotation for the paper recommended in issue #109. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Self-Rewarding Language Models
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2401.10020
+
+# First released, YYYY-MM
+date: 2024-01
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Data and weight self-adaptation
+
+# Task: what the system does in the experiments
+task: Self-alignment of Llama 2 70B: the model generates new instruction prompts and candidate responses, scores them with LLM-as-a-Judge, forms preference pairs and retrains via Iterative DPO, over 3 iterations
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Model weights (via DPO) of a single model that is both the policy and its own reward model; trained iteratively on self-generated, self-scored preference pairs
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R3
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 2.4: "M2: Initialized with M1, then trained with AIFT(M1) data using DPO ... M3: Initialized with M2, then trained with AIFT(M2) data using DPO"; Section 2.2: "Using the model we have trained, we can make it self-modify its own training set." The improvement mechanism is a weight update via DPO (R3); the judge prompt (Figure 2), prompt generation and pair-selection rule are fixed. Note the paper's R4-flavored claim that the reward model itself improves (Section 3.2.2: "performing a round of self-reward training improves the ability of the model at providing self-rewards for the next iteration"), but this improvement is a consequence of the same weight update under a fixed judge prompt, not a change to the improvement procedure
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 3 iterations (M1, M2, M3)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On AlpacaEval 2.0 the win rate over GPT-4 Turbo rises across iterations 9.94% (M1) -> 15.38% (M2) -> 20.44% (M3), surpassing Claude 2 (17.19%) and GPT-4 0613 (15.76%); reward-model pairwise agreement with humans rises 78.7% -> 80.4% -> 81.7%
+
+# Failures and limitations: as reported in the paper
+limits: Only 3 iterations in a single setting and improvement likely saturates (Section 6); generation length grows each iteration (M1 1092 -> M3 2552 chars), a possible length/quality confound; reward-hacking not studied and no safety evaluation (Section 6); math/code & reasoning barely improve (Figure 4, Table 2); some NLP benchmark scores drop slightly, an "alignment tax" (Table 3, Section 3.2.1)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback source: Section 2.2-2.3, self-evaluation via LLM-as-a-Judge with a fixed additive 5-point prompt (Figure 2); scores averaged over 3 samples; N=4 candidates, winning=highest, losing=lowest. Loop automation: Sections 2.2-2.4; prompts in the main experiments come from a fixed ChatLlama 70B, while responses and rewards come from the model being trained (footnote 1); Appendix A.5 shows the trained model can also generate the prompts. Accumulation: Section 2.4 / 3.1.3, single lineage M1->M2->M3 with growing AIFT data. Rounds: 3 (Section 6). Cost: not reported. Evidence: Section 3.2, in-task (AlpacaEval/MT-Bench are the tuned capability; NLP tasks do not improve; all evals by authors with GPT-4 judge, not independent). R: Section 2.4 (weight update, R3); the paper's thesis that reward-modeling ability improves (Section 3.2.2, 5 "virtuous circle") is the R4-flavored argument but the improvement procedure and judge prompt are fixed. Claim: title/abstract, self-improvement, not "recursive". Open questions for the confirmer are in review_points.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Is the self-reference depth R3 (weights only) or R4 (the improvement process itself improves, because the model's own reward model gets better across iterations)?** (affects: self-reference depth; see Section 2.4 (model sequence / weight update), Section 3.2.2 and Section 5 (reward-modeling ability improves; "virtuous circle"), Figure 2 (fixed judge prompt))
+     - Option A: R3. Evidence: What physically changes each iteration is the model weights via DPO (Section 2.4: "M2: Initialized with M1 ... trained ... using DPO"). The self-instruction pipeline, the pair-selection rule and the LLM-as-a-Judge prompt (Figure 2) are all fixed; the judge improves only as a side effect of the same weight update, not because the improvement procedure is modified.
+     - Option B: R4 (limited to the reward model). Evidence: Section 3.2.2: "performing a round of self-reward training improves the ability of the model at providing self-rewards for the next iteration"; Section 5 frames this as "a kind of virtuous circle". The part of the loop that generates the training signal (the reward model) is itself improved, which the annotation rules list as an R4 case ("the part that generates improvements is improved").
+     - **Recommendation: A.** Recommend R3: the rules reserve R4 for changing the improvement logic/code/process, and here that logic (DPO, prompt generation, selection, judge prompt) is fixed - only weights change, and the judge is the same weights under a fixed prompt. This matches how DGM (P006) was denied R4 because its exploration process is fixed. Choose R4 (limited to the reward model) if the confirmer judges that improving the feedback signal itself - the paper's central claim - is enough to count as improving the improvement process, even without any code/process change.
+     - Choice: A (R3). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Is the evidence in-task or cross-task?** (affects: evidence strength; see Section 3.2.1 (AlpacaEval 2.0, MT-Bench, Figure 4), Section 3.2.1/Table 3 (NLP benchmarks))
+     - Option A: in-task. Evidence: The gains are on general instruction following (AlpacaEval 2.0 win rate, MT-Bench), the capability the loop tunes; on genuinely different tasks (ARC, GSM8K, MMLU, NQ in Table 3, and math/reasoning in Figure 4) there is no improvement, and all evaluations are the authors' own (GPT-4 judge).
+     - Option B: cross-task. Evidence: The training data is self-generated from Open Assistant seed prompts, whereas AlpacaEval 2.0 and MT-Bench are separate benchmarks never used for tuning, and improvement is shown on both (AlpacaEval 9.94%->20.44%; MT-Bench 6.78->7.25).
+     - **Recommendation: A.** Recommend in-task: the improvement is confined to the general instruction-following capability being optimized, and the paper's own breakdown shows it does not transfer to other task types (math, reasoning, NLP benchmarks). Choose cross-task if the confirmer treats AlpacaEval/MT-Bench as distinct benchmarks from the self-generated training distribution; it cannot be "independently verified" since all evaluations were run by the authors.
+     - Choice: A (in-task). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Does the paper belong in the list, and does it meet all three inclusion criteria?** (affects: inclusion; see Figure 1, Section 2.2-2.4)
+     - Option A: include. Evidence: Closed loop (generate->self-judge->DPO->next model), self-reference (the model's own weights and its own reward model are improved), and accumulation (M1->M2->M3 single lineage with growing data) are all present.
+     - Option B: include as R0 borderline case. Evidence: If one argued the only thing improved is external training data, it would meet just the closed loop; but the data feeds a weight update to the same model, so this reading is weak.
+     - **Recommendation: A.** Recommend include: all three criteria are clearly met and the system improves its own weights and self-judge, well beyond an R0 borderline. The R0 reading does not hold because the improved artifact is the model itself, not an external one.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is accumulation multi-generation single lineage or single round?** (affects: accumulation; see Section 2.4 (model sequence), Section 3.1.3 (AIFT data sizes))
+     - Option A: multi-generation single lineage. Evidence: Section 2.4: a single chain M1->M2->M3, each model initialized from and trained on data produced by the previous one (3,964 then 6,942 preference pairs, Section 3.1.3).
+     - Option B: single round. Evidence: Only three iterations are run, and the headline comparisons are M1/M2/M3 vs the SFT baseline; one could read each DPO run as a one-shot fine-tune.
+     - **Recommendation: A.** Recommend multi-generation single lineage: iterations are explicitly chained (M3 builds on M2 builds on M1) and are the paper's core contribution. Single round would only apply if the improvements were not carried forward, which they are.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Should verification cost be 'not reported' or 'seconds to minutes'?** (affects: verification cost; see Method (Section 2.2-2.3, the self-judge), Section 3.1.3 (training details))
+     - Option A: not reported. Evidence: The paper gives no wall-clock time for scoring a candidate or for a training iteration; the annotation rules say not to infer cost from the kind of evaluator.
+     - Option B: seconds to minutes. Evidence: One evaluation is a single LLM forward pass by the model acting as judge (Section 2.2, scores averaged over 3 samples), which is inherently seconds to minutes.
+     - **Recommendation: A.** Recommend not reported, following the rule against inferring cost from the evaluator type (consistent with P001 STaR). Choose seconds to minutes only if the confirmer accepts that an LLM forward-pass judge is self-evidently in that range.
+     - Choice: A (not reported). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar is P001 STaR (R3, automated evaluation, in-task, multi-generation single lineage): both iteratively fine-tune a model on its own self-generated data. Consistent with annotating this paper R3 as well. Key difference: STaR's keep/discard signal is the ground-truth answer (automated evaluation, an external check), whereas Self-Rewarding's signal is the model judging itself with no ground truth (self-evaluation), and the judge improves across iterations - a genuine R4-flavored property that STaR lacks, hence the R3-vs-R4 check point. P003 (The AI Scientist) also uses self-evaluation inside its loop but is R0 (external artifacts); P005/P006 are R2 agent-code self-editing. Evidence annotation (in-task) matches P001 and P005.
+
+  **Signals useful for the survey:** Useful survey signals: (1) Claim-vs-evidence gap - the paper frames an open-ended "virtuous circle" with superhuman potential but runs only 3 iterations and concedes improvement "likely saturates". (2) A confound the authors flag: response length grows sharply each iteration (M1 1092 -> M3 2552 chars) alongside a known length/quality correlation, and reward-hacking is explicitly not studied. (3) The reward model (the in-loop feedback source) improving across iterations is a clean, weight-based example of the improvement signal itself strengthening - relevant to how the survey draws the R3/R4 boundary. (4) Gains are concentrated in non-reasoning categories; math/code/reasoning and other NLP tasks show little or negative change (alignment tax), a counterpoint to broad self-improvement claims. (5) No safety evaluation, which the authors list as needed future work.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
