@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #78. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Reflexion: Language Agents with Verbal Reinforcement Learning
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2303.11366
+
+# First released, YYYY-MM
+date: 2023-03
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;1;3
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Software engineering
+
+# Task: what the system does in the experiments
+task: Language-agent trial-and-error learning across sequential decision-making (AlfWorld), reasoning QA (HotPotQA), and code generation (HumanEval, MBPP, LeetcodeHardGym)
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Episodic long-term memory of verbal self-reflections appended to the agent's context; no weight updates
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R1
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Abstract: "We propose Reflexion, a novel framework to reinforce language agents not by updating weights, but instead through linguistic feedback ... maintain their own reflective text in an episodic memory buffer to induce better decision-making in subsequent trials." Section 3 Memory: "outputs from the Self-Reflection model are stored in long-term memory." Only memory content changes, so R1 (prompts/memory), not R2+
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation; self-evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: AlfWorld up to 12 trials; HotPotQA retried until 3 consecutive failed attempts; programming bounded (max memory 1-3)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: not claimed
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: Reflexion improves AlfWorld by an absolute 22% (130 of 134 tasks solved), HotPotQA by 20%, and reaches 91% pass@1 on HumanEval Python vs 80% for GPT-4
+
+# Failures and limitations: as reported in the paper
+limits: Fails on WebShop (local minima, no improvement over 4 trials, unhelpful reflections); relies on LLM self-evaluation with no formal success guarantee; flaky self-generated tests cause false positives (MBPP Python 77.1% below 80.1% baseline); memory is a bounded sliding window; test-driven setup struggles with non-deterministic/impure/parallel functions; can get stuck in non-optimal local minima
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback sources: HotPotQA exact-match grading (Section 4.2), AlfWorld environment completion signal plus LLM binary self-classification and a hand-written heuristic (Section 4.1), programming self-generated unit tests executed by a compiler/interpreter (Section 4.3) -> automated evaluation; self-evaluation. Loop (Section 4.1 "fully autonomous"): fully automatic; humans only provide few-shot trajectory examples before the run (Section 4.1: "we provide two domain-specific few-shot trajectories"). Accumulation (Section 3): reflections appended to a bounded memory (Omega usually 1-3) and reused across trials; single agent lineage, not a population/archive; memory resets per task. Rounds: AlfWorld 12 trials (Section 4.1), HotPotQA retried to 3 consecutive failures (Section 4.2), programming bounded. Cost: not reported (no timing). Reversibility: text memory + isolated code execution (Section 8). Claim: body uses "self-improvement" (Section 3) though title/abstract say "Verbal Reinforcement Learning." Evidence: in-task, authors' own evaluations. Venue: PDF says "Preprint. Under review."; widely cited as NeurIPS 2023 (verify). Open question: HotPotQA reasoning QA has no clean 1-4 domain; AlfWorld has no clean domain-3 subfield.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Which domain tags and subfield(s) best fit a general agent self-improvement method whose experiments span code generation, embodied household decision-making (AlfWorld), and reasoning QA (HotPotQA)?** (affects: domain tags; see Section 4 (experimental tasks); domain/subfield table in references/annotation-rules.md)
+     - Option A: 0;1;3. Evidence: Method improves the agent's own memory and is domain-general (0); programming benchmarks = Engineering (1); AlfWorld is an embodied simulation, which the rules place in Physical and embodied systems (3); HotPotQA reasoning QA maps to no clean 1-4 domain and adds no tag
+     - Option B: 0;1. Evidence: If AlfWorld text-world decision-making is not treated as 'embodied', only programming (1) clearly maps to a domain beyond the domain-0 method identity
+     - Option C: 1;3. Evidence: If the reviewer judges that memory-only self-reference (R1) does not qualify for the AI-R&D tag 0, tag only the application domains
+     - **Recommendation: A.** The rules say to tag by the domain of the experimental tasks and explicitly place embodied agents in game/simulation environments in domain 3, and Reflexion's improved object is the agent's own memory in a domain-general method, which justifies tag 0; so 0;1;3. Choose 1;3 if the maintainers reserve tag 0 for scaffold/code/process-level self-reference (R2+). Separately, the subfield is awkward: 'Agent self-improvement' (0) fits, but there is no clean domain-3 subfield for AlfWorld and 'Software engineering' (1) also applies, so the maintainers should decide whether to add 'Software engineering' and/or use 'Cross-subfield', or raise a new embodied-decision-making subfield.
+     - Choice: A (0;1;3), agreed in Claude's second reading of the paper; **not yet checked by a human**.
+
+  2. **Do the authors claim self-improvement, or is it not claimed, judged by the title and abstract?** (affects: authors' claim; see Title; Abstract; Introduction; Section 3)
+     - Option A: self-improvement. Evidence: Section 3: self-reflection cues "assist the Actor in self-improvement"; Introduction: the agent "learns to optimize its own behavior"; the whole framing is reflecting on one's own failures to improve
+     - Option B: not claimed. Evidence: The title and abstract use "Verbal Reinforcement Learning" and "reinforce language agents through linguistic feedback," never the words self-improving/self-evolving
+     - **Recommendation: A.** The claim is best read as self-improvement: the agent reflects on its own past failures to improve its subsequent behavior, and the body uses the word 'self-improvement' explicitly. Choose 'not claimed' if the maintainers apply the rule strictly to the title/abstract wording, which frames the work as reinforcement learning rather than self-improvement. Neither reading supports 'RSI'.
+     - Choice: B (not claimed), agreed in Claude's second reading of the paper; **not yet checked by a human**.
+
+  3. **Is the accumulation 'multi-generation single lineage' or 'single round', given the bounded (1-3) sliding-window memory that resets per task?** (affects: accumulation; see Section 3 (Memory, The Reflexion process); Section 4)
+     - Option A: multi-generation single lineage. Evidence: A single agent iterates over multiple trials (up to 12 in AlfWorld), each appending a reflection and reusing accumulated reflections as context
+     - Option B: single round. Evidence: Memory is bounded to 1-3 experiences and reset between tasks, so little persists; some tasks effectively use one retained experience (programming max memory 1)
+     - **Recommendation: A.** Within a task the agent runs many trials that build on accumulated reflections, which is multi-generation along a single lineage, so 'single round' understates it. Choose 'single round' only if the reviewer treats the bounded/reset memory as too transient to count as accumulation across rounds.
+     - Choice: A (multi-generation single lineage), agreed in Claude's second reading of the paper; **not yet checked by a human**.
+
+  4. **Which feedback sources drive the loop across the three task families?** (affects: feedback source; see Section 1; Section 4.1 (AlfWorld); Section 4.2 (HotPotQA); Section 4.3 (programming))
+     - Option A: automated evaluation; self-evaluation. Evidence: HotPotQA exact-match grading and AlfWorld environment completion are automated; AlfWorld LLM binary classification and programming self-generated unit tests are self-evaluation by the same model
+     - Option B: automated evaluation. Evidence: All signals ultimately resolve to a scalar/binary pass-fail the loop consumes; unit tests and heuristics could be grouped as automated evaluation
+     - Option C: self-evaluation. Evidence: The paper's distinctive mechanism is self-evaluation (LLM self-classification, self-written unit tests); the headline programming and decision-making results rely on it
+     - **Recommendation: A.** Both appear: ground-truth exact-match/environment signals are automated evaluation, while LLM self-classification and self-generated unit tests are self-evaluation by the model being improved. List both. The hand-written AlfWorld heuristic has no clean taxonomy value and is noted rather than listed.
+     - Choice: A (automated evaluation; self-evaluation), agreed in Claude's second reading of the paper; **not yet checked by a human**.
+
+  5. **Does Reflexion belong in the list?** (affects: inclusion; see Abstract; Section 3; Algorithm 1)
+     - Option A: include. Evidence: Meets all three criteria at R1: closed loop (Algorithm 1), self-reference (improves the agent's own memory), accumulation (reflections appended and reused across trials)
+     - Option B: include as R0 borderline case. Evidence: Only if the reviewer judges the bounded, per-task-reset memory as not genuine accumulation/self-reference, leaving just the closed loop
+     - **Recommendation: A.** Reflexion clearly meets all three criteria at R1 and is a foundational verbal/memory self-improvement method, so include. The R0 borderline reading would only apply if the memory is deemed too transient to count as accumulated self-reference, which the per-trial append-and-reuse mechanism argues against.
+     - Annotator's choice: A (include).
+
+  **Comparison with the existing list:** Not currently in papers.tsv or data/pending/. Closest listed entries: P005 (SICA, R2, automated evaluation, fully automatic) and P003 (The AI Scientist, R0, automated evaluation; self-evaluation) share the self-evaluation/automated-evaluation feedback and fully-automatic loop. Reflexion sits lower on the self-reference ladder (R1, memory) than the R2-R4 agent-self-improvement papers (P004 Gödel R4, P005 SICA R2, P006 DGM R2) and, unlike those archive/code-editing systems, improves only the agent's episodic memory. Its in-task evidence and fully-automatic loop are consistent with how P003/P005 were annotated; it would be the list's first R1 memory-accumulation entry.
+
+  **Signals useful for the survey:** Gap between claim and evidence: framed as "verbal reinforcement learning"/self-improvement but shown only in-task, with no formal success guarantee and reliance on LLM self-evaluation. Reported failures useful for the survey: WebShop (Appendix B.1) shows no improvement over 4 trials and the agent stops producing useful reflections — a self-improvement method hitting a hard local minimum; flaky self-generated unit tests produce false positives so MBPP Python (77.1%) ends below the 80.1% baseline — an evaluator-gaming/weak-signal counterexample; memory is a bounded sliding window that resets per task, so accumulation is limited.
+
+  _Drafted with Claude Code (paper-reading skill) and checked in a second Claude reading of the paper. The field values and 4 of the points above were checked by Claude only, not by a person: the confirmer is the first human to check them against the paper._
