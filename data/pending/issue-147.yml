@@ -1,0 +1,121 @@
+# Annotation for the paper recommended in issue #147. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: MemEvolve: Meta-Evolution of Agent Memory Systems
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2512.18746
+
+# First released, YYYY-MM
+date: 2025-12
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement
+
+# Task: what the system does in the experiments
+task: Memory-augmented LLM agents (SmolAgent, Flash-Searcher, CK-Pro, OWL) solving deep-research and web-navigation QA on GAIA, WebWalkerQA, xBench-DeepSearch and TaskCraft; MemEvolve jointly evolves the memory-module code and the stored experience
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: The programmatic implementations of the agent's memory architecture - the Encode, Store, Retrieve and Manage modules - together with the experiential memory base they populate
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R2
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 4.2 (Design): a redesigned architecture is built by 'modifying only the permissible implementation sites within the modular interface', and variants 'differ in encoding strategies, storage rules, retrieval constraints, or management policies, yet all ... remain executable by the agent'; Section 1: 'MemEvolve evolves the programmatic implementations of these modules in a model-driven fashion'. The meta-evolution operator F (Diagnose-and-Design) is itself fixed, so the improvement process is not improved -> R2, not R4.
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: multi-generation single lineage
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: 3 (Kmax=3 meta-evolution iterations; K=1 survivor and S=3 descendants per round; inner loop over 60 task trajectories, 40 new + 20 reused)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: hours
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: cross-task
+
+# Main result: one sentence with numbers
+result: Integrated with Flash-Searcher+GPT-5-mini, MemEvolve raises pass@1 to 73.33 on GAIA (no-memory 69.09), 74.0 on xBench-DS (69.0) and 74.71 on WebWalkerQA (71.18); memory evolved on TaskCraft transfers cross-LLM (Kimi K2 +17.06% on WebWalkerQA) at API cost comparable to no-memory (0.085 vs 0.086 on GAIA)
+
+# Failures and limitations: as reported in the paper
+limits: Memory is 'not a panacea' and is bounded by the underlying agentic framework (Section 5.2); architectures evolved on TaskCraft are unlikely to transfer to fundamentally different task families such as embodied action (Section 5.3); re-implemented prior memory systems (ExpeL, DILU, Cheatsheet) give inconsistent or negative gains (Section 5.3); only Kmax=3 iterations with survivor budget K=1 and S=3 descendants are run (Section 5.1)
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: Feedback (Section 4.1): inner-loop fitness is f(tau)=(task success, token consumption, latency), summarized per candidate and Pareto-ranked by F; task success is measured automatically against reference answers, and EvolveLab 'supports exact string matching and flexible LLM-as-a-Judge' (Section 3.3), so a learned judge may additionally be in the loop on LLM-graded benchmarks. Loop (Section 4.1-4.2): Diagnose-and-Design F is model-driven with no human step -> fully automatic. Accumulation (Section 4.1, 5.1): non-dominated sorting keeps top-K=1 parent, expands to S=3 descendants; Kmax=3; inner-loop batch of 60 trajectories (40 new + 20 reused); Figure 6 shows a branching lineage from AgentKB to Riva/Cerebra (so population vs single-lineage is arguable). Cost: per-task delay reported (Table 3, ~300-800s), but total time to evaluate one candidate over 60 tasks not reported; -> hours. Reversibility: candidates are code/memory artifacts that can be discarded -> fully reversible. Evidence (Section 5.2-5.3): TaskCraft-evolved memory evaluated unchanged on WebWalkerQA/xBench-DS and transferred across LLMs (GPT-5-mini -> Kimi K2, DeepSeek V3.2) and frameworks (Figure 4); all evaluations authors' own -> cross-task, not independently verified. Venue/date: arXiv:2512.18746v1, 21 Dec 2025. Open questions: R depth (R2 vs R0 vs R1), accumulation type, whether a learned judge is in the loop, and the single domain tag.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **What is the self-reference depth: does MemEvolve change part of the agent system itself (the code organizing its memory), or does a fixed meta-evolver merely optimize external memory-architecture artifacts?** (affects: self-reference depth; see Section 1 (programmatic implementations), Section 3.1-3.2 (memory Omega is a component of the agent system M), Section 4.1-4.2 (outer loop F modifies E/U/R/G code; F itself is fixed))
+     - Option A: R2. Evidence: Section 4.2: redesigned architectures are built by 'modifying only the permissible implementation sites within the modular interface' and 'differ in encoding strategies, storage rules, retrieval constraints, or management policies'; the memory Omega is part of the agent system M (Section 3.1), matching the rule 'what changes is the code that organizes memory -> R2' and 'an outer loop changes the inner loop's code and does not change itself -> R2'.
+     - Option B: R0. Evidence: The meta-evolution operator F (Diagnose-and-Design) is fixed and external, treating memory architectures as a population of candidate 'genotypes' to optimize (Section 3.2, 4.2), analogous to ADAS/P002 where a fixed meta-agent designs external artifacts -> R0.
+     - Option C: R1. Evidence: Much of the work is accumulating experience into a memory base and evolving skill/tool libraries (inner loop, Section 4.1), which by itself is a memory/skill library -> R1.
+     - **Recommendation: A.** The evolved object is the code of the memory modules, which are components of the agent system that executes the tasks, and the fitness is the agent's own performance - this is self-reference at the scaffold-code level (R2), the same level as SICA (P005) and DGM (P006). Choose R0 if the confirmer judges the memory subsystem to be an external artifact separate from the agent (the fixed-optimizer/meta-agent reading, as in ADAS); choose R1 if only the memory contents, not the module code, are considered to change.
+     - Choice: A (R2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Should the paper be included in the list?** (affects: inclusion; see Section 4.1 (closed inner/outer loop), Section 3.1 (memory is part of the agent system), Section 5.1 (Top-K survivors carried across iterations))
+     - Option A: include. Evidence: Closed loop (inner experience evolution + outer architectural evolution), self-reference (the agent's own memory-module code is rewritten), and accumulation (survivors and experience carried across Kmax=3 generations) are all met.
+     - Option B: include as R0 borderline case. Evidence: If the memory architecture is judged an external artifact optimized by a fixed meta-evolver (the ADAS reading), only the closed loop is clearly met, making it an R0 borderline case.
+     - **Recommendation: A.** All three inclusion criteria are satisfied under the R2 reading, and the paper is squarely about agent self-improvement. Downgrade to the R0 borderline case only if Q1 is resolved as R0.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **Is the accumulation a single evolving lineage or an open-ended population/archive?** (affects: accumulation; see Section 4.1 (candidate set, non-dominated sorting), Section 5.1 (K=1 survivor, S=3 descendants), Figure 6 (lineage diagram))
+     - Option A: multi-generation single lineage. Evidence: Section 5.1: survivor budget K=1, so each round only the single top-ranked architecture is retained and expanded into S=3 descendants - a single advancing lineage with per-round branching (Figure 6).
+     - Option B: open-ended population or archive. Evidence: Section 4.1 maintains 'a finite set of candidate memory systems' with Pareto non-dominated sorting over (Perf, -Cost, -Delay), which resembles a multi-objective population/archive.
+     - **Recommendation: A.** With K=1 only one survivor propagates each generation, so it is effectively a single lineage; choose open-ended population if the confirmer weights the per-round multi-candidate Pareto set more heavily than the single-survivor selection.
+     - Choice: A (multi-generation single lineage). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Is a learned judge (LLM-as-a-Judge) part of the in-loop fitness signal, or only automated evaluation?** (affects: feedback source; see Section 4.1 (fitness = task success, token, latency), Section 3.3 ('exact string matching and flexible LLM-as-a-Judge'), Section 5.1 (meta-evolution conducted on TaskCraft))
+     - Option A: automated evaluation. Evidence: The fitness vector is task success plus token consumption and latency (Section 4.1); token/latency are automatic measurements and success is scored against reference answers.
+     - Option B: automated evaluation; learned judge. Evidence: Section 3.3 says evaluation supports 'flexible LLM-as-a-Judge'; deep-research benchmarks (xBench, WebWalkerQA) are commonly LLM-graded, so the success metric used inside the loop may rely on a separate judge model.
+     - **Recommendation: A.** The paper never states that the in-loop success metric on TaskCraft uses an LLM judge, so the certain reading is automated evaluation; add 'learned judge' if the confirmer verifies from the code that the meta-evolution loop graded correctness with LLM-as-a-Judge.
+     - Choice: A (automated evaluation). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **What verification cost should be recorded for one trustworthy evaluation of a candidate memory architecture?** (affects: verification cost; see Table 3 (per-task delay) and Section 5.1 (60-task inner-loop batch))
+     - Option A: hours. Evidence: Table 3 reports per-task delay ~300-800s (GAIA 693s, xBench 773s); one candidate's fitness is over a 60-task batch (Section 5.1), so one evaluation is on the order of hours.
+     - Option B: not reported. Evidence: The paper reports only per-task latency and per-task API cost, never the total wall-clock to evaluate one candidate over 60 tasks.
+     - **Recommendation: A.** Per-task latency is explicitly reported and the batch size (60) is given, so 'hours' is well supported; choose 'not reported' if the confirmer wants to stay strictly with figures the paper states directly and not multiply out the batch.
+     - Choice: A (hours). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  6. **Which domain tag(s) apply?** (affects: domain tags; see Section 5.1 benchmarks (GAIA, WebWalkerQA, xBench-DS, TaskCraft); Section 1 (changes the agent's own memory scaffold))
+     - Option A: 0. Evidence: What changes is the agent's own memory scaffold/code (domain 0), and the benchmarks are general-purpose agent-capability tests not tied to one application domain - like The AI Scientist (P003), tagged 0 only.
+     - Option B: 0;4. Evidence: The tasks are deep-research/web-assistant style; if general information-seeking assistant work is read as 'deployed service agents', a secondary tag 4 could apply.
+     - **Recommendation: A.** The experimental tasks are general agent benchmarks rather than a specific application domain, so tag 0 alone is cleanest; add a 1-4 tag only if the confirmer maps deep-research/web QA onto a concrete application domain.
+     - Choice: A (0). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P005 (SICA, R2, Agent self-improvement, automated evaluation, open-ended archive) and P006 (Darwin Godel Machine, R2, Agent self-improvement, open-ended population/archive, automated evaluation) - both are R2 agents that rewrite their own code and are classified exactly as I propose for MemEvolve. P002 (ADAS, R0) is the key contrast: a fixed meta-agent designing external agents. MemEvolve is a hybrid - like ADAS/P006 it uses a FIXED outer operator and a population with Pareto selection, but like SICA/DGM what it rewrites is code that is part of the running agent system (the memory modules), which is why I place it at R2 rather than R0. Its feedback (automated evaluation) and fully-automatic loop match P002/P005/P006; its accumulation (K=1 survivor) is closer to P001/P004's single lineage than to P006's archive.
+
+  **Signals useful for the survey:** Useful for the survey: (1) the meta-evolver F is explicitly fixed, so this is R2 not R4 - a clean example of 'improving how the agent learns' without improving the improver. (2) Scoped generalization claim: the paper claims cross-task/cross-LLM/cross-framework transfer yet concedes (Section 5.3) that memory evolved on TaskCraft will not transfer to fundamentally different task families (e.g. embodied action). (3) Negative result: faithfully re-implemented prior memory systems (ExpeL, DILU, Cheatsheet) frequently degrade performance (Section 5.3), supporting the 'no universally optimal memory architecture' thesis. (4) All evaluation is authors' own (not independently verified), and only 3 meta-evolution generations with a single survivor are run.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
