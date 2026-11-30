@@ -1,0 +1,116 @@
+# Annotation for the paper recommended in issue #103. One field per line, written as `field: value`; values must not contain '|'.
+# If you cannot decide, write unclear (for cost: not reported) and give the options and your recommendation in review_points.
+# Do not add an id or confirmation fields: the workflow writes them after a confirmer comments /confirm on the issue.
+
+# Title, as printed on the paper
+title: Promptbreeder: Self-Referential Self-Improvement via Prompt Evolution
+
+# Link; prefer the arXiv abstract page
+url: https://arxiv.org/abs/2309.16797
+
+# First released, YYYY-MM
+date: 2023-09
+
+# Publication status: arXiv preprint, or venue and year
+venue: arXiv preprint
+
+# Domain tags, one or more, separated by ; : 0 AI R&D itself, 1 Engineering, 2 Natural sciences, 3 Physical and embodied systems, 4 Social sciences
+tags: 0;2
+
+# Subfield(s), separated by ; . Use a subfield already in the README; if none fits, raise it in review_points
+subclass: Agent self-improvement; Mathematics
+
+# Task: what the system does in the experiments
+task: Evolve task-prompts (plus associated mutation-prompts and few-shot contexts) for a given domain via an LLM-driven genetic algorithm, evaluated on arithmetic and commonsense reasoning (GSM8K, SVAMP, MultiArith, AddSub, AQuA-RAT, SingleEq, CSQA, StrategyQA), instruction induction, and ETHOS hate speech classification
+
+# Inclusion criteria met, separated by ; : closed loop, self-reference, accumulation (a paper meeting only the closed loop is an R0 borderline case)
+criteria: closed loop; self-reference; accumulation
+
+# What is improved: prompts, skill library, scaffold code, weights, ...
+object: Prompts: task-prompts, the mutation-prompts that generate them, and few-shot context examples
+
+# Self-reference depth: R0 External artifacts only / R1 Prompts, memory, skill and tool libraries / R2 Scaffold and own code / R3 Weights and training pipeline / R4 The improvement process itself
+R: R4 (limited to the prompt level)
+
+# Evidence for the depth: section and quotation from the paper
+r_evidence: Section 3.2.3 (Hypermutation): "a self-improving system should ideally also improve the way it is improving itself in a self-referential way. Our third class of mutation operators includes hyper-mutation operators concerned with the evolution of evolvability ... those which modify the search/exploration process rather than the task reward obtaining process directly"; Abstract: "Promptbreeder is not just improving task-prompts, but it is also improving the mutation-prompts that improve these task-prompts"; limited to prompts: Conclusion: "the topology of prompting remains fixed ... we only adapt the prompt content not the prompting algorithm itself"
+
+# Feedback source(s), separated by ; : formal verification, automated evaluation, simulation, real-world experiment, human review, learned judge, self-evaluation
+feedback: automated evaluation
+
+# Loop automation: human-in-the-loop / semi-automatic / fully automatic
+loop: fully automatic
+
+# Accumulation: single round / multi-generation single lineage / open-ended population or archive
+accumulation: open-ended population or archive
+
+# Improvement rounds: rounds or generations reported in the paper, or 'not reported'
+rounds: typically 20-30 generations (population of 50 units)
+
+# Verification cost (only as reported, never inferred): seconds to minutes / hours / days to weeks / months or longer, or requires humans / not reported
+cost: not reported
+
+# Failure reversibility: fully reversible / retryable at a cost / irreversible
+reversibility: fully reversible
+
+# Authors' claim, from the title and abstract: RSI / self-improvement / not claimed; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)
+claim: self-improvement
+
+# Evidence strength: in-task / cross-task / cross-task, independently verified
+evidence: in-task
+
+# Main result: one sentence with numbers
+result: On PaLM 2-L, zero-shot Promptbreeder beats the best Plan-and-Solve (PS+): GSM8K 83.9% vs 60.5%, CSQA 85.4% vs 73.3%, StrategyQA 71.8% vs 50.1%, MultiArith 99.7% vs 92.5%, AQuA-RAT 62.2% vs 39.4%; on ETHOS it evolved a prompt scoring 89% vs 80% for a hand-designed prompt
+
+# Failures and limitations: as reported in the paper
+limits: The prompting topology is fixed - only prompt content is adapted, not the prompting algorithm itself; the LLM could not interpret explicit fitness values and resorted to copying entries (footnote 3); one operator (randomly drawing mutation-prompts at initialization) hurt GSM8K; remains limited compared to the open-endedness of human thought
+
+# Reading depth: full text / partial text / abstract only (abstract-only annotations cannot be confirmed)
+reading: full text
+
+# Your confidence in this annotation: high / medium / low
+confidence: medium
+
+# Notes: sources for the other fields, feedback details, open questions
+notes: R: Section 3.2.3 hyper-mutation evolves the mutation-prompts (the improvement operator), ablated in Section 5 ("Removing any self-referential operator is harmful under nearly all circumstances") and Appendix L, so the self-referential level is actually exercised, not just proposed; it is limited to prompts because Conclusion states the prompting algorithm/topology is fixed - matches the annotation-rules example "The mutation prompts themselves are also evolved -> R4, ... R4 (limited to the prompt level)". Feedback: fitness = accuracy on a random batch of training Q&A pairs vs ground truth (Figure 1 caption, Abstract) -> automated evaluation; LLM (PaLM 2-L) also acts as the mutation operator but that generates candidates, it does not decide what is kept. Loop: fully automatic, "without humans in the loop" (Section 2); people only supply seed thinking-styles, seed mutation-prompts and a problem description (Section 1, Appendices C/D/G). Accumulation: fixed-size population of 50, binary tournament GA over 20-30 generations with per-unit elite lineage histories (Sections 3, 3.2.2, 4) - grouped under "open-ended population or archive" but it is a fixed-size population, not strictly open-ended. Cost: no evaluation wall-clock reported. Reversibility: prompts are text, losers overwritten by winners (Section 3). Claim: "self-referential self-improvement" in title/abstract but not "recursive". Evidence: evolve on train split, test on held-out split of the same benchmark (Table 1 caption) -> in-task; no cross-task transfer; evaluations are the authors' own. Underlying LLM is PaLM 2-L (Table 1). Reading: main text full; Appendices C-L skimmed only.
+
+# Points for the confirmer to check. For each: the specific question, the options (with the evidence for each), your recommendation and why, and where in the paper to look.
+# Shown as-is on the issue page. Multi-line Markdown is fine; indent every line by two spaces.
+review_points: |
+  1. **Does Promptbreeder reach R4 (the improvement process itself is improved, limited to the prompt level), or only R1 (it merely optimizes prompts, all of which are external-to-the-model text)?** (affects: self-reference depth; see Section 3.2.3 (Hypermutation), Section 5 / Appendix L (ablations), Conclusion)
+     - Option A: R4 (limited to the prompt level). Evidence: Section 3.2.3: hyper-mutation operators "improve the way it is improving itself" by evolving the mutation-prompts; Abstract: "also improving the mutation-prompts that improve these task-prompts"; Section 5 ablation confirms these self-referential operators are used and matter. This is the exact case annotation-rules maps to "R4 (limited to the prompt level)".
+     - Option B: R1. Evidence: Everything changed is a natural-language prompt (task-prompts, mutation-prompts, few-shot contexts), which falls under "Prompts, memory, skill and tool libraries"; the Conclusion notes "the topology of prompting remains fixed ... we only adapt the prompt content not the prompting algorithm itself", so arguably no genuine change to the improvement process.
+     - **Recommendation: A.** The annotation rules give this paper's mechanism as the canonical R4 example: when the mutation prompts that generate improvements are themselves evolved, use R4 and state the limiting level. The ablation shows the hyper-mutation is actually exercised, not just proposed. Choose R1 only if the confirmer judges that evolving the mutation-prompt is not meaningfully different from evolving any other prompt and should not count as changing the improvement process.
+     - Choice: A (R4 (limited to the prompt level)). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  2. **Which domain tags apply, given the method is a general-purpose self-referential mechanism tested mainly on math reasoning plus commonsense and hate-speech tasks?** (affects: domain tags; see Abstract; Section 4 (datasets))
+     - Option A: 0;2. Evidence: 0: Abstract calls it "a general-purpose self-referential self-improvement mechanism" and the improvement process itself changes; 2: six of eight benchmarks are arithmetic reasoning (GSM8K, SVAMP, MultiArith, AddSub, AQuA-RAT, SingleEq), mapping to Mathematics - matching how P001/P004 tag GSM8K-style tasks.
+     - Option B: 0;2;4. Evidence: Adds 4 (Social sciences) for the ETHOS hate-speech-classification demonstration (Section 5), which is a social-text task, though it fits no existing domain-4 subfield cleanly.
+     - Option C: 2. Evidence: If the confirmer judges prompt optimization is not "AI R&D itself" (it tunes external prompts, not the model), drop 0 and tag only by the application tasks.
+     - **Recommendation: A.** 0;2 mirrors the established tagging of self-improvement methods on math benchmarks (P001 STaR 0;2, P004 Godel Agent 0;2). Pick 0;2;4 if hate-speech classification is deemed a distinct social-science application worth a tag; pick 2 only if the maintainers decide prompt optimization does not qualify for domain 0.
+     - Choice: A (0;2). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  3. **What subfield best labels a prompt-evolution self-improvement method under domain 0?** (affects: subfield; see Abstract; Section 3)
+     - Option A: Agent self-improvement; Mathematics. Evidence: "Agent self-improvement" is the only domain-0 subfield describing a system that improves itself; Mathematics covers the arithmetic benchmarks.
+     - Option B: Cross-subfield. Evidence: Experiments span arithmetic, commonsense and hate-speech tasks, so no single application subfield describes it.
+     - Option C: Mathematics. Evidence: If domain 0 is dropped, only the application subfield remains, and math is the dominant task cluster.
+     - **Recommendation: A.** "Agent self-improvement" is imperfect - Promptbreeder is a prompt optimizer, not an agent - but it is the closest existing domain-0 subfield and no "prompt optimization" subfield exists; flag to maintainers if they want a new one. Use Cross-subfield only if the confirmer wants to drop domain 0 and emphasize the multi-task spread.
+     - Choice: A (Agent self-improvement; Mathematics). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  4. **Should the authors' claim be recorded as self-improvement or RSI?** (affects: authors' claim; see Title and Abstract)
+     - Option A: self-improvement. Evidence: Title and Abstract say "self-referential self-improvement" and "general-purpose self-referential self-improvement mechanism" but never use the word "recursive".
+     - Option B: RSI. Evidence: The method is strongly self-referential (it improves the improvers), which some readers equate with recursive self-improvement, and the intro cites Godel-Machine / open-ended self-referential lineage (Schmidhuber).
+     - **Recommendation: A.** The rule keys RSI to the explicit phrase "recursive self-improvement", which the title/abstract do not use; they say "self-referential self-improvement". Record self-improvement and note the self-referential framing. Choose RSI only if the maintainers treat "self-referential self-improvement" as an RSI claim.
+     - Choice: A (self-improvement). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  5. **Does the paper belong in the list?** (affects: inclusion; see Abstract; Section 3)
+     - Option A: include. Evidence: Meets all three criteria: closed loop (mutate-evaluate-select over generations), self-reference (mutation-prompts evolved), accumulation (population carried across generations).
+     - Option B: include as R0 borderline case. Evidence: If the self-reference claim is rejected (see R question) it would meet only the closed loop and become an R0 borderline case.
+     - **Recommendation: A.** All three inclusion criteria are clearly met and the self-referential mechanism is central and ablated, so this is a core inclusion, not borderline. Fall back to the R0 borderline reading only if the confirmer concludes evolving mutation-prompts is not genuine self-reference.
+     - Choice: A (include). Claude's recommendation, accepted in bulk by the maintainer without checking this point individually; **not yet checked by a human**.
+
+  **Comparison with the existing list:** Most similar: P004 Godel Agent (R4, automated evaluation, fully automatic) - both are explicitly self-referential and reach R4, but Godel Agent changes its own running code while Promptbreeder changes only prompts, so R4 (limited to the prompt level) is the parallel, consistent framing. P001 STaR (0;2, automated evaluation, fully automatic, in-task) - shares the reasoning benchmarks (GSM8K, CSQA) and the self-improvement loop on them, but STaR updates weights (R3) whereas Promptbreeder keeps weights fixed and evolves prompts. P002 ADAS and P006 DGM (open-ended population or archive, automated evaluation, fully automatic) - share the LLM-driven population/archive evolutionary structure; Promptbreeder is the prompt-space analogue (they evolve agent code, it evolves prompts). The shared fields (feedback=automated evaluation, loop=fully automatic, accumulation=population) are annotated consistently with these rows; the distinctive judgment is the R depth.
+
+  **Signals useful for the survey:** Canonical "R4 at the prompt level" example: the mutation-prompts that produce improvements are themselves evolved (Section 3.2.3), and ablations (Section 5, Appendix L) show the self-referential operators are necessary - useful as a clean contrast to code/weight-level R4 systems. Claim-vs-evidence gap: the paper frames itself as pointing toward "open-ended self-referential self-improvement" yet the Conclusion concedes "the topology of prompting remains fixed ... we only adapt the prompt content not the prompting algorithm itself", and all gains are in-task (evolve on a benchmark's train split, test on its own test split) with no cross-task transfer. Reported self-referential failure/limitation: the LLM could not interpret explicit fitness values and reverted to copying prompts (footnote 3), and one initialization operator degraded GSM8K.
+
+  _Drafted with Claude Code (paper-reading skill). Every point above was settled by taking Claude's recommendation in a batch submission; no person has checked the field values or the points against the paper yet. The confirmer is the first human to check them._
