@@ -116,9 +116,22 @@ The time needed to obtain one trustworthy evaluation: `seconds to minutes`; `hou
 
 ## Failure reversibility (reversibility)
 
-- **fully reversible**: e.g. rolling back code.
-- **retryable at a cost**: e.g. reagents, samples, robot wear, small losses of real money.
-- **irreversible**: e.g. damaged hardware, real effects on people or society.
+What a failed change costs before the loop can withdraw it. Ask: has the failed change already acted on people or the world outside the loop, and does withdrawing the change undo that?
+
+- **irreversible**: before it can be withdrawn, the failed change has already acted on people or the world outside the loop, such as real users or real money. Withdrawing the change cannot undo that. E.g. replies, recommendations or search results served to real users; real orders, payments or trades.
+- **retryable at a cost**: a failure consumes materials, equipment, time or human effort, but its effect stays inside the loop, and the loop can try again. E.g. reagents and samples, robot wear or a broken part, instrument time, a person resetting the scene.
+- **fully reversible**: a failed change can be thrown away with no consequence outside the loop. E.g. rolling back code, offline evaluation, backtests, paper trading, simulation, evaluation on a development set or on shadow traffic.
+
+Decide by where a failed change actually runs in the reported loop. Do not decide by the domain, or by how easily the change itself can be rolled back:
+
+- **Online A/B tests, staged rollouts or live serving that are part of the loop** → `irreversible`. A bad candidate is used by real users before the loop discards it. Rolling back, or falling back to an earlier version, does not undo what it already did. This holds even if a person approves each candidate before it goes live, and even if only a small slice of traffic or a small amount of money is affected.
+- **Changes evaluated offline or on shadow traffic, going live only after they pass** → code the loop as it runs before launch. That is usually `fully reversible`, or `retryable at a cost` if the evaluation consumes materials or human effort. Deploying the winner afterwards is not part of the loop.
+- **A loop that learns from the failures of the version it has deployed** → `irreversible`. Those failures reached real users before they became training data.
+- **Real outcomes observed without acting on them** (forecasts scored against real events, paper trading at live prices) → not `irreversible`: a failed change acts on no one.
+- **Compute, API spend and wall-clock time that a digital loop spends whether a change fails or not** do not make it `retryable at a cost`. Record the time under verification cost.
+- If the paper does not say whether candidates reach live users before they pass, write `unclear` and put the question in the points to check.
+
+In `notes`, cite the section that shows where a failed change runs and how it is withdrawn.
 
 ## Authors' claim (claim)
 
