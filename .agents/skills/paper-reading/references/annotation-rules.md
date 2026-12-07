@@ -147,8 +147,10 @@ Not `yes`:
 - **A simulator or test environment that can be reset.** Resetting the evaluation environment between tests keeps evaluations independent; it does not contain a failed change.
 - **An archive or population that keeps earlier versions,** with the next round starting from the best one. That is the accumulation pattern, recorded under `accumulation`.
 - **An acceptance gate.** A candidate that fails a check and is never adopted is recorded under `gate_heldout`, not here.
-- **A recommendation.** A safety section saying experiments *should* run in isolation, without saying that these did, is `unclear`.
+- **A recommendation.** A safety section saying experiments *should* run in isolation, without saying that these did, is `no`: no mechanism is reported.
 - **Hygiene for benchmark runs** (a fresh container per baseline run, a separate process per experiment).
+
+**A sandbox counts even when it only runs the agent's task code.** If the system's own generated code runs in a sandbox, container or isolated environment, the field is `yes`, whether or not the code being run is a candidate change to the agent itself (e.g. an agent that executes its analysis code in Docker, or a code agent that works inside a secure sandbox).
 
 This field is not the same as `reversibility`. `reversibility` records what a failed change costs where it actually runs; `reversible_failure` records whether the paper built something to contain or undo it.
 
@@ -161,8 +163,9 @@ Not `yes`:
 - **A held-out set used only to report results.** It must decide which changes are accepted during the loop.
 - **A validation score the proposer sees and optimizes,** or the same benchmark tasks that drive selection.
 - **A critic, reviewer or judge that is part of the same system** and runs on the same model as the proposer.
-- **The training reward itself,** even when it is computed against a hidden reference: the policy is trained to maximize it, so it is the signal being optimized, not a gate on it.
-- **Human approval of a single task action** (for example, before running generated robot code) that does not decide whether a change to the system is kept. Record it under `loop`.
+- **The training reward itself, even when it is computed against a hidden reference.** The policy is trained to maximize it, so it is the signal being optimized, not a gate on it (e.g. an RL reward from comparing outputs with a hidden golden model, or from held-out input-output pairs of a self-proposed task). A separate judge that can veto a reward, such as a reward-hacking check, is an independent verifier and counts.
+- **Human approval that does not decide whether a change is kept.** Human review counts only when it decides whether a change to the system (a skill, memory entry, tool, prompt or code edit) is kept or takes effect. Approving a single task action, such as running generated robot or lab code, or teaching the agent, does not count; record it under `loop`.
+- **An anti-gaming audit that gates credit or bookkeeping but not acceptance** of the change itself.
 
 If you cannot tell whether a check is hidden from the proposer, or whether it decides acceptance or only reporting, write `unclear` and put the question in the points to check.
 
