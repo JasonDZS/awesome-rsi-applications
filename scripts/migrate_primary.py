@@ -8,7 +8,8 @@
 The column is filled in where the domain tags settle it: a paper tagged 0 gets 0, and a paper with a
 single tag gets that tag. A paper with several tags and no 0 needs a decision, given with
 --set ID=DOMAIN; without one its primary stays empty and is listed. Values already in a primary
-column are kept. Every other column is copied unchanged.
+column are kept. Every other column is copied unchanged; the design-pattern columns are added empty
+if the file has none (fill them in with scripts/migrate_patterns.py).
 """
 import argparse
 import sys
@@ -28,8 +29,12 @@ def main():
     a = ap.parse_args()
 
     cols, rows = pl.load_tsv(a.file)
-    if cols not in (pl.COLUMNS, [c for c in pl.COLUMNS if c != "primary"]):
-        sys.exit(f"{a.file}: the header does not match the columns in scripts/paperlib.py, with or without primary")
+    patterns = ("reversible_failure", "gate_heldout")   # added later; see migrate_patterns.py
+    accepted = [[c for c in pl.COLUMNS if c not in drop]
+                for drop in ((), ("primary",), patterns, ("primary", *patterns))]
+    if cols not in accepted:
+        sys.exit(f"{a.file}: the header does not match the columns in scripts/paperlib.py, with or without "
+                 "primary and the design-pattern columns")
     chosen = {}
     for item in a.set:
         pid, _, domain = item.partition("=")

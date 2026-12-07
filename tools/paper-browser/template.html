@@ -474,8 +474,8 @@ footer code { font-family: var(--font-data); }
   });
 
   const DETAIL = ["title", "url", "date", "venue", "tags", "primary", "subclass", "task", "criteria", "object", "R",
-    "r_evidence", "feedback", "loop", "accumulation", "rounds", "cost", "reversibility", "claim", "evidence",
-    "result", "limits", "reading", "confidence", "notes"];
+    "r_evidence", "feedback", "loop", "accumulation", "rounds", "cost", "reversibility", "reversible_failure", "gate_heldout", "claim",
+    "evidence", "result", "limits", "reading", "confidence", "notes"];
   const detailRow = p => {
     const dl = el("dl");
     DETAIL.forEach(k => {

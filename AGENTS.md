@@ -30,6 +30,7 @@ This is a list of papers that apply RSI (recursive self-improvement). The data i
 - `scripts/confirm.py`: records a confirmation; run only by the `/confirm` workflow.
 - `scripts/paperlib.py`: columns, allowed values and validation rules.
 - `scripts/migrate_to_english.py`: converts files written in the old Chinese vocabulary to the English one.
+- `scripts/migrate_patterns.py`: adds the two design-pattern columns (`reversible_failure`, `gate_heldout`) to a data file written before they existed, and can fill them in from a table of values and evidence.
 - `scripts/migrate_primary.py`: adds the primary-domain column to a data file written before it existed (such as a local draft file).
 - `figure/build_figures.py`: generates LaTeX tables and figures for the survey into `figure/generated/` (not committed); see `figure/README.md`.
 - `.github/confirmers.txt`: the confirmer list.

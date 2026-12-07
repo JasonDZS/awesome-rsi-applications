@@ -30,7 +30,8 @@ Search `data/papers.tsv` and `data/pending/` by link and title. If the paper is 
 
 - What part of itself does the system change across iterations? (Prompts, memory, skills; scaffold or its own code; weights; the improvement process itself; or only external artifacts.)
 - Are the changes kept and reused in later rounds or tasks?
-- What signal decides whether a change is better?
+- What signal decides whether a change is better? Can the part of the system that proposes changes see or tune against that signal, or is acceptance decided by a held-out check or an independent verifier or reviewer?
+- Does the paper build anything that keeps a failed change from acting on the running system or the world (a sandbox, rollback, a temporary copy, an automatic reset, staged deployment)?
 - What role do people play in the loop? How many rounds were run?
 - Where is the improvement shown: only on the tasks used for training or tuning, or on held-out or other tasks? Is there an independent evaluation?
 - What does the paper call itself: recursive self-improvement, self-improvement or self-evolving, or neither? Does it explicitly disclaim either?
@@ -70,6 +71,8 @@ Reading: <full text / partial text / abstract only>. <What was not read>
 | Improvement rounds | ... | ... |
 | Verification cost | ... | ... |
 | Failure reversibility | ... | ... |
+| Failure made reversible | yes / no / unclear | Section x: "quotation" |
+| Held-out acceptance gate | yes / no / unclear | Section x: "quotation" |
 | Authors' claim | ... | Title or abstract |
 | Evidence strength | ... | Section x |
 | Main result | ... | Table x |

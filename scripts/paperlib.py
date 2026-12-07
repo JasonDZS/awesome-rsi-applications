@@ -10,7 +10,7 @@ PENDING_RE = re.compile(r"^data/pending/issue-(\d+)\.yml$")
 
 COLUMNS = ["id", "title", "url", "date", "venue", "tags", "primary", "subclass", "task", "criteria",
            "object", "R", "r_evidence", "feedback", "loop", "accumulation", "rounds", "cost", "reversibility",
-           "claim", "evidence", "result", "limits", "reading", "confidence", "notes",
+           "reversible_failure", "gate_heldout", "claim", "evidence", "result", "limits", "reading", "confidence", "notes",
            "status", "confirmed_by", "confirmed_at"]
 CONFIRM_COLS = ["status", "confirmed_by", "confirmed_at"]
 # keys a contributor fills in data/pending/issue-N.yml (review_points is shown to the confirmer, not stored)
@@ -24,6 +24,7 @@ LABELS = {
     "object": "What is improved", "R": "Self-reference depth", "r_evidence": "Evidence for the depth",
     "feedback": "Feedback source", "loop": "Loop automation", "accumulation": "Accumulation",
     "rounds": "Improvement rounds", "cost": "Verification cost", "reversibility": "Failure reversibility",
+    "reversible_failure": "Failure made reversible", "gate_heldout": "Held-out acceptance gate",
     "claim": "Authors' claim", "evidence": "Evidence strength", "result": "Main result",
     "limits": "Failures and limitations", "reading": "Reading depth", "confidence": "Confidence",
     "notes": "Notes",
@@ -55,6 +56,9 @@ ENUMS = {
     "cost": ["seconds to minutes", "hours", "days to weeks", "months or longer, or requires humans",
              NOT_REPORTED],
     "reversibility": ["fully reversible", "retryable at a cost", "irreversible", UNCLEAR],
+    # design patterns for building feedback; see annotation-rules.md
+    "reversible_failure": ["yes", "no", UNCLEAR],
+    "gate_heldout": ["yes", "no", UNCLEAR],
     "evidence": ["in-task", "cross-task", "cross-task, independently verified", UNCLEAR],
     "confidence": ["high", "medium", "low"],
 }
@@ -262,7 +266,8 @@ def render_review(r, errors=(), source=""):
               f"| First released / publication status | {v('date')} / {v('venue')} |",
               f"| Domain tags | {tags} |", f"| Primary domain | {primary} |"]
     for key in ["subclass", "task", "criteria", "object", "R", "r_evidence", "feedback", "loop",
-                "accumulation", "rounds", "cost", "reversibility", "claim", "evidence", "result",
+                "accumulation", "rounds", "cost", "reversibility", "reversible_failure", "gate_heldout", "claim",
+                "evidence", "result",
                 "limits", "reading", "confidence", "notes"]:
         lines.append(f"| {LABELS[key]} | {v(key)} |")
     lines += ["", "#### Points for you to check", "",
