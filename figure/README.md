@@ -13,7 +13,7 @@ python3 figure/build_figures.py --with-object        # add "What is improved" to
 
 Output goes to `figure/generated/`: the `.tex` sources at the top level, the PDFs from `--pdf` in `pdf/`, and intermediate LaTeX files in `build/`. The whole of `figure/generated/` is in `.gitignore`, so statistics computed from draft data are never committed by accident. Use `--out` to write straight into your paper's directory.
 
-Data files still written in the old Chinese vocabulary (such as local drafts) are converted to the English values on the fly; see `scripts/migrate_to_english.py`. A data file written before the primary-domain column existed is refused; add the column with `python3 scripts/migrate_primary.py <file>` first.
+Data files still written in the old Chinese vocabulary (such as local drafts) are converted to the English values on the fly; see `scripts/migrate_to_english.py`. A data file written before the primary-domain column existed is refused; add the column with `python3 scripts/migrate_primary.py <file>` first. So is one written before the design-pattern columns (`reversible_failure`, `gate_heldout`); add them with `python3 scripts/migrate_patterns.py <file>`.
 
 ## Generated files
 

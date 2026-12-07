@@ -133,6 +133,39 @@ Decide by where a failed change actually runs in the reported loop. Do not decid
 
 In `notes`, cite the section that shows where a failed change runs and how it is withdrawn.
 
+## Design patterns for building feedback (reversible_failure, gate_heldout)
+
+Two yes/no fields record how the paper builds trustworthy feedback for its loop. Each is `yes`, `no` or `unclear`. Answer from what the paper says it built and ran, never from what such systems usually do. Give the section and a quotation for both in `notes`, under "Design patterns:".
+
+### Failure made reversible (reversible_failure)
+
+`yes` when the paper explicitly builds a mechanism that keeps a failed change from acting on the system in use or on the world: a sandbox, container or isolated workspace in which candidates or the system's own generated code run; rolling back or restoring a backup or an earlier version; a temporary copy; an automatic reset of a physical setup; staged or shadow deployment; or experience held back and applied only after a check.
+
+Not `yes`:
+
+- **Discarding a scored external artifact.** Throwing away a program, molecule or design that scored badly is what every search does; it is not a mechanism.
+- **A simulator or test environment that can be reset.** Resetting the evaluation environment between tests keeps evaluations independent; it does not contain a failed change.
+- **An archive or population that keeps earlier versions,** with the next round starting from the best one. That is the accumulation pattern, recorded under `accumulation`.
+- **An acceptance gate.** A candidate that fails a check and is never adopted is recorded under `gate_heldout`, not here.
+- **A recommendation.** A safety section saying experiments *should* run in isolation, without saying that these did, is `unclear`.
+- **Hygiene for benchmark runs** (a fresh container per baseline run, a separate process per experiment).
+
+This field is not the same as `reversibility`. `reversibility` records what a failed change costs where it actually runs; `reversible_failure` records whether the paper built something to contain or undo it.
+
+### Held-out acceptance gate (gate_heldout)
+
+`yes` when whether a change is accepted is decided by a check the proposer cannot tune against: a private or held-out score that the proposer never sees (only the training split informs its edits, while acceptance uses another split); an independent verifier separate from the proposer, such as a separate judge model or a fixed checker; or an independent review gate, including human review, that a change must pass before it takes effect.
+
+Not `yes`:
+
+- **A held-out set used only to report results.** It must decide which changes are accepted during the loop.
+- **A validation score the proposer sees and optimizes,** or the same benchmark tasks that drive selection.
+- **A critic, reviewer or judge that is part of the same system** and runs on the same model as the proposer.
+- **The training reward itself,** even when it is computed against a hidden reference: the policy is trained to maximize it, so it is the signal being optimized, not a gate on it.
+- **Human approval of a single task action** (for example, before running generated robot code) that does not decide whether a change to the system is kept. Record it under `loop`.
+
+If you cannot tell whether a check is hidden from the proposer, or whether it decides acceptance or only reporting, write `unclear` and put the question in the points to check.
+
 ## Authors' claim (claim)
 
 Judge by the wording of the title and abstract: `RSI` (explicitly uses "recursive self-improvement"); `self-improvement` (self-improving, self-evolving, and similar); `not claimed`.

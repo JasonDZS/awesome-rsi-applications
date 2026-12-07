@@ -109,6 +109,9 @@ def load(path, status):
     cols, rows = pl.load_tsv(path)
     if cols == [c for c in pl.COLUMNS if c != "primary"]:
         sys.exit(f"{path}: there is no primary column yet; add it with python3 scripts/migrate_primary.py {path}")
+    if cols == [c for c in pl.COLUMNS if c not in ("reversible_failure", "gate_heldout")]:
+        sys.exit(f"{path}: there are no design-pattern columns yet; add them with "
+                 f"python3 scripts/migrate_patterns.py {path}")
     if cols != pl.COLUMNS:
         sys.exit(f"{path}: the header does not match the columns in scripts/paperlib.py")
     out = []

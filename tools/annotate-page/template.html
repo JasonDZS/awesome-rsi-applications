@@ -161,10 +161,10 @@ const $ = id => document.getElementById(id);
 const el = (tag, props = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v); } for (const c of [].concat(kids)) if (c != null) n.append(c); return n; };
 const MAX_CHARS = 150000, RETRY_CHARS = 60000, URL_LIMIT = 7000;
 const MULTI = { tags: ";", subclass: "; ", criteria: "; ", feedback: "; " };
-const KEYS = ["title","url","date","venue","tags","primary","subclass","task","criteria","object","R","r_evidence","feedback","loop","accumulation","rounds","cost","reversibility","claim","evidence","result","limits","reading","confidence","notes"];
+const KEYS = ["title","url","date","venue","tags","primary","subclass","task","criteria","object","R","r_evidence","feedback","loop","accumulation","rounds","cost","reversibility","reversible_failure","gate_heldout","claim","evidence","result","limits","reading","confidence","notes"];
 const AREAS = new Set(["task","object","r_evidence","rounds","result","limits","notes"]);
 const SOURCED = ["R","feedback","loop","evidence"];
-const ZH = { title:"论文标题", url:"链接", date:"首发年月", venue:"发表状态", tags:"领域标签", primary:"主领域", subclass:"子类", task:"任务", criteria:"纳入标准", object:"改进对象", R:"自指深度", r_evidence:"自指深度的依据", feedback:"反馈来源", loop:"闭环程度", accumulation:"累积方式", rounds:"改进轮数", cost:"验证成本", reversibility:"失败可逆性", claim:"自称程度", evidence:"证据强度", result:"主要结果", limits:"失败与局限", reading:"阅读深度", confidence:"置信度", notes:"备注" };
+const ZH = { title:"论文标题", url:"链接", date:"首发年月", venue:"发表状态", tags:"领域标签", primary:"主领域", subclass:"子类", task:"任务", criteria:"纳入标准", object:"改进对象", R:"自指深度", r_evidence:"自指深度的依据", feedback:"反馈来源", loop:"闭环程度", accumulation:"累积方式", rounds:"改进轮数", cost:"验证成本", reversibility:"失败可逆性", reversible_failure:"失败可逆的构造", gate_heldout:"留出门控", claim:"自称程度", evidence:"证据强度", result:"主要结果", limits:"失败与局限", reading:"阅读深度", confidence:"置信度", notes:"备注" };
 const S = { text: "", origin: "", pages: 0, truncated: false, fields: {}, sources: {}, points: [], reason: "", scope: null, ready: false };
 let sample = null;
 

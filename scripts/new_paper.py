@@ -41,6 +41,12 @@ HELP = {
     "rounds": f"Improvement rounds: rounds or generations reported in the paper, or '{pl.NOT_REPORTED}'",
     "cost": "Verification cost (only as reported, never inferred): " + " / ".join(pl.ENUMS["cost"]),
     "reversibility": "Failure reversibility: " + " / ".join(pl.ENUMS["reversibility"][:-1]),
+    "reversible_failure": "Failure made reversible: does the paper build a sandbox, rollback, temporary copy, automatic "
+                          "reset or staged deployment that keeps a failed change from acting on the system or the world? "
+                          + " / ".join(pl.ENUMS["reversible_failure"]) + "; cite the section in notes",
+    "gate_heldout": "Held-out acceptance gate: is a change accepted only after a check the proposer cannot tune against "
+                    "(a held-out score it never sees, an independent verifier or reviewer)? "
+                    + " / ".join(pl.ENUMS["gate_heldout"]) + "; cite the section in notes",
     "claim": "Authors' claim, from the title and abstract: " + " / ".join(pl.CLAIMS)
              + "; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)",
     "evidence": "Evidence strength: " + " / ".join(pl.ENUMS["evidence"][:-1]),
