@@ -228,7 +228,7 @@ def validate(r, where, legacy_ok=False):
 
 
 def validate_reset_role(r, where):
-    """'none' and 'unclear' stand alone in human_role; a loop that people reset lists 'reset' among their roles."""
+    """'none' and 'unclear' stand alone in human_role; 'reset' is a role exactly when reset_mode is 'human'."""
     roles = split_multi(r.get("human_role", ""))
     e = []
     for alone in HUMAN_ROLES_ALONE:
@@ -236,6 +236,9 @@ def validate_reset_role(r, where):
             e.append(f"{where}: human_role '{alone}' cannot be combined with other roles")
     if r.get("reset_mode") == "human" and roles and "reset" not in roles and UNCLEAR not in roles:
         e.append(f"{where}: reset_mode is 'human', so human_role must include 'reset'")
+    if "reset" in roles and r.get("reset_mode") and r["reset_mode"] not in ("human", UNCLEAR):
+        e.append(f"{where}: human_role includes 'reset' only when reset_mode is 'human' (occasional human resets "
+                 f"of a self-resetting system go in notes); reset_mode is '{r['reset_mode']}'")
     return e
 
 

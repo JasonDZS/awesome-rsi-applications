@@ -208,6 +208,7 @@ function validate() {
   const roles = splitMulti(f.human_role);
   for (const r of ["none", "unclear"]) if (roles.includes(r) && roles.length > 1) e.push(`人在回路中的角色里 ${r} 不能和其他取值同时选`);
   if (f.reset_mode === "human" && roles.length && !roles.includes("reset") && !roles.includes("unclear")) e.push("复位方式是 human 时，人在回路中的角色必须包含 reset");
+  if (roles.includes("reset") && f.reset_mode && !["human", "unclear"].includes(f.reset_mode)) e.push("人在回路中的角色含 reset 时，复位方式必须是 human（自动复位系统偶尔的人工复位写在备注里）");
   if (f.claim && !CFG.claims.some(c => f.claim === c || f.claim.startsWith(c + " ("))) e.push(`自称程度应为 ${CFG.claims.join(" / ")}，后面可以加括号说明`);
   if (f.reading && !CFG.reading.includes(f.reading)) e.push("阅读深度的取值不在允许范围内");
   const all = Object.values(CFG.subfields).flat();

@@ -185,7 +185,7 @@ After a failed round, how does the system or its environment get back to a state
 
 Decide by the reported loop:
 
-- **A system that resets itself, with people stepping in only when it gets stuck** → `automatic`, and add `reset` to `human_role`.
+- **Record who usually resets after a failure in the reported runs.** A system that resets itself, with people restoring the scene only occasionally (when it gets stuck, or at long intervals such as once an hour), is `automatic`; describe the occasional human resets in `notes`, and do not add `reset` to `human_role`.
 - **Tasks that differ** (some reset by a script, some by a person) → `human`, and say in `notes` how many tasks need a person.
 - **A loop whose rounds run in simulation, with a fixed step on a real robot** → decide by where failed rounds run; say in `notes` what the real-robot step needs.
 
@@ -194,7 +194,7 @@ Decide by the reported loop:
 What people do while the loop runs. One or more values joined by `; `:
 
 - **none**: no person takes part while the loop runs. It stands alone.
-- **reset**: people restore the environment, replace materials or carry out physical runs by hand.
+- **reset**: people restore the environment, replace materials or carry out physical runs by hand, as the usual route after a failure. Recorded exactly when `reset_mode` is `human`.
 - **correction**: people intervene during the run: take over a robot, correct an action or a result, steer with feedback, step in when a retry budget runs out.
 - **training signal**: demonstrations, preferences, ratings, labels or corrections from people are stored and used as a learning signal. When corrections are learned from, record both `correction` and `training signal`.
 - **approval**: people decide whether a change to the system (a skill, memory entry, tool, prompt, code edit or model version) is kept or goes live.
@@ -208,7 +208,7 @@ Not recorded:
 - **The authors' evaluation:** manual counting of final success, expert ratings of the results, human studies used only to report results.
 - **Optional modes the reported runs did not use,** such as an interactive mode a paper describes but does not run.
 
-Record only roles the paper reports. If the paper does not say who resets a physical setup, write `reset_mode` `not reported` and do not add `reset`. A `reset_mode` of `human` always comes with `reset` in `human_role`.
+Record only roles the paper reports. If the paper does not say who resets a physical setup, write `reset_mode` `not reported` and do not add `reset`. `human_role` includes `reset` if and only if `reset_mode` is `human`; `check_data.py` enforces this.
 
 These fields refine `loop`; they do not replace it. Where they disagree with `loop` (for example `fully automatic` with a human role, or `semi-automatic` with `none`), point it out in the points to check rather than changing `loop` on your own.
 
