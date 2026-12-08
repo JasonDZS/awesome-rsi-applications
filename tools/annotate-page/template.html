@@ -160,11 +160,11 @@ const CFG = JSON.parse(document.getElementById("cfg").textContent);
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v); } for (const c of [].concat(kids)) if (c != null) n.append(c); return n; };
 const MAX_CHARS = 150000, RETRY_CHARS = 60000, URL_LIMIT = 7000;
-const MULTI = { tags: ";", subclass: "; ", criteria: "; ", feedback: "; " };
-const KEYS = ["title","url","date","venue","tags","primary","subclass","task","criteria","object","R","r_evidence","feedback","loop","accumulation","rounds","cost","reversibility","reversible_failure","gate_heldout","claim","evidence","result","limits","reading","confidence","notes"];
+const MULTI = { tags: ";", subclass: "; ", criteria: "; ", feedback: "; ", human_role: "; " };
+const KEYS = ["title","url","date","venue","tags","primary","subclass","task","criteria","object","R","r_evidence","feedback","loop","accumulation","rounds","cost","reversibility","reversible_failure","gate_heldout","reset_mode","human_role","claim","evidence","result","limits","reading","confidence","notes"];
 const AREAS = new Set(["task","object","r_evidence","rounds","result","limits","notes"]);
 const SOURCED = ["R","feedback","loop","evidence"];
-const ZH = { title:"论文标题", url:"链接", date:"首发年月", venue:"发表状态", tags:"领域标签", primary:"主领域", subclass:"子类", task:"任务", criteria:"纳入标准", object:"改进对象", R:"自指深度", r_evidence:"自指深度的依据", feedback:"反馈来源", loop:"闭环程度", accumulation:"累积方式", rounds:"改进轮数", cost:"验证成本", reversibility:"失败可逆性", reversible_failure:"失败可逆的构造", gate_heldout:"留出门控", claim:"自称程度", evidence:"证据强度", result:"主要结果", limits:"失败与局限", reading:"阅读深度", confidence:"置信度", notes:"备注" };
+const ZH = { title:"论文标题", url:"链接", date:"首发年月", venue:"发表状态", tags:"领域标签", primary:"主领域", subclass:"子类", task:"任务", criteria:"纳入标准", object:"改进对象", R:"自指深度", r_evidence:"自指深度的依据", feedback:"反馈来源", loop:"闭环程度", accumulation:"累积方式", rounds:"改进轮数", cost:"验证成本", reversibility:"失败可逆性", reversible_failure:"失败可逆的构造", gate_heldout:"留出门控", reset_mode:"复位方式", human_role:"人在回路中的角色", claim:"自称程度", evidence:"证据强度", result:"主要结果", limits:"失败与局限", reading:"阅读深度", confidence:"置信度", notes:"备注" };
 const S = { text: "", origin: "", pages: 0, truncated: false, fields: {}, sources: {}, points: [], reason: "", scope: null, ready: false };
 let sample = null;
 
@@ -186,6 +186,7 @@ function allowed(key) {
   if (key === "primary") { const tags = splitMulti(S.fields.tags); return tags.length ? tags : Object.keys(CFG.domains); }
   if (key === "criteria") return CFG.criteria;
   if (key === "feedback") return CFG.feedback;
+  if (key === "human_role") return CFG.human_roles;
   if (key === "reading") return CFG.reading;
   if (key === "subclass") { const tags = splitMulti(S.fields.tags); return (tags.length ? tags : Object.keys(CFG.domains)).flatMap(t => CFG.subfields[t] || []); }
   return CFG.enums[key] || null;
@@ -202,8 +203,11 @@ function validate() {
   if (f.primary && !/^[0-4]$/.test(f.primary)) e.push("主领域应为一个 0–4 的数字");
   else if (f.primary && tagList.length && !tagList.includes(f.primary)) e.push(`主领域 ${f.primary} 不在领域标签（${f.tags}）里`);
   else if (f.primary && tagList.includes("0") && f.primary !== "0") e.push("带领域标签 0 的论文，主领域必须是 0");
-  for (const k of ["feedback","criteria"]) for (const item of splitMulti(f[k])) if (!allowed(k).includes(item)) e.push(`${ZH[k]}里有不允许的取值：${item}`);
+  for (const k of ["feedback","criteria","human_role"]) for (const item of splitMulti(f[k])) if (!allowed(k).includes(item)) e.push(`${ZH[k]}里有不允许的取值：${item}`);
   for (const k of Object.keys(CFG.enums)) if (f[k] && !CFG.enums[k].includes(f[k])) e.push(`${ZH[k]}（${k}）的取值不在允许范围内：${f[k]}`);
+  const roles = splitMulti(f.human_role);
+  for (const r of ["none", "unclear"]) if (roles.includes(r) && roles.length > 1) e.push(`人在回路中的角色里 ${r} 不能和其他取值同时选`);
+  if (f.reset_mode === "human" && roles.length && !roles.includes("reset") && !roles.includes("unclear")) e.push("复位方式是 human 时，人在回路中的角色必须包含 reset");
   if (f.claim && !CFG.claims.some(c => f.claim === c || f.claim.startsWith(c + " ("))) e.push(`自称程度应为 ${CFG.claims.join(" / ")}，后面可以加括号说明`);
   if (f.reading && !CFG.reading.includes(f.reading)) e.push("阅读深度的取值不在允许范围内");
   const all = Object.values(CFG.subfields).flat();
@@ -260,11 +264,11 @@ function buildPrompt(text, coverage) {
     "You annotate ONE paper for a curated list of papers that apply recursive self-improvement (RSI). A human will check your draft against the paper, so make their check fast.",
     "Reply with ONLY one JSON object: no prose before or after it, no code fence.",
     "## Annotation rules of the repository\n" + CFG.rules,
-    "## Allowed values\n" + JSON.stringify({ tags: CFG.domains, subfields_by_tag: CFG.subfields, R_levels: CFG.levels, feedback: CFG.feedback, criteria: CFG.criteria, claim: CFG.claims, ...CFG.enums }),
+    "## Allowed values\n" + JSON.stringify({ tags: CFG.domains, subfields_by_tag: CFG.subfields, R_levels: CFG.levels, feedback: CFG.feedback, criteria: CFG.criteria, human_role: CFG.human_roles, claim: CFG.claims, ...CFG.enums }),
     "## Papers already in the list (calibrate against the closest ones)\n" + JSON.stringify(CFG.papers.map(p => ({ id: p.id, title: p.title, tags: p.tags, primary: p.primary, subclass: p.subclass, R: p.R, feedback: p.feedback, evidence: p.evidence, claim: p.claim }))),
     "## Hard rules\n" + [
       "All values in English. No '|' and no line breaks inside a value.",
-      "tags: digits joined by ';' (e.g. \"0;1\"). subclass, criteria, feedback: allowed values joined by '; '. Only subfields listed for the chosen tags; never invent a subfield or any other value.",
+      "tags: digits joined by ';' (e.g. \"0;1\"). subclass, criteria, feedback, human_role: allowed values joined by '; '. Only subfields listed for the chosen tags; never invent a subfield or any other value.",
       "primary: a single digit, one of the tags. \"0\" whenever tags include 0; the tag itself when there is only one; otherwise the domain the experiments mainly serve (add a point when the paper leaves that open).",
       "R starts with R0..R4 (a short qualifier in parentheses is allowed) or is \"unclear\". date is YYYY-MM. cost is only what the paper reports, otherwise \"not reported\"; never infer it.",
       "Do not infer what the paper does not say. When you cannot decide, write \"unclear\" in the field and add a point.",

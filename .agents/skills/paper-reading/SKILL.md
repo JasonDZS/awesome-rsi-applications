@@ -32,7 +32,7 @@ Search `data/papers.tsv` and `data/pending/` by link and title. If the paper is 
 - Are the changes kept and reused in later rounds or tasks?
 - What signal decides whether a change is better? Can the part of the system that proposes changes see or tune against that signal, or is acceptance decided by a held-out check or an independent verifier or reviewer?
 - Does the paper build anything that keeps a failed change from acting on the running system or the world (a sandbox, rollback, a temporary copy, an automatic reset, staged deployment)?
-- What role do people play in the loop? How many rounds were run?
+- What role do people play in the loop while it runs: do they reset the setup, correct or take over, give demonstrations, preferences or ratings that the system learns from, approve changes before they are kept, or pick among outputs? After a failed round, how does the loop get back to a state where it can try again? How many rounds were run?
 - Where is the improvement shown: only on the tasks used for training or tuning, or on held-out or other tasks? Is there an independent evaluation?
 - What does the paper call itself: recursive self-improvement, self-improvement or self-evolving, or neither? Does it explicitly disclaim either?
 - What tasks are the experiments on, and which application domains do they belong to? If they span several, which one are the results meant to advance?
@@ -73,6 +73,8 @@ Reading: <full text / partial text / abstract only>. <What was not read>
 | Failure reversibility | ... | ... |
 | Failure made reversible | yes / no / unclear | Section x: "quotation" |
 | Held-out acceptance gate | yes / no / unclear | Section x: "quotation" |
+| Reset after a failure | no reset needed / automatic / human / irreversible / not reported | Section x: "quotation" |
+| Human role in the loop | none, or reset; correction; training signal; approval; output selection; other | Section x: "quotation" |
 | Authors' claim | ... | Title or abstract |
 | Evidence strength | ... | Section x |
 | Main result | ... | Table x |
