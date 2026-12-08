@@ -10,6 +10,8 @@ Without --values the two columns are added empty; every other column is copied u
 (one row per paper; values yes, no or unclear). The values are written to the two columns, and the
 evidence, which cites the sections and quotations that support both values, is appended to notes
 as "Design patterns: ...". A row already holding a value in either column is left as it is.
+A file that also lacks the reset and human-role columns gets those added empty; fill them in with
+scripts/migrate_reset_role.py.
 """
 import argparse
 import csv
@@ -39,7 +41,8 @@ def main():
     a = ap.parse_args()
 
     cols, rows = pl.load_tsv(a.file)
-    if cols not in (pl.COLUMNS, [c for c in pl.COLUMNS if c not in NEW]):
+    later = ["reset_mode", "human_role"]   # added after these; see migrate_reset_role.py
+    if cols not in [[c for c in pl.COLUMNS if c not in drop] for drop in ((), NEW, later, (*NEW, *later))]:
         sys.exit(f"{a.file}: the header does not match the columns in scripts/paperlib.py, with or without "
                  + " and ".join(NEW))
     values = read_values(a.values) if a.values else {}
@@ -57,7 +60,7 @@ def main():
     for r in rows:
         if None in r or None in r.values():
             sys.exit(f"{a.file}: row {r.get('id')} has the wrong number of columns")
-        for key in NEW:
+        for key in NEW + later:
             r.setdefault(key, "")
         v = values.get(r["id"])
         if not v or any(r[key] for key in NEW):

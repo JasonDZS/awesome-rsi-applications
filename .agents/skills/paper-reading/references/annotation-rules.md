@@ -169,6 +169,49 @@ Not `yes`:
 
 If you cannot tell whether a check is hidden from the proposer, or whether it decides acceptance or only reporting, write `unclear` and put the question in the points to check.
 
+## Reset and people in the loop (reset_mode, human_role)
+
+Two fields record what it takes to run the loop again after a failure, and what people do while it runs. They let a reader check whether people are in a loop because resetting it is costly, or because the method uses people as a learning signal. Answer from what the paper says about the loop it ran, never from what such systems usually do. Give the section and a quotation for both in `notes`, under "Reset and human role:".
+
+### Reset after a failure (reset_mode)
+
+After a failed round, how does the system or its environment get back to a state where the loop can try again? One value:
+
+- **no reset needed**: the failure does not change the system in use or the world, so it is simply discarded. Software loops, offline evaluation, backtests and paper trading; also a simulator, which the loop restarts in software.
+- **automatic**: a physical setup or a deployed system returns itself to a retryable state without people: a robot's scripted or learned reset, a reset policy, an automated lab that continues with fresh wells or substrates on its own, an automatic rollback.
+- **human**: people reset, clean up, replace materials or take over before the loop can try again, including people who carry out the physical runs by hand.
+- **irreversible**: the failure has already acted on the world outside the loop (real users, real money) and cannot be undone. Use it exactly when `reversibility` is `irreversible`.
+- **not reported**: the loop acts on a physical setup, but the paper does not say how it is reset or who resets it.
+
+Decide by the reported loop:
+
+- **A system that resets itself, with people stepping in only when it gets stuck** → `automatic`, and add `reset` to `human_role`.
+- **Tasks that differ** (some reset by a script, some by a person) → `human`, and say in `notes` how many tasks need a person.
+- **A loop whose rounds run in simulation, with a fixed step on a real robot** → decide by where failed rounds run; say in `notes` what the real-robot step needs.
+
+### Human role in the loop (human_role)
+
+What people do while the loop runs. One or more values joined by `; `:
+
+- **none**: no person takes part while the loop runs. It stands alone.
+- **reset**: people restore the environment, replace materials or carry out physical runs by hand.
+- **correction**: people intervene during the run: take over a robot, correct an action or a result, steer with feedback, step in when a retry budget runs out.
+- **training signal**: demonstrations, preferences, ratings, labels or corrections from people are stored and used as a learning signal. When corrections are learned from, record both `correction` and `training signal`.
+- **approval**: people decide whether a change to the system (a skill, memory entry, tool, prompt, code edit or model version) is kept or goes live.
+- **output selection**: people pick which outputs, candidates or proposals the loop continues with.
+- **other**: any other role during the run, such as approving each action before it runs, uploading data or launching sessions by hand; say which in `notes`.
+- **unclear**: the paper cannot be read closely enough to decide. It stands alone.
+
+Not recorded:
+
+- **One-time setup** before the loop starts: writing the seed agent, prompts, rules or skills; demonstrations collected up front; confirming a plan once per session.
+- **The authors' evaluation:** manual counting of final success, expert ratings of the results, human studies used only to report results.
+- **Optional modes the reported runs did not use,** such as an interactive mode a paper describes but does not run.
+
+Record only roles the paper reports. If the paper does not say who resets a physical setup, write `reset_mode` `not reported` and do not add `reset`. A `reset_mode` of `human` always comes with `reset` in `human_role`.
+
+These fields refine `loop`; they do not replace it. Where they disagree with `loop` (for example `fully automatic` with a human role, or `semi-automatic` with `none`), point it out in the points to check rather than changing `loop` on your own.
+
 ## Authors' claim (claim)
 
 Judge by the wording of the title and abstract: `RSI` (explicitly uses "recursive self-improvement"); `self-improvement` (self-improving, self-evolving, and similar); `not claimed`.
