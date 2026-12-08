@@ -10,7 +10,8 @@ PENDING_RE = re.compile(r"^data/pending/issue-(\d+)\.yml$")
 
 COLUMNS = ["id", "title", "url", "date", "venue", "tags", "primary", "subclass", "task", "criteria",
            "object", "R", "r_evidence", "feedback", "loop", "accumulation", "rounds", "cost", "reversibility",
-           "reversible_failure", "gate_heldout", "claim", "evidence", "result", "limits", "reading", "confidence", "notes",
+           "reversible_failure", "gate_heldout", "reset_mode", "human_role", "claim", "evidence", "result", "limits",
+           "reading", "confidence", "notes",
            "status", "confirmed_by", "confirmed_at"]
 CONFIRM_COLS = ["status", "confirmed_by", "confirmed_at"]
 # keys a contributor fills in data/pending/issue-N.yml (review_points is shown to the confirmer, not stored)
@@ -25,6 +26,7 @@ LABELS = {
     "feedback": "Feedback source", "loop": "Loop automation", "accumulation": "Accumulation",
     "rounds": "Improvement rounds", "cost": "Verification cost", "reversibility": "Failure reversibility",
     "reversible_failure": "Failure made reversible", "gate_heldout": "Held-out acceptance gate",
+    "reset_mode": "Reset after a failure", "human_role": "Human role in the loop",
     "claim": "Authors' claim", "evidence": "Evidence strength", "result": "Main result",
     "limits": "Failures and limitations", "reading": "Reading depth", "confidence": "Confidence",
     "notes": "Notes",
@@ -49,6 +51,9 @@ LEVELS = {"R0": "External artifacts only", "R1": "Prompts, memory, skill and too
 FEEDBACK = ["formal verification", "automated evaluation", "simulation", "real-world experiment",
             "human review", "learned judge", "self-evaluation", UNCLEAR]
 CRITERIA = ["closed loop", "self-reference", "accumulation"]
+# what people do while the loop runs (multi-valued; "none" and "unclear" stand alone); see annotation-rules.md
+HUMAN_ROLES = ["none", "reset", "correction", "training signal", "approval", "output selection", "other", UNCLEAR]
+HUMAN_ROLES_ALONE = ("none", UNCLEAR)
 ENUMS = {
     "loop": ["human-in-the-loop", "semi-automatic", "fully automatic", UNCLEAR],
     "accumulation": ["single round", "multi-generation single lineage", "open-ended population or archive",
@@ -59,6 +64,8 @@ ENUMS = {
     # design patterns for building feedback; see annotation-rules.md
     "reversible_failure": ["yes", "no", UNCLEAR],
     "gate_heldout": ["yes", "no", UNCLEAR],
+    # how the loop gets back to a state where it can try again; see annotation-rules.md
+    "reset_mode": ["no reset needed", "automatic", "human", "irreversible", NOT_REPORTED, UNCLEAR],
     "evidence": ["in-task", "cross-task", "cross-task, independently verified", UNCLEAR],
     "confidence": ["high", "medium", "low"],
 }
@@ -70,7 +77,7 @@ READ_IN_FULL = {"full text", "partial text"}
 NOT_HUMAN = re.compile(r"(\[bot\]$|^claude$|^copilot$|^codex$|^github-actions$|bot$)", re.I)
 # separators accepted in multi-valued fields; "; " is canonical
 SPLIT = re.compile(r"\s*[;；、]\s*")
-MULTI = ("subclass", "criteria", "feedback")
+MULTI = ("subclass", "criteria", "feedback", "human_role")
 
 
 def load_tsv(path=DATA):
@@ -204,10 +211,11 @@ def validate(r, where, legacy_ok=False):
     e.extend(validate_primary(r, where))
     if r.get("R") and not re.match(rf"(R[0-4]|{UNCLEAR})", r["R"]):
         e.append(f"{where}: R must start with R0-R4, or be '{UNCLEAR}'")
-    for key, allowed in (("feedback", FEEDBACK), ("criteria", CRITERIA)):
+    for key, allowed in (("feedback", FEEDBACK), ("criteria", CRITERIA), ("human_role", HUMAN_ROLES)):
         for item in split_multi(r.get(key, "")):
             if item not in allowed:
                 e.append(f"{where}: unknown {LABELS[key].lower()} '{item}'; allowed: {', '.join(allowed)}")
+    e.extend(validate_reset_role(r, where))
     for key, allowed in ENUMS.items():
         if r.get(key) and r[key] not in allowed:
             e.append(f"{where}: {LABELS[key]} ({key}) = '{r[key]}' is not one of: {' / '.join(allowed)}")
@@ -216,6 +224,18 @@ def validate(r, where, legacy_ok=False):
     readings = READING_NEW + (READING_LEGACY if legacy_ok else [])
     if r.get("reading") and r["reading"] not in readings:
         e.append(f"{where}: reading must be one of: {', '.join(READING_NEW)}")
+    return e
+
+
+def validate_reset_role(r, where):
+    """'none' and 'unclear' stand alone in human_role; a loop that people reset lists 'reset' among their roles."""
+    roles = split_multi(r.get("human_role", ""))
+    e = []
+    for alone in HUMAN_ROLES_ALONE:
+        if alone in roles and len(roles) > 1:
+            e.append(f"{where}: human_role '{alone}' cannot be combined with other roles")
+    if r.get("reset_mode") == "human" and roles and "reset" not in roles and UNCLEAR not in roles:
+        e.append(f"{where}: reset_mode is 'human', so human_role must include 'reset'")
     return e
 
 
@@ -266,7 +286,8 @@ def render_review(r, errors=(), source=""):
               f"| First released / publication status | {v('date')} / {v('venue')} |",
               f"| Domain tags | {tags} |", f"| Primary domain | {primary} |"]
     for key in ["subclass", "task", "criteria", "object", "R", "r_evidence", "feedback", "loop",
-                "accumulation", "rounds", "cost", "reversibility", "reversible_failure", "gate_heldout", "claim",
+                "accumulation", "rounds", "cost", "reversibility", "reversible_failure", "gate_heldout", "reset_mode",
+                "human_role", "claim",
                 "evidence", "result",
                 "limits", "reading", "confidence", "notes"]:
         lines.append(f"| {LABELS[key]} | {v(key)} |")
