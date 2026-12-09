@@ -99,6 +99,8 @@ svg .sub{fill:var(--bg);stroke:var(--line);stroke-width:1}
 svg .hit{cursor:pointer} svg .hit:hover > .sub,svg .hit:hover > .frame{stroke:var(--on);stroke-width:2}
 svg .arrow{stroke:var(--ink);stroke-width:1.4;fill:none}
 svg .ah{fill:var(--ink)}
+svg .arrow.flow{stroke-width:1.2;stroke-dasharray:6 4}
+svg.paper .arrow.flow.on{stroke-width:1.6;stroke-dasharray:6 4}
 svg .tag{font-family:var(--mono);font-size:12px;font-weight:600;fill:#fff}
 svg .pill{display:none} svg.humans .pill{display:inline}
 svg .pill .sub{fill:var(--panel);stroke:var(--on);stroke-dasharray:3 2} svg .pill text{font-size:13.5px} svg .pill .pc{font-family:var(--mono);font-size:13.5px;font-weight:600}
@@ -133,7 +135,7 @@ svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
   <div class="stagebar"><span id="mode">Numbers count the papers that use each part.</span>
     <span class="tools"><label class="toggle"><input type="checkbox" id="humans"> Show human involvement</label><button class="btn" id="reset" hidden>Back to overview</button></span></div>
   <div class="scroll">
-<svg id="d" viewBox="0 -34 1000 600" role="img" aria-label="RSI loop: the system (improver and executor), environment, evaluator, acceptance gate and retention">
+<svg id="d" viewBox="0 -34 1000 620" role="img" aria-label="RSI loop: the system (improver and executor), environment, evaluator, acceptance gate and retention">
   <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10z"/></marker><marker id="m-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-on" d="M0,0 L10,5 L0,10z"/></marker><marker id="m-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-miss" d="M0,0 L10,5 L0,10z"/></marker></defs>
 
   <!-- arrows -->
@@ -149,11 +151,14 @@ svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
   <text class="al" x="677" y="435" text-anchor="middle">Score</text>
   <path id="a-pass" class="arrow dimmable" marker-end="url(#m)" d="M400 445 H338"/>
   <text class="al" x="369" y="435" text-anchor="middle">Accept</text>
-  <path id="a-next" class="arrow dimmable" marker-end="url(#m)" d="M120 370 V210"/>
-  <text class="al" x="130" y="296">Next round</text>
+  <path id="a-next" class="arrow flow dimmable" marker-end="url(#m)" d="M60 370 V210"/>
+  <text class="al" x="70" y="250">Next round</text><text class="al" x="70" y="267">(starts from kept state)</text>
+  <path id="a-back4" class="arrow dimmable" marker-end="url(#m)" d="M240 370 V196"/>
+  <text class="al" x="232" y="344" text-anchor="end">Write back (R4)</text>
   <path id="a-back" class="arrow dimmable" marker-end="url(#m)" d="M290 370 C290 335 360 335 360 294"/>
   <text class="al" x="372" y="336">Write back (R1–R3)</text>
   <text class="al" x="500" y="556" text-anchor="middle">One round: Change → Execute → Score → Accept → Retain → Next round</text>
+  <text class="al" x="500" y="576" text-anchor="middle">Solid arrows write changes; the dashed arrow only starts the next round.</text>
 
   <!-- system = improver + executor -->
   <rect class="sysbox" x="14" y="10" width="628" height="300" rx="12"/>
@@ -171,7 +176,7 @@ svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
     <rect x="58" y="156" width="32" height="20" rx="4" style="fill:var(--r4)"/><text class="tag" x="74" y="171" text-anchor="middle">R4</text>
     <text class="lab" x="100" y="171">Changes itself</text>
     <text class="c" x="240" y="171" text-anchor="end"></text>
-    <g class="flag"><text x="250" y="134" text-anchor="end">changed here</text></g>
+    <g class="flag"><text x="58" y="203">changed</text></g>
   </g>
 
   <!-- executor -->
@@ -186,7 +191,7 @@ svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
     <text class="lab" x="392" y="124">Plugin layer</text>
     <text class="st" x="392" y="143">prompts, memory, skills, tools</text>
     <text class="c" x="606" y="133" text-anchor="end"></text>
-    <g class="flag"><text x="578" y="124" text-anchor="end">changed here</text></g>
+    <g class="flag"><text x="578" y="124" text-anchor="end">changed</text></g>
   </g>
   <g id="n-code" class="hit dimmable" tabindex="0" data-k="code" role="button">
     <rect class="sub" x="338" y="162" width="280" height="54" rx="6"/>
@@ -194,7 +199,7 @@ svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
     <text class="lab" x="392" y="184">Host layer</text>
     <text class="st" x="392" y="203">scaffold, own code</text>
     <text class="c" x="606" y="193" text-anchor="end"></text>
-    <g class="flag"><text x="578" y="184" text-anchor="end">changed here</text></g>
+    <g class="flag"><text x="578" y="184" text-anchor="end">changed</text></g>
   </g>
   <g id="n-w" class="hit dimmable" tabindex="0" data-k="w" role="button">
     <rect class="sub" x="338" y="222" width="280" height="54" rx="6"/>
@@ -202,7 +207,7 @@ svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
     <text class="lab" x="392" y="244">Parameter layer</text>
     <text class="st" x="392" y="263">weights, training pipeline</text>
     <text class="c" x="606" y="253" text-anchor="end"></text>
-    <g class="flag"><text x="578" y="244" text-anchor="end">changed here</text></g>
+    <g class="flag"><text x="578" y="244" text-anchor="end">changed</text></g>
   </g>
   <g id="hr-correction" class="hit dimmable pill" tabindex="0" data-k="hr:correction" role="button"><rect class="sub" x="390" y="279" width="230" height="24" rx="12"/><text x="404" y="296">Human: takes over or corrects</text><text class="pc" x="608" y="296" text-anchor="end"></text></g>
 
@@ -218,7 +223,7 @@ svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
     <text class="lab" x="768" y="128">External artifacts</text>
     <text class="st" x="768" y="148">e.g. programs, molecules</text>
     <text class="c" x="944" y="128" text-anchor="end"></text>
-    <g class="flag"><text x="944" y="182" text-anchor="end">changed here</text></g>
+    <g class="flag"><text x="944" y="182" text-anchor="end">changed</text></g>
   </g>
   <g id="hr-reset" class="hit dimmable pill" tabindex="0" data-k="hr:reset" role="button"><rect class="sub" x="706" y="189" width="250" height="24" rx="12"/><text x="720" y="206">Human: resets the environment</text><text class="pc" x="944" y="206" text-anchor="end"></text></g>
 
@@ -432,9 +437,11 @@ function render(){
     if(p.R.startsWith("R0")) on("a-r0");
     p.hr.forEach(h=>on("hr-"+h)); if(PRED.hrgate(p)) on("hr-gate");
     const s=has(p,"self-reference"), a=has(p,"accumulation");
-    if(a){ if(!p.R.startsWith("R0")) on("a-next"); if(s && ["R1","R2","R3"].includes(p.R)) on("a-back"); }
-    else { ["a-next","a-back"].forEach(id=>document.getElementById(id).classList.add("missing")); }
-    if(!s) document.getElementById("a-back").classList.add("missing");
+    // solid write-back: a-back for R1–R3 (and R0 papers, which lack it), a-back4 for R4; a-next is control flow only
+    const back=p.R==="R4"?"a-back4":"a-back", miss=id=>document.getElementById(id).classList.add("missing");
+    if(a){ if(!p.R.startsWith("R0")) on("a-next"); if(s && p.R!=="R0" && p.R!=="R0?") on(back); }
+    else { miss("a-next"); miss(back); }
+    if(!s) miss(back);
     svg.querySelectorAll(".arrow").forEach(e=>e.setAttribute("marker-end",e.classList.contains("missing")?"url(#m-miss)":e.classList.contains("on")?"url(#m-on)":"url(#m)"));
     mode.textContent=`${p.n}: highlighted parts and links are used; orange marks what it changes and the links it lacks.`;
   } else if(comp||filterK){
