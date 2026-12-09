@@ -53,6 +53,7 @@ svg{display:block;width:100%;min-width:760px;height:auto}
 button,input{font:inherit;color:inherit}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px}
 .btn:hover{border-color:var(--on)}
+#play{min-width:4.6em}
 .btn:focus-visible,.item:focus-visible,.row:focus-visible,.card-h:focus-visible,svg .hit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #q{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 10px}
@@ -121,6 +122,11 @@ svg.paper .arrow.on{stroke:var(--on);stroke-width:2.6;opacity:1}
 svg.paper .arrow.dimmable:not(.on):not(.missing){stroke-dasharray:4 4;opacity:.25}
 svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
 @media (prefers-reduced-motion:no-preference){svg .dimmable,svg .on{transition:opacity .2s}}
+/* round animation (paper selected): the current part glows, a dot travels along the current arrow */
+svg .frame,svg .sub{transition:stroke-width .25s,filter .25s}
+svg.paper .pulse > .frame,svg.paper .pulse > .sub{stroke:var(--on);stroke-width:3;filter:drop-shadow(0 0 5px var(--on))}
+svg.paper .target.pulse > .frame,svg.paper .target.pulse > .sub{stroke:var(--accent);filter:drop-shadow(0 0 5px var(--accent))}
+svg .dot{fill:var(--accent);stroke:var(--panel);stroke-width:2;pointer-events:none}
 </style>
 
 <div class="wrap">
@@ -133,7 +139,7 @@ svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
 <div class="main">
 <section class="stage" aria-label="Loop diagram">
   <div class="stagebar"><span id="mode">Numbers count the papers that use each part.</span>
-    <span class="tools"><label class="toggle"><input type="checkbox" id="humans"> Show human involvement</label><button class="btn" id="reset" hidden>Back to overview</button></span></div>
+    <span class="tools"><label class="toggle"><input type="checkbox" id="humans"> Show human involvement</label><button class="btn" id="play" hidden aria-pressed="true">Pause</button><button class="btn" id="reset" hidden>Back to overview</button></span></div>
   <div class="scroll">
 <svg id="d" viewBox="0 -34 1000 620" role="img" aria-label="RSI loop: the system (improver and executor), environment, evaluator, acceptance gate and retention">
   <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10z"/></marker><marker id="m-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-on" d="M0,0 L10,5 L0,10z"/></marker><marker id="m-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-miss" d="M0,0 L10,5 L0,10z"/></marker></defs>
@@ -414,6 +420,60 @@ function cardsHTML(){
     return `<div class="card" aria-current="${comp===c}"><button class="card-h" data-c="${c}"><b>${d.name}</b><span>${d.role}</span></button>${CARD_ROWS[c].map(k=>rowHTML(k,KLABEL[k])).join("")}</div>`}).join("");
 }
 
+// ---- one-round animation for a selected paper ----
+// Groups play in order; a group led by an arrow plays only if that arrow is lit (.on), so missing links are skipped.
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const playBtn=document.getElementById("play");
+let playing=true, anim=null;
+const NODE_MS=450, ARROW_MS=600, REST_MS=700;
+function roundSteps(p){
+  const layer={R1:"n-mem",R2:"n-code",R3:"n-w","R0?":"n-mem"}[p.R];
+  const exec=["n-sys"].concat(layer&&p.R!=="R0?"?[layer]:[]);
+  const env=["n-env"].concat(p.R.startsWith("R0")?["n-art"]:[]);
+  const groups=p.R.startsWith("R0")
+    ? [[{n:exec}],[{a:"a-r0"},{n:env}]]
+    : [[{n:["n-imp"].concat(p.R==="R4"?["n-r4"]:[])}],[{a:"a-prop"},{n:exec}],[{a:"a-exec"},{n:env}]];
+  groups.push([{a:"a-out"},{n:["n-eval"]}],[{a:"a-score"},{n:["n-gate"]}],[{a:"a-pass"},{n:["n-keep"]}]);
+  if(p.R==="R4") groups.push([{a:"a-back4"},{n:["n-r4"]}]); else if(layer) groups.push([{a:"a-back"},{n:[layer]}]);
+  groups.push([{a:"a-next"}]);
+  const lit=id=>document.getElementById(id).classList.contains("on");
+  return groups.filter(g=>!g[0].a||lit(g[0].a)).flat();
+}
+function stopAnim(){
+  if(anim){cancelAnimationFrame(anim.raf); anim.dot.remove(); anim=null;}
+  svg.querySelectorAll(".pulse").forEach(e=>e.classList.remove("pulse"));
+}
+function startAnim(p){
+  stopAnim();
+  const steps=roundSteps(p).map(s=>({...s,ms:s.a?ARROW_MS:NODE_MS}));
+  const total=steps.reduce((t,s)=>t+s.ms,0)+REST_MS;
+  const dot=document.createElementNS("http://www.w3.org/2000/svg","circle"); dot.setAttribute("r","6"); dot.setAttribute("class","dot"); dot.style.display="none"; svg.appendChild(dot);
+  anim={dot,raf:0,t0:performance.now(),cur:-1};
+  const tick=now=>{
+    let t=(now-anim.t0)%total, i=0;
+    while(i<steps.length && t>=steps[i].ms){t-=steps[i].ms; i++;}
+    if(i!==anim.cur){
+      svg.querySelectorAll(".pulse").forEach(e=>e.classList.remove("pulse"));
+      if(i<steps.length && steps[i].n) steps[i].n.forEach(id=>document.getElementById(id).classList.add("pulse"));
+      anim.cur=i;
+    }
+    if(i<steps.length && steps[i].a){
+      const path=document.getElementById(steps[i].a), L=path.getTotalLength(), pt=path.getPointAtLength(L*Math.min(1,t/steps[i].ms));
+      dot.setAttribute("cx",pt.x); dot.setAttribute("cy",pt.y); dot.style.display="";
+    } else dot.style.display="none";
+    anim.raf=requestAnimationFrame(tick);
+  };
+  anim.raf=requestAnimationFrame(tick);
+}
+function syncAnim(){
+  const can=!!sel && !reduced.matches;
+  playBtn.hidden=!can;
+  playBtn.textContent=playing?"Pause":"Play"; playBtn.setAttribute("aria-pressed",String(playing));
+  if(can&&playing){ if(!anim||anim.pid!==sel.id){ startAnim(sel); anim.pid=sel.id; } } else stopAnim();
+}
+playBtn.addEventListener("click",()=>{playing=!playing; syncAnim();});
+reduced.addEventListener("change",syncAnim);
+
 function render(){
   panel.innerHTML=(sel?detailHTML(sel):comp?compHTML(comp):overviewHTML())+`<div style="display:flex;flex-direction:column;gap:8px">${listHTML()}</div>`;
   cards.innerHTML=cardsHTML();
@@ -449,6 +509,7 @@ function render(){
     if(filterK&&KNODE[filterK]) on(KNODE[filterK]);
     mode.textContent=filterK?`Filter: ${kname(filterK)} · ${count(filterK)} papers`:`${COMP[comp].name}: breakdown in the panel`;
   } else mode.textContent="Numbers count the papers that use each part.";
+  syncAnim();
 }
 
 const narrow=()=>window.innerWidth<=980;
