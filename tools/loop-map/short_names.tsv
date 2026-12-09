@@ -1,0 +1,53 @@
+# Short names shown in the RSI loop map, for papers whose title has no "Name:" prefix to use.
+# id<TAB>short name. Papers not listed here use the title up to the first colon.
+P005	SICA
+P006	DGM
+P007	SEAL
+P008	HGM
+P009	GEA
+P010	STOP
+P011	Red Queen GM
+P012	Srikanth et al.
+P013	Ren et al.
+P016	Lu et al. (agents)
+P020	Li et al.
+P022	Fei et al.
+P025	Delley et al.
+P029	Ghasemipour et al.
+P042	Wang et al.
+P046	LMSI
+P048	OPRO
+P051	Self-Rewarding LM
+P052	SPIN
+P054	DREAM
+P055	Meta-Rewarding LM
+P056	Luo et al.
+P060	Co-Scientist
+P061	AI Scientist-v2
+P064	Vriza et al.
+P065	ACE
+P071	PhysMaster
+P077	Huang
+P080	Tan et al.
+P082	Yang et al.
+P083	Learning w. Deploying
+P086	Hu et al.
+P087	Song et al.
+P090	Jiang et al.
+P095	Mendel GM
+P101	Takahara et al.
+P102	Fu et al.
+P105	Open Worlds
+P106	Feng et al.
+P109	Smith et al.
+P111	FunSearch
+P117	Poesia et al.
+P120	EoH
+P122	Lu et al. (stagewise)
+P123	Fang et al.
+P126	Chen et al.
+P128	LinkedIn support agent
+P129	Help w/o Being Asked
+P131	Guo et al.
+P133	Lamb et al.
+P136	Wang et al.

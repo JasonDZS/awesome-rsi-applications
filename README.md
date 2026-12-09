@@ -6,6 +6,8 @@ Most existing RSI surveys and lists are organized by mechanism: whether the mode
 
 It currently holds 135 paper(s). Every paper is annotated with the same set of fields, so papers can be compared side by side.
 
+Browse the papers online: the [paper browser](https://jasondzs.github.io/awesome-rsi-applications/) (taxonomy tree, timeline, searchable table) and the [RSI loop map](https://jasondzs.github.io/awesome-rsi-applications/loop-map/) (which part of the self-improvement loop each paper uses). Both are rebuilt from the data whenever it changes.
+
 > **Human confirmation: 135 / 135.** A paper is only formally included once a human developer has checked its annotation against the paper. The "Confirmed" column names the confirmer; entries marked "pending" are preliminary annotations drafted by an AI assistant and should not be cited as they are.
 >
 > **Status: in progress.** 135 paper(s) were read in full or in part, 0 only as far as the abstract or an excerpt, and 0 could not be accessed; the "Reading" column gives the details. "unclear" means there was not enough information to decide. Check the original paper before citing.

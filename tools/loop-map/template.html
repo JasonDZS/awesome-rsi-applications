@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RSI 回路总图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: schematic loop diagram on the left, a reading panel on the right; stacks on phones. */
+:root{
+  --bg:#f5f7f8; --panel:#ffffff; --ink:#15212b; --mute:#5d6b77; --line:#c9d2d9; --soft:#e7ecef;
+  --accent:#c2410c; --on:#0d3b5c; --onfill:#e3eef6;
+  --r0:#6f7377; --r1:#2f6db0; --r2:#0f7a5a; --r3:#b8540f; --r4:#7a1f6b;
+  --sans:"IBM Plex Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161b; --panel:#172028; --ink:#e4eaee; --mute:#96a4b0; --line:#34434f; --soft:#1f2a33;
+  --accent:#f08a4b; --on:#9fcdf0; --onfill:#173246;
+  --r0:#a3a8ad; --r1:#79a9e3; --r2:#4fc49b; --r3:#ee9a58; --r4:#d27fc2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161b; --panel:#172028; --ink:#e4eaee; --mute:#96a4b0; --line:#34434f; --soft:#1f2a33;
+  --accent:#f08a4b; --on:#9fcdf0; --onfill:#173246;
+  --r0:#a3a8ad; --r1:#79a9e3; --r2:#4fc49b; --r3:#ee9a58; --r4:#d27fc2; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header h1{font-size:24px;margin:0;letter-spacing:.01em;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--mute)}
+.facts b{font-family:var(--mono);color:var(--ink);font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:700px;height:auto}
+.stagebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{font-size:17px;margin:0;text-wrap:balance}
+.panel h3{font-size:12px;margin:0;color:var(--mute);font-weight:600;letter-spacing:.06em}
+.kv{display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 10px;font-size:13px}
+.kv dt{color:var(--mute)} .kv dd{margin:0}
+.verdict{padding:10px 12px;border-radius:6px;background:var(--soft);font-size:13.5px}
+.obj{font-size:12.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px}
+button,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--on)} .btn:focus-visible,.item:focus-visible,svg .hit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+#q{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 10px}
+.list{max-height:420px;overflow:auto;border-top:1px solid var(--soft);display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:42px minmax(0,1fr) 34px;gap:8px;align-items:baseline;padding:5px 2px;border:0;border-bottom:1px solid var(--soft);background:none;text-align:left;cursor:pointer}
+.item:hover{background:var(--soft)} .item[aria-current="true"]{background:var(--onfill)}
+.item .pid{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.item .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtag{font-family:var(--mono);font-size:11.5px;font-weight:600;text-align:right}
+.filter{font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.how{font-size:13px;color:var(--mute);margin:0;padding-left:18px} .how li{margin:2px 0}
+footer{font-size:12px;color:var(--mute)}
+a{color:var(--on)}
+/* SVG styling */
+svg text{fill:var(--ink);font-family:var(--sans)}
+svg .t{font-size:15px;font-weight:600} svg .st{font-size:11.5px;fill:var(--mute)} svg .c{font-family:var(--mono);font-size:12px;fill:var(--mute)}
+svg .lab{font-size:12px} svg .en{font-size:11px;font-weight:500;fill:var(--mute);letter-spacing:.02em} svg .al{font-size:11px;fill:var(--mute)}
+svg .frame{fill:var(--panel);stroke:var(--ink);stroke-width:1.2}
+svg .sysbox{fill:none;stroke:var(--on);stroke-width:1.6;stroke-dasharray:6 4} svg .syslab{font-size:13px;font-weight:600;fill:var(--on)}
+svg .sub{fill:var(--bg);stroke:var(--line);stroke-width:1}
+svg .hit{cursor:pointer} svg .hit:hover .sub,svg .hit:hover .frame{stroke:var(--on);stroke-width:2}
+svg .arrow{stroke:var(--ink);stroke-width:1.4;fill:none}
+svg .ah{fill:var(--ink)}
+svg .tag{font-family:var(--mono);font-size:11px;font-weight:600;fill:#fff}
+svg .bar{opacity:.18}
+svg .pill .sub{fill:var(--panel);stroke-dasharray:3 2} svg .pill .c{font-size:11px} svg .hl{font-size:11px}
+svg .ring{fill:none;stroke:var(--mute);stroke-dasharray:4 4;stroke-width:1}
+/* paper mode */
+svg.pmode .dimmable{opacity:.28}
+svg.pmode .on{opacity:1}
+svg.pmode .on .sub,svg.pmode .on.sub{fill:var(--onfill);stroke:var(--on);stroke-width:2}
+svg.pmode .target .sub,svg.pmode .target .frame{stroke:var(--accent);stroke-width:3}
+svg .flag{display:none} svg.pmode .target .flag{display:inline}
+svg .flag text{fill:var(--accent);font-weight:700;font-size:12px}
+svg.pmode .arrow.dimmable{opacity:.2}
+svg.pmode .arrow.missing{stroke-dasharray:5 5;opacity:.9;stroke:var(--accent)}
+svg.pmode .c{opacity:.45}
+/* paper selected: unused parts get dashed outlines; used links are bold and highlighted, unused links dashed and faint */
+svg.paper .dimmable:not(.on) > .sub, svg.paper .dimmable:not(.on) > .frame, svg.paper rect.frame.dimmable:not(.on){stroke-dasharray:5 4}
+svg.paper .arrow.on{stroke:var(--on);stroke-width:2.6;opacity:1}
+svg.paper .arrow.dimmable:not(.on):not(.missing){stroke-dasharray:4 4;opacity:.25}
+svg .ah-on{fill:var(--on)} svg .ah-miss{fill:var(--accent)}
+@media (prefers-reduced-motion:no-preference){svg .dimmable,svg .on{transition:opacity .2s}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>RSI 回路总图</h1>
+  <p>综述里的 {{N_PAPERS}} 篇论文都是这张回路图的一个子集：系统哪一部分允许被改（R0–R4），在什么环境里试（失败可逆性），靠什么信号判好坏（评估器），谁决定留不留（门控），留下的东西怎么传给下一轮（保留）。点图上的部件，看哪些论文用到它；点一篇论文，看它在图上占了哪几块。</p>
+</header>
+<div class="facts" id="facts"></div>
+
+<div class="main">
+<section class="stage">
+  <div class="stagebar"><span id="mode">全景：数字是用到该部件的论文篇数（评估信号可多选）</span><button class="btn" id="reset" hidden>回到全景</button></div>
+  <div class="scroll">
+<svg id="d" viewBox="0 -18 1000 1030" role="img" aria-label="RSI 回路图：系统由改进者和执行者两部分组成，回路另有环境、评估器、门控、保留四个部件">
+  <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10z"/></marker><marker id="m-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-on" d="M0,0 L10,5 L0,10z"/></marker><marker id="m-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-miss" d="M0,0 L10,5 L0,10z"/></marker></defs>
+
+  <!-- arrows -->
+  <path id="a-r0" class="arrow dimmable" marker-end="url(#m)" d="M490 20 V-2 H835 V54"/>
+  <text class="al" x="662" y="-6" text-anchor="middle">R0：改进者不参与，执行者迭代产出外部产物</text>
+  <path id="a-prop" class="arrow dimmable" marker-end="url(#m)" d="M280 100 H328"/>
+  <text class="al" x="304" y="92" text-anchor="middle">候选改动</text>
+  <path id="a-exec" class="arrow dimmable" marker-end="url(#m)" d="M650 150 H698"/>
+  <text class="al" x="674" y="142" text-anchor="middle">执行</text>
+  <path id="a-out" class="arrow dimmable" marker-end="url(#m)" d="M835 342 V388"/>
+  <text class="al" x="843" y="370">结果与轨迹</text>
+  <path id="a-next" class="arrow dimmable" marker-end="url(#m)" d="M120 400 V162"/>
+  <text class="al" x="128" y="262">下一轮：选择父代、</text><text class="al" x="128" y="277">继承经验</text>
+  <path id="a-back" class="arrow dimmable" marker-end="url(#m)" d="M300 400 C300 345 430 335 430 282"/>
+  <text class="al" x="372" y="352" text-anchor="middle">写回执行者（R1–R3）</text>
+  <text class="st" x="590" y="374" text-anchor="middle">一轮迭代：改动 → 执行 → 评估 → 门控 → 保留 → 下一轮</text>
+
+  <!-- system = improver + executor -->
+  <rect class="sysbox" x="14" y="10" width="652" height="304" rx="12"/>
+  <text class="syslab" x="30" y="30">系统 System = 改进者 + 执行者</text>
+
+  <!-- improver -->
+  <g id="n-imp" class="hit dimmable" tabindex="0" data-k="imp">
+    <rect class="frame" x="30" y="40" width="250" height="120" rx="8"/>
+    <text class="t" x="46" y="68">改进者<tspan class="en" dx="6">Improver</tspan></text>
+    <text class="st" x="46" y="90">分析评测反馈、诊断失败，</text>
+    <text class="st" x="46" y="106">生成下一个候选改动</text>
+    <rect x="46" y="122" width="30" height="20" rx="4" style="fill:var(--r4)"/><text class="tag" x="61" y="136" text-anchor="middle">R4</text>
+    <text class="st" x="84" y="136">改进者自身也可被改</text>
+    <text class="c" id="c-imp" x="268" y="68" text-anchor="end"></text>
+    <g class="flag"><text x="268" y="150" text-anchor="end">← 改这里</text></g>
+  </g>
+
+  <!-- system -->
+  <rect class="frame dimmable" id="n-sys" x="330" y="20" width="320" height="262" rx="8"/>
+  <text class="t" x="346" y="46">执行者<tspan class="en" dx="6">Executor</tspan></text><text class="st" x="634" y="46" text-anchor="end">执行任务，接受评测</text>
+  <g id="hr-correction" class="hit dimmable pill" tabindex="0" data-k="hr:correction"><rect class="sub" x="524" y="282" width="116" height="20" rx="10"/><text class="lab hl" x="536" y="296">人工：接管纠正</text><text class="c" x="632" y="296" text-anchor="end"></text></g>
+  <g id="n-mem" class="hit dimmable" tabindex="0" data-k="mem">
+    <rect class="sub" x="346" y="60" width="288" height="58" rx="6"/>
+    <rect x="358" y="78" width="30" height="20" rx="4" style="fill:var(--r1)"/><text class="tag" x="373" y="92" text-anchor="middle">R1</text>
+    <text class="lab" x="398" y="86">提示 · 记忆 · 经验 · 技能 · 工具</text>
+    <text class="st" x="398" y="104">插件层：挂在宿主上，主循环不变</text>
+    <text class="c" id="c-mem" x="624" y="86" text-anchor="end"></text>
+    <g class="flag"><text x="624" y="108" text-anchor="end">改这里</text></g>
+  </g>
+  <g id="n-code" class="hit dimmable" tabindex="0" data-k="code">
+    <rect class="sub" x="346" y="128" width="288" height="58" rx="6"/>
+    <rect x="358" y="146" width="30" height="20" rx="4" style="fill:var(--r2)"/><text class="tag" x="373" y="160" text-anchor="middle">R2</text>
+    <text class="lab" x="398" y="154">脚手架 · 自身代码 · 编排</text>
+    <text class="st" x="398" y="172">宿主层：控制流本身</text>
+    <text class="c" id="c-code" x="624" y="154" text-anchor="end"></text>
+    <g class="flag"><text x="624" y="176" text-anchor="end">改这里</text></g>
+  </g>
+  <g id="n-w" class="hit dimmable" tabindex="0" data-k="w">
+    <rect class="sub" x="346" y="196" width="288" height="58" rx="6"/>
+    <rect x="358" y="214" width="30" height="20" rx="4" style="fill:var(--r3)"/><text class="tag" x="373" y="228" text-anchor="middle">R3</text>
+    <text class="lab" x="398" y="222">模型权重 · 训练管线</text>
+    <text class="st" x="398" y="240">参数层：用自产数据再训练</text>
+    <text class="c" id="c-w" x="624" y="222" text-anchor="end"></text>
+    <g class="flag"><text x="624" y="244" text-anchor="end">改这里</text></g>
+  </g>
+
+  <!-- environment -->
+  <rect class="frame dimmable" id="n-env" x="700" y="20" width="270" height="322" rx="8"/>
+  <text class="t" x="716" y="46">环境<tspan class="en" dx="6">Environment</tspan></text><text class="st" x="954" y="46" text-anchor="end">任务执行场所</text>
+  <g id="n-art" class="hit dimmable" tabindex="0" data-k="art">
+    <rect class="sub" x="716" y="56" width="238" height="54" rx="6"/>
+    <rect x="726" y="73" width="30" height="20" rx="4" style="fill:var(--r0)"/><text class="tag" x="741" y="87" text-anchor="middle">R0</text>
+    <text class="lab" x="764" y="80">外部产物</text>
+    <text class="st" x="764" y="98">程序、分子、实验方案…</text>
+    <text class="c" id="c-art" x="944" y="80" text-anchor="end"></text>
+    <g class="flag"><text x="944" y="100" text-anchor="end">改这里</text></g>
+  </g>
+  <g id="rev-fully reversible" class="hit dimmable" tabindex="0" data-k="rev:fully reversible"><rect class="sub" x="716" y="118" width="238" height="30" rx="5"/><text class="lab" x="728" y="138">完全可逆　失败直接丢弃</text><text class="c" x="944" y="138" text-anchor="end"></text></g>
+  <g id="rev-retryable at a cost" class="hit dimmable" tabindex="0" data-k="rev:retryable at a cost"><rect class="sub" x="716" y="154" width="238" height="30" rx="5"/><text class="lab" x="728" y="174">有代价可重试　耗材、机时</text><text class="c" x="944" y="174" text-anchor="end"></text></g>
+  <g id="rev-irreversible" class="hit dimmable" tabindex="0" data-k="rev:irreversible"><rect class="sub" x="716" y="190" width="238" height="30" rx="5"/><text class="lab" x="728" y="210">不可逆　已触及真实用户或资金</text><text class="c" x="944" y="210" text-anchor="end"></text></g>
+  <g id="n-sand" class="hit dimmable" tabindex="0" data-k="sand"><rect class="sub" x="716" y="234" width="238" height="34" rx="5" style="stroke-dasharray:4 3"/><text class="lab" x="728" y="256">＋ 可逆化手段：沙盒、回滚、复位</text><text class="c" x="944" y="256" text-anchor="end"></text></g>
+  <text class="st" x="716" y="288">单轮代价：每试一次的耗时</text>
+  <g id="cost-not reported" class="hit dimmable" tabindex="0" data-k="cost:not reported"><rect class="sub" x="874" y="274" width="80" height="20" rx="4"/><text class="al" x="882" y="288">未报告</text><text class="c" x="948" y="288" text-anchor="end"></text></g>
+  <g id="cost-seconds to minutes" class="hit dimmable" tabindex="0" data-k="cost:seconds to minutes"><rect class="sub" x="716" y="294" width="56" height="34" rx="4"/><text class="al" x="744" y="307" text-anchor="middle">秒到分</text><text class="c" x="744" y="322" text-anchor="middle"></text></g>
+  <g id="cost-hours" class="hit dimmable" tabindex="0" data-k="cost:hours"><rect class="sub" x="776" y="294" width="56" height="34" rx="4"/><text class="al" x="804" y="307" text-anchor="middle">小时</text><text class="c" x="804" y="322" text-anchor="middle"></text></g>
+  <g id="cost-days to weeks" class="hit dimmable" tabindex="0" data-k="cost:days to weeks"><rect class="sub" x="836" y="294" width="56" height="34" rx="4"/><text class="al" x="864" y="307" text-anchor="middle">天到周</text><text class="c" x="864" y="322" text-anchor="middle"></text></g>
+  <g id="cost-months or longer, or requires humans" class="hit dimmable" tabindex="0" data-k="cost:months or longer, or requires humans"><rect class="sub" x="896" y="294" width="58" height="34" rx="4"/><text class="al" x="925" y="307" text-anchor="middle">月+/要人</text><text class="c" x="925" y="322" text-anchor="middle"></text></g>
+  <g id="hr-reset" class="hit dimmable pill" tabindex="0" data-k="hr:reset"><rect class="sub" x="716" y="332" width="116" height="20" rx="10"/><text class="lab hl" x="728" y="346">人工：复位环境</text><text class="c" x="824" y="346" text-anchor="end"></text></g>
+
+  <g transform="translate(0,60)">
+  <path id="a-score" class="arrow dimmable" marker-end="url(#m)" d="M700 435 H652"/>
+  <text class="al" x="676" y="427" text-anchor="middle">评分</text>
+  <path id="a-pass" class="arrow dimmable" marker-end="url(#m)" d="M400 435 H352"/>
+  <text class="al" x="376" y="427" text-anchor="middle">接受</text>
+
+  <!-- evaluator -->
+  <rect class="frame dimmable" id="n-eval" x="700" y="330" width="270" height="282" rx="8"/>
+  <text class="t" x="716" y="356">评估器<tspan class="en" dx="6">Evaluator</tspan></text>
+  <text class="st" x="716" y="374">反馈信号，按可靠程度由强到弱</text>
+  <g id="fb"></g>
+  <g id="n-et" class="hit dimmable" tabindex="0" data-k="et"><rect class="sub" x="716" y="532" width="240" height="30" rx="5" style="stroke-dasharray:4 3"/><text class="lab" x="728" y="552">评测任务在变：自生成、加难、漂移</text><text class="c" x="946" y="552" text-anchor="end"></text><g class="flag"><text x="946" y="552" text-anchor="end"></text></g></g>
+  <g id="n-ej" class="hit dimmable" tabindex="0" data-k="ej"><rect class="sub" x="716" y="568" width="240" height="30" rx="5" style="stroke-dasharray:4 3"/><text class="lab" x="728" y="588">评判者在变：共享权重、协同进化等</text><text class="c" x="946" y="588" text-anchor="end"></text><g class="flag"><text x="946" y="588" text-anchor="end"></text></g></g>
+  <g id="hr-training signal" class="hit dimmable pill" tabindex="0" data-k="hr:training signal"><rect class="sub" x="816" y="602" width="140" height="20" rx="10"/><text class="lab hl" x="828" y="616">人工：提供训练信号</text><text class="c" x="948" y="616" text-anchor="end"></text></g>
+
+  <!-- gate -->
+  <rect class="frame dimmable" id="n-gate" x="400" y="340" width="252" height="264" rx="8"/>
+  <text class="t" x="416" y="366">门控<tspan class="en" dx="6">Acceptance Gate</tspan></text><text class="st" x="416" y="386">决策方式</text>
+  <g id="loop-fully automatic" class="hit dimmable" tabindex="0" data-k="loop:fully automatic"><rect class="sub" x="416" y="392" width="220" height="26" rx="5"/><text class="lab" x="428" y="410">全自动</text><text class="c" x="626" y="410" text-anchor="end"></text></g>
+  <g id="loop-semi-automatic" class="hit dimmable" tabindex="0" data-k="loop:semi-automatic"><rect class="sub" x="416" y="422" width="220" height="26" rx="5"/><text class="lab" x="428" y="440">半自动（人工批准后执行）</text><text class="c" x="626" y="440" text-anchor="end"></text></g>
+  <g id="loop-human-in-the-loop" class="hit dimmable" tabindex="0" data-k="loop:human-in-the-loop"><rect class="sub" x="416" y="452" width="220" height="26" rx="5"/><text class="lab" x="428" y="470">人在环</text><text class="c" x="626" y="470" text-anchor="end"></text></g>
+  <g id="n-held" class="hit dimmable" tabindex="0" data-k="held"><rect class="sub" x="416" y="484" width="220" height="28" rx="5" style="stroke-dasharray:4 3"/><text class="lab" x="428" y="503">＋ 留出检查（改进者不可见）</text><text class="c" x="626" y="503" text-anchor="end"></text></g>
+  <text class="st" x="416" y="530">接受准则（可多选）</text>
+  <g id="gr-keep the better" class="hit dimmable" tabindex="0" data-k="gr:keep the better"><rect class="sub" x="416" y="538" width="108" height="26" rx="5"/><text class="lab" x="424" y="556">择优保留</text><text class="c" x="516" y="556" text-anchor="end"></text></g>
+  <g id="gr-pass a threshold" class="hit dimmable" tabindex="0" data-k="gr:pass a threshold"><rect class="sub" x="528" y="538" width="108" height="26" rx="5"/><text class="lab" x="536" y="556">阈值准入</text><text class="c" x="628" y="556" text-anchor="end"></text></g>
+  <g id="gr-keep all" class="hit dimmable" tabindex="0" data-k="gr:keep all"><rect class="sub" x="416" y="568" width="108" height="26" rx="5"/><text class="lab" x="424" y="586">全部保留</text><text class="c" x="516" y="586" text-anchor="end"></text></g>
+  <g id="gr-human approval" class="hit dimmable" tabindex="0" data-k="gr:human approval"><rect class="sub" x="528" y="568" width="108" height="26" rx="5"/><text class="lab" x="536" y="586">人工批准</text><text class="c" x="628" y="586" text-anchor="end"></text></g>
+  <g id="hr-gate" class="hit dimmable pill" tabindex="0" data-k="hrgate"><rect class="sub" x="512" y="594" width="128" height="20" rx="10"/><text class="lab hl" x="524" y="608">人工：审批或挑选</text><text class="c" x="632" y="608" text-anchor="end"></text></g>
+
+  <!-- keep -->
+  <rect class="frame dimmable" id="n-keep" x="30" y="340" width="322" height="196" rx="8"/>
+  <text class="t" x="46" y="366">保留<tspan class="en" dx="6">Retention</tspan></text><text class="st" x="336" y="366" text-anchor="end">改动的存储与传承</text>
+  <g id="acc-multi-generation single lineage" class="hit dimmable" tabindex="0" data-k="acc:multi-generation single lineage"><rect class="sub" x="46" y="378" width="290" height="40" rx="5"/><text class="lab" x="58" y="396">单一谱系迭代</text><text class="st" x="58" y="411">每轮只保留当前最优版本</text><text class="c" x="326" y="396" text-anchor="end"></text></g>
+  <g id="acc-open-ended population or archive" class="hit dimmable" tabindex="0" data-k="acc:open-ended population or archive"><rect class="sub" x="46" y="426" width="290" height="40" rx="5"/><text class="lab" x="58" y="444">种群或存档</text><text class="st" x="58" y="459">保留多个变体，按谱系选择父代</text><text class="c" x="326" y="444" text-anchor="end"></text></g>
+  <g id="acc-single round" class="hit dimmable" tabindex="0" data-k="acc:single round"><rect class="sub" x="46" y="474" width="290" height="40" rx="5"/><text class="lab" x="58" y="492">单轮</text><text class="st" x="58" y="507">改动不进入下一轮（无累积）</text><text class="c" x="326" y="492" text-anchor="end"></text></g>
+  <!-- outside the loop -->
+  <line x1="20" y1="628" x2="980" y2="628" style="stroke:var(--line);stroke-width:1"/>
+  <text class="st" x="30" y="646">回路之外：搜索期间固定的部分、搜索结束后的最终评测，以及论文验证进步的证据</text>
+  <rect class="frame dimmable" id="n-core" x="30" y="656" width="440" height="116" rx="8" style="stroke-dasharray:2 0"/>
+  <text class="t" x="46" y="682">不变核<tspan class="en" dx="6">Invariant Core</tspan></text><text class="st" x="454" y="682" text-anchor="end">搜索期间固定的部分</text>
+  <g id="core-frame" class="dimmable"><rect class="sub" x="46" y="694" width="200" height="30" rx="5"/><text class="lab" x="58" y="714">框架 · 搜索空间 · 工具</text><text class="c" x="236" y="714" text-anchor="end">无字段</text></g>
+  <g id="core-imp" class="hit dimmable" tabindex="0" data-k="impfix"><rect class="sub" x="254" y="694" width="200" height="30" rx="5"/><text class="lab" x="266" y="714">改进者固定</text><text class="c" x="444" y="714" text-anchor="end"></text></g>
+  <g id="core-eval" class="hit dimmable" tabindex="0" data-k="evalfix"><rect class="sub" x="46" y="730" width="200" height="30" rx="5"/><text class="lab" x="58" y="750">评估器固定（任务 + 评判）</text><text class="c" x="236" y="750" text-anchor="end"></text></g>
+  <g id="core-gate" class="dimmable"><rect class="sub" x="254" y="730" width="200" height="30" rx="5"/><text class="lab" x="266" y="750">门控规则 · 预算</text><text class="c" x="444" y="750" text-anchor="end">无字段</text></g>
+  <path id="a-ruler" class="arrow dimmable" marker-end="url(#m)" d="M300 536 V620 H735 V654" style="stroke-dasharray:6 4"/>
+  <text class="al" x="240" y="614">搜索结束后</text>
+  <rect class="frame dimmable" id="n-ruler" x="500" y="656" width="470" height="116" rx="8"/>
+  <text class="t" x="516" y="682">最终评测<tspan class="en" dx="6">Final Evaluation</tspan></text><text class="st" x="954" y="682" text-anchor="end">报告进步所用的测试集</text>
+  <g id="split-same set" class="hit dimmable" tabindex="0" data-k="split:same set"><rect class="sub" x="516" y="694" width="216" height="30" rx="5"/><text class="lab" x="528" y="714">与选择阶段同一套题</text><text class="c" x="722" y="714" text-anchor="end"></text></g>
+  <g id="split-held-out split" class="hit dimmable" tabindex="0" data-k="split:held-out split"><rect class="sub" x="740" y="694" width="216" height="30" rx="5"/><text class="lab" x="752" y="714">留出划分</text><text class="c" x="946" y="714" text-anchor="end"></text></g>
+  <g id="split-external benchmark" class="hit dimmable" tabindex="0" data-k="split:external benchmark"><rect class="sub" x="516" y="730" width="216" height="30" rx="5"/><text class="lab" x="528" y="750">外部基准</text><text class="c" x="722" y="750" text-anchor="end"></text></g>
+  <g id="split-na" class="hit dimmable" tabindex="0" data-k="split:na"><rect class="sub" x="740" y="730" width="216" height="30" rx="5"/><text class="lab" x="752" y="750">未报告或不明确</text><text class="c" x="946" y="750" text-anchor="end"></text></g>
+  <rect class="frame dimmable" id="n-evid" x="30" y="786" width="940" height="160" rx="8"/>
+  <text class="t" x="46" y="812">证据强度<tspan class="en" dx="6">Evidence Strength</tspan></text><text class="st" x="954" y="812" text-anchor="end">论文如何证明进步属实</text>
+  <text class="st" x="46" y="834">基线对照</text>
+  <g id="ev-bl-eq" class="hit dimmable" tabindex="0" data-k="bl:eq"><rect class="sub" x="46" y="842" width="218" height="28" rx="5"/><text class="lab" x="56" y="861">等预算基线</text><text class="c" x="254" y="861" text-anchor="end"></text></g>
+  <g id="ev-bl-some" class="hit dimmable" tabindex="0" data-k="bl:some"><rect class="sub" x="46" y="876" width="218" height="28" rx="5"/><text class="lab" x="56" y="895">仅对比初始版本或外部方法</text><text class="c" x="254" y="895" text-anchor="end"></text></g>
+  <g id="ev-bl-none" class="hit dimmable" tabindex="0" data-k="bl:none"><rect class="sub" x="46" y="910" width="218" height="28" rx="5"/><text class="lab" x="56" y="929">无基线</text><text class="c" x="254" y="929" text-anchor="end"></text></g>
+  <text class="st" x="274" y="834">重复实验</text>
+  <g id="ev-rp-spread" class="hit dimmable" tabindex="0" data-k="rp:spread"><rect class="sub" x="274" y="842" width="218" height="28" rx="5"/><text class="lab" x="284" y="861">多次运行并报告方差</text><text class="c" x="482" y="861" text-anchor="end"></text></g>
+  <g id="ev-rp-nospread" class="hit dimmable" tabindex="0" data-k="rp:nospread"><rect class="sub" x="274" y="876" width="218" height="28" rx="5"/><text class="lab" x="284" y="895">多次运行，未报告方差</text><text class="c" x="482" y="895" text-anchor="end"></text></g>
+  <g id="ev-rp-weak" class="hit dimmable" tabindex="0" data-k="rp:weak"><rect class="sub" x="274" y="910" width="218" height="28" rx="5"/><text class="lab" x="284" y="929">单次、未报告或不明确</text><text class="c" x="482" y="929" text-anchor="end"></text></g>
+  <text class="st" x="502" y="834">消融实验</text>
+  <g id="ev-ab-yes" class="hit dimmable" tabindex="0" data-k="ab:yes"><rect class="sub" x="502" y="842" width="218" height="28" rx="5"/><text class="lab" x="512" y="861">有消融</text><text class="c" x="710" y="861" text-anchor="end"></text></g>
+  <g id="ev-ab-no" class="hit dimmable" tabindex="0" data-k="ab:no"><rect class="sub" x="502" y="876" width="218" height="28" rx="5"/><text class="lab" x="512" y="895">无消融</text><text class="c" x="710" y="895" text-anchor="end"></text></g>
+  <g id="ev-ab-unclear" class="hit dimmable" tabindex="0" data-k="ab:unclear"><rect class="sub" x="502" y="910" width="218" height="28" rx="5"/><text class="lab" x="512" y="929">不明确</text><text class="c" x="710" y="929" text-anchor="end"></text></g>
+  <text class="st" x="730" y="834">改进者检验（改进能力是否提升）</text>
+  <g id="ev-it-yes" class="hit dimmable" tabindex="0" data-k="it:yes"><rect class="sub" x="730" y="842" width="218" height="28" rx="5"/><text class="lab" x="740" y="861">已检验：改进后的改进者更会改</text><text class="c" x="938" y="861" text-anchor="end"></text></g>
+  <g id="ev-it-no" class="hit dimmable" tabindex="0" data-k="it:no"><rect class="sub" x="730" y="876" width="218" height="28" rx="5"/><text class="lab" x="740" y="895">未检验</text><text class="c" x="938" y="895" text-anchor="end"></text></g>
+  <text class="st" x="730" y="928">R4 论文都声称越改越会改，</text><text class="st" x="730" y="943">直接检验过的仅这几篇</text>
+  </g>
+</svg>
+  </div>
+</section>
+
+<aside class="panel" id="panel"></aside>
+</div>
+<footer id="foot"></footer>
+</div>
+
+<script>
+const P = /*DATA*/;
+const FB = [["formal verification","形式验证"],["automated evaluation","自动评测"],["real-world experiment","真实实验"],["simulation","仿真"],["human review","人类评审"],["learned judge","学习型评判器"],["self-evaluation","自我评估"]];
+const FBZ = Object.fromEntries(FB);
+const LOOP = {"fully automatic":"全自动","semi-automatic":"半自动","human-in-the-loop":"人在环"};
+const ACC = {"multi-generation single lineage":"单一谱系迭代","open-ended population or archive":"种群或存档","single round":"单轮"};
+const REV = {"fully reversible":"完全可逆","retryable at a cost":"有代价可重试","irreversible":"不可逆"};
+const EVI = {"in-task":"只在调优用的任务上","cross-task":"跨任务（留出任务也提升）","cross-task, independently verified":"跨任务，并有独立验证"};
+const DOM = {"0":"AI 研发","1":"工程","2":"自然科学","3":"物理与具身","4":"社会科学"};
+const SUB = {"Agents":"智能体自我改进","Algorithms":"算法发现","Bio/medicine":"生物与医药","Chem/materials":"化学与材料","Chips/systems":"芯片与系统优化","Cross-subfield":"跨子类","Data/weights":"数据与权重自适应","Deployed agents":"已部署的服务智能体","Econ/finance":"经济与金融","Forecasting":"预测","Law":"法律","ML research":"自动化 ML 研究","Math":"数学","Open-ended":"开放式具身学习","Physics/earth":"物理与地学","Reward/curriculum":"奖励与课程设计","Robot skills":"机器人技能","Social sim.":"社会仿真","Software":"软件工程"};
+const RNODE = {"R0":"art","R0?":"art","R1":"mem","R2":"code","R3":"w","R4":"imp"};
+const RPART = {"R0":"外部产物（系统本身不变）","R0?":"外部产物，或记忆 / 技能（标注为 R0 或 R1 未定）","R1":"记忆、经验、技能或工具（插件层）","R2":"自身代码或脚手架（宿主控制流）","R3":"模型权重或训练管线","R4":"改进者本身（改进过程）"};
+const RCOL = r => `var(--r${r[1]})`;
+const has = (p,w) => p.c.includes(w);
+
+// predicates for clickable parts
+const PRED = {
+  imp:p=>p.R==="R4", mem:p=>p.R==="R1"||p.R==="R0?", code:p=>p.R==="R2", w:p=>p.R==="R3", art:p=>p.R==="R0"||p.R==="R0?",
+  sand:p=>p.rf, held:p=>p.g, impfix:p=>p.R!=="R4", evalfix:p=>p.et==="fixed"&&p.ej==="fixed",
+  et:p=>p.et!=="fixed"&&p.et!=="unclear", ej:p=>p.ej!=="fixed"&&p.ej!=="unclear",
+  hrgate:p=>p.hr.includes("approval")||p.hr.includes("output selection"),
+  "bl:eq":p=>p.bl.includes("equal-budget baseline"), "bl:none":p=>p.bl.includes("none"), "bl:some":p=>!p.bl.includes("equal-budget baseline")&&!p.bl.includes("none"),
+  "rp:spread":p=>p.rp==="multiple runs with spread", "rp:nospread":p=>p.rp==="multiple runs, no spread", "rp:weak":p=>["single run","not reported","unclear"].includes(p.rp),
+  "ab:yes":p=>p.ab==="yes", "ab:no":p=>p.ab==="no", "ab:unclear":p=>p.ab==="unclear", "it:yes":p=>p.it==="yes", "it:no":p=>p.it!=="yes"
+};
+const HR={"reset":"复位环境","correction":"运行中接管或纠正","training signal":"提供训练信号（示范、偏好、标注）","approval":"批准改动是否保留或上线","output selection":"挑选哪些输出继续","other":"其他（如逐步批准动作、手动启动）","none":"不参与","unclear":"说不清"};
+const COST={"seconds to minutes":"秒到分钟","hours":"小时","days to weeks":"天到周","months or longer, or requires humans":"月以上或需要人","not reported":"未报告"};
+const BL={"initial system":"初始版","external methods":"外部方法","equal-budget baseline":"等预算基线","none":"无基线"};
+const RP={"single run":"单次运行","multiple runs with spread":"多次运行并报方差","multiple runs, no spread":"多次运行未报方差","not reported":"未报告","unclear":"说不清"};
+const ABL={"yes":"有","no":"没有","unclear":"说不清"};
+const GR={"keep all":"全部保留（不按分数淘汰）","keep the better":"择优保留（优于现任或排进前列）","pass a threshold":"阈值准入（通过测试、验证器或固定分数线）","human approval":"人工批准","unclear":"论文没写清"};
+const SPLIT={"same set":"与选择阶段同一套题","held-out split":"留出划分","external benchmark":"外部基准","not reported":"未报告","unclear":"说不清"};
+const ET={"fixed":"固定题集","generated by the system":"系统自己出题","harder by a fixed rule":"按固定规则加难","external drift":"外部数据漂移（真实流量、新数据）","unclear":"说不清"};
+const EJ={"fixed":"固定","shares weights with the improved model":"与被改模型共享权重，跟着一起变","co-evolved by the loop":"被回路一起进化","updated by people":"人工更新","updated by an independent process":"由独立过程更新","unclear":"说不清"};
+const NAME = {imp:"改进者本身可改（R4）",mem:"改记忆 / 技能 / 工具（R1）",code:"改自身代码 / 脚手架（R2）",w:"改权重 / 训练管线（R3）",art:"只改外部产物（R0）",sand:"构造了让失败可逆的机制",impfix:"改进者固定（不是 R4）",evalfix:"评估器固定（出题和判卷都固定）",held:"用留出检查做门控",hrgate:"人批准改动或挑选输出",
+  "bl:eq":"有等预算基线","bl:some":"只比初始版或外部方法（无等预算基线）","bl:none":"没有任何基线","rp:spread":"多次运行并报方差","rp:nospread":"多次运行未报方差","rp:weak":"单次运行、未报告或说不清",
+  "ab:yes":"做了消融","ab:no":"没做消融","ab:unclear":"消融说不清","it:yes":"检验了改进者本身（改进后的改进者在同一改进任务上更会改）","it:no":"未检验改进者本身",et:"评测任务在变（系统自生成、按规则加难或外部漂移）",ej:"评判者在变（共享权重、协同进化、人工或独立过程更新）"};
+function pred(k){
+  if(PRED[k]) return PRED[k];
+  const [t,v]=k.split(":");
+  if(t==="split") return v==="na"?(p=>p.sp==="not reported"||p.sp==="unclear"):(p=>p.sp===v); if(t==="rev") return p=>p.v===v; if(t==="loop") return p=>p.l===v; if(t==="acc") return p=>p.a===v; if(t==="fb") return p=>p.f.includes(v); if(t==="gr") return p=>p.gr.includes(v); if(t==="hr") return p=>p.hr.includes(v); if(t==="cost") return p=>p.co===v;
+}
+function kname(k){ if(NAME[k]) return NAME[k]; const [t,v]=k.split(":");
+  return {rev:"环境："+REV[v],loop:"门控决策方式："+LOOP[v],acc:"保留："+ACC[v],fb:"反馈信号含「"+FBZ[v]+"」",split:"最终评测："+(SPLIT[v]||"未报告或不明确"),hr:"人工："+HR[v],gr:"接受准则："+GR[v],cost:"单轮代价："+COST[v]}[t]; }
+
+// build feedback chips
+const svg=document.getElementById("d"), fbg=document.getElementById("fb"), NS="http://www.w3.org/2000/svg";
+FB.forEach(([en,zh],i)=>{
+  const col=i%2, row=Math.floor(i/2), x=716+col*124, y=386+row*36;
+  const g=document.createElementNS(NS,"g"); g.setAttribute("class","hit dimmable"); g.setAttribute("tabindex","0");
+  g.id="fb-"+en; g.dataset.k="fb:"+en;
+  g.innerHTML=`<rect class="sub" x="${x}" y="${y}" width="116" height="30" rx="5"/><text class="lab" x="${x+10}" y="${y+20}">${zh}</text><text class="c" x="${x+108}" y="${y+20}" text-anchor="end"></text>`;
+  fbg.appendChild(g);
+});
+
+// counts
+function count(k){return P.filter(pred(k)).length}
+svg.querySelectorAll(".hit").forEach(g=>{
+  const n=count(g.dataset.k), c=g.querySelector(".c"); if(c) c.textContent=n;
+});
+const lackSelf=P.filter(p=>!has(p,"self-reference")).length, lackAcc=P.filter(p=>!has(p,"accumulation")).length, full=P.filter(p=>has(p,"self-reference")&&has(p,"accumulation")).length;
+document.getElementById("facts").innerHTML=
+  `<span><b>${P.length}</b> 篇论文</span><span><b>${full}</b> 篇三道门齐全（闭环、自指、累积）</span><span><b>${lackSelf}</b> 篇缺自指：只改外部产物</span><span><b>${lackAcc}</b> 篇缺累积：改动不进下一轮</span><span>只有 <b>${count("imp")}</b> 篇让改进者本身可改</span>`;
+document.getElementById("foot").textContent="数据：awesome-rsi-applications 的 papers.tsv（{{N_CONFIRMED}} 篇人工确认，截至 {{BUILT}}，语料 {{COMMIT}}）。部件划分：系统分改进者和执行者两部分，回路另有环境、评估器、门控、保留四个部件（按综述 3.1 的回路解剖，把改进者和被改的系统合成一个系统）。「让失败可逆」「留出检查」是逐篇标注的是 / 否字段；「评测任务在变」「评判者在变」来自 eval_tasks、eval_judge 两个字段，不含标为「说不清」的论文。人的位置来自 human_role（「其他」只在详情里列出），单轮代价来自 cost，接受准则来自 gate_rule（7 篇论文没写清，不进四格），证据强度来自 baselines、repeats、ablation、improver_test。Red Queen GM 按 12-09 的口径（评估器被同一搜索进化并提拔）标为 R4。";
+
+// state
+let filterK=null, sel=null, query="";
+const panel=document.getElementById("panel"), reset=document.getElementById("reset"), mode=document.getElementById("mode");
+const PICKS=["P006","P078","P001","P014","P049","P021","P047","P107"];
+
+function listHTML(){
+  let rows=P;
+  if(filterK) rows=rows.filter(pred(filterK));
+  if(query){const q=query.toLowerCase(); rows=rows.filter(p=>(p.id+" "+p.n+" "+p.t).toLowerCase().includes(q));}
+  return `<div class="filter">${filterK?`<span>筛选：<b>${kname(filterK)}</b>，${rows.length} 篇</span><button class="btn" data-act="clear">清除筛选</button>`:`<span>全部 ${rows.length} 篇，点一篇看它在图上的位置</span>`}</div>
+  <input id="q" type="search" placeholder="按名称或编号搜索，如 DGM、P078" value="${query.replace(/"/g,"&quot;")}" aria-label="搜索论文">
+  <div class="list" role="list">${rows.map(p=>`<button class="item" role="listitem" data-id="${p.id}" aria-current="${sel&&sel.id===p.id}"><span class="pid">${p.id}</span><span class="nm" title="${p.t.replace(/"/g,"&quot;")}">${p.n}</span><span class="rtag" style="color:${RCOL(p.R)}">${p.R==="R0?"?"R0/1":p.R}</span></button>`).join("")||'<p class="st">没有匹配的论文</p>'}</div>`;
+}
+
+function verdict(p){
+  const s=has(p,"self-reference"), a=has(p,"accumulation");
+  const part=RPART[p.R];
+  if(!s&&!a) return `<b>回路的一部分</b>：有闭环，但既不改系统自己，改动也不进入下一轮。`;
+  if(!s) return `<b>回路的一部分</b>：有闭环和累积，但只是执行者在反复产出外部产物，改进者没有改系统，系统自己没变（R0，缺自指）。`;
+  if(!a) return `<b>回路的一部分</b>：改了系统自己（${part}），但改动没有进入下一轮（缺累积）。`;
+  return `<b>完整回路</b>，可改的部件是：${part}。其余部件在这篇里固定。`;
+}
+
+function detailHTML(p){
+  const tick=b=>b?"✓":"✗";
+  const fb=FB.filter(([en])=>p.f.includes(en)).map(([,zh])=>zh).join("、");
+  return `<div><h3>${p.id} · ${p.y} · ${DOM[p.p]}</h3><h2>${p.n}</h2><div class="st" style="color:var(--mute);font-size:12.5px">${p.t}</div></div>
+  <div class="verdict">${verdict(p)}${p.Rn?`<br><span style="color:var(--mute);font-size:12.5px">标注补充：${p.Rn}</span>`:""}</div>
+  <dl class="kv">
+   <dt>改哪个部件</dt><dd><span style="color:${RCOL(p.R)};font-weight:600">${p.R==="R0?"?"R0 或 R1":p.R}</span> ${RPART[p.R]}</dd>
+   <dt>执行环境</dt><dd>${REV[p.v]}${p.rf?"，构造了让失败可逆的机制":""}</dd>
+   <dt>评估信号</dt><dd>${fb}</dd>
+   <dt>评估器</dt><dd>出题：${ET[p.et]||p.et}；判卷：${EJ[p.ej]||p.ej}</dd>
+   <dt>门控</dt><dd>${LOOP[p.l]}${p.g?"，用留出检查决定接受":""}；接受准则：${p.gr.map(x=>GR[x]||x).join("、")}</dd>
+   <dt>保留</dt><dd>${ACC[p.a]}</dd>
+   <dt>人的角色</dt><dd>${p.hr.map(x=>HR[x]||x).join("、")}</dd>
+   <dt>单轮代价</dt><dd>${COST[p.co]||p.co}</dd>
+   <dt>三道门</dt><dd>闭环 ✓ · 自指 ${tick(has(p,"self-reference"))} · 累积 ${tick(has(p,"accumulation"))}</dd>
+   <dt>最终评测</dt><dd>${SPLIT[p.sp]||p.sp}</dd>
+   <dt>证据</dt><dd>${EVI[p.e]}</dd>
+   <dt>证据强度</dt><dd>基线：${p.bl.map(x=>BL[x]||x).join("、")}；重复：${RP[p.rp]||p.rp}；消融：${ABL[p.ab]||p.ab}；改进者检验：${p.it==="yes"?"有":"无"}</dd>
+   <dt>子类</dt><dd>${p.s.map(x=>SUB[x]||x).join("、")}</dd>
+  </dl>
+  <div class="obj">被改对象（标注原文）：${p.o}${p.o.length>=260?"…":""}</div>
+  <a href="${p.u}" target="_blank" rel="noopener">打开论文 ↗</a>`;
+}
+
+function overviewHTML(){
+  return `<h2>怎么读这张图</h2>
+  <ul class="how">
+   <li><b>一轮迭代</b>：改进者生成候选改动 → 执行者在环境里执行任务 → 评估器给出反馈信号 → 门控决定是否接受 → 保留下来，进入下一轮。</li>
+   <li><b>系统 = 改进者 + 执行者</b>：虚线大框是系统，RSI 就是它改写自己的一部分。两者可以是同一个模型，按一轮里的角色分：给系统写改动的是改进者，在任务上干活、被打分的是执行者。</li>
+   <li><b>R0–R4 只看一件事</b>：系统里哪一部分允许被改。R0 时改进者不动，只有执行者在回路里反复产出、筛选环境里的产物，系统本身不变；R1–R3 是改进者改执行者的三层，R4 是改进者改自己。</li>
+   <li><b>回路的一部分</b>：没有「写回执行者」也没有「改自己」的是 R0（缺自指）；没有「下一轮」的是只做一轮（缺累积）。</li>
+   <li><b>优化一个模块</b>：多数论文固定评估器和门控，只放开一个部件；另一些论文的贡献在评估器或门控上（例如加沙盒、加留出检查、换更硬的信号）。</li>
+   <li><b>回路之外</b>：底部左边是不变核，选中论文时亮的是它固定不改的部分；右边是最终评测，即搜索结束后用哪套题报告进步。「框架」「门控规则是否固定」语料还没有字段。</li>
+   <li><b>接受准则</b>：门控框底部四格。择优保留是和现任或其他候选比；阈值准入是过一道绝对检查（测试、验证器、分数线）；全部保留是不按分数淘汰，ADAS 式存档搜索和每条轨迹都参与更新的强化学习都算这一类。</li>
+   <li><b>人工介入</b>：圆角小标签是人插手的位置。执行者框下是运行中接管纠正，环境框下是人复位，评估器框下是人给训练信号，门控框下是人批准改动或挑选输出。没有标签亮，就是全程没人。</li>
+   <li><b>单轮代价</b>：环境框底部是每试一次的耗时，和上面的可逆性一起回答「兜不兜得住」。一半以上论文没报告。</li>
+   <li><b>证据强度</b>：最底下一条不属于回路，记的是论文怎么证明进步是真的：有没有等预算基线、跑了几次、有没有消融、有没有检验改进者本身。</li>
+   <li><b>评估器会不会变</b>：评估器框底部两格统计评测任务、评判者不再固定的论文。多数论文两者都固定；任务在变多是自博弈，评判者在变里最常见的是评委和被改模型共用一套权重。</li>
+  </ul>
+  <div><h3>从这几篇开始看</h3><div class="picks">${PICKS.map(id=>{const p=P.find(x=>x.id===id);return `<button class="btn" data-id="${id}" style="border-color:${RCOL(p.R)}">${p.n}</button>`}).join("")}</div></div>`;
+}
+
+function render(){
+  // panel
+  panel.innerHTML=(sel?detailHTML(sel):overviewHTML())+`<div style="display:flex;flex-direction:column;gap:8px">${listHTML()}</div>`;
+  const qi=document.getElementById("q");
+  qi.addEventListener("input",e=>{query=e.target.value; const pos=e.target.selectionStart; render(); const n=document.getElementById("q"); n.focus(); n.setSelectionRange(pos,pos);});
+  // diagram
+  svg.classList.toggle("pmode",!!sel||!!filterK);
+  svg.classList.toggle("paper",!!sel);
+  svg.querySelectorAll(".on,.target").forEach(e=>e.classList.remove("on","target"));
+  svg.querySelectorAll(".missing").forEach(e=>e.classList.remove("missing"));
+  reset.hidden=!(sel||filterK);
+  if(!sel) svg.querySelectorAll(".arrow").forEach(e=>e.setAttribute("marker-end","url(#m)"));
+  if(sel){
+    const p=sel, on=id=>{const e=document.getElementById(id); if(e) e.classList.add("on");};
+    const tgt=RNODE[p.R]; ["n-"+tgt].forEach(id=>document.getElementById(id).classList.add("on","target"));
+    if(p.R==="R0?") document.getElementById("n-mem").classList.add("on","target");
+    ["n-env","n-eval","n-gate","n-keep","rev-"+p.v,"loop-"+p.l,"acc-"+p.a,"a-out","a-score","a-pass"].forEach(on);
+    on("n-sys"); on("a-exec");
+    if(p.R!=="R0") on("n-imp");
+    if(["R1","R2","R3","R4"].includes(p.R)) on("a-prop");
+    if(p.R.startsWith("R0")) on("a-r0");
+    if(["mem","code","w"].includes(tgt)) on("n-"+tgt);
+    p.f.forEach(f=>on("fb-"+f));
+    if(p.rf) on("n-sand"); if(p.g) on("n-held");
+    if(PRED.et(p)) on("n-et"); if(PRED.ej(p)) on("n-ej");
+    p.gr.forEach(g=>on("gr-"+g));
+    ["n-core","core-frame","core-gate","n-ruler","a-ruler"].forEach(on);
+    if(PRED.impfix(p)) on("core-imp"); if(PRED.evalfix(p)) on("core-eval");
+    on(p.sp==="not reported"||p.sp==="unclear"?"split-na":"split-"+p.sp);
+    p.hr.forEach(h=>on("hr-"+h)); if(PRED.hrgate(p)) on("hr-gate"); on("cost-"+p.co); on("n-evid");
+    Object.keys(PRED).filter(k=>/^(bl|rp|ab|it):/.test(k)).forEach(k=>{ if(PRED[k](p)) on("ev-"+k.replace(":","-")); });
+    if(p.R==="R4" && /evaluator/i.test(p.Rn)) document.getElementById("n-ej").classList.add("on","target");
+    const s=has(p,"self-reference"), a=has(p,"accumulation");
+    if(a){ if(!p.R.startsWith("R0")) on("a-next"); if(s && ["R1","R2","R3"].includes(p.R)) on("a-back"); }
+    else { ["a-next","a-back"].forEach(id=>document.getElementById(id).classList.add("missing")); }
+    if(!s) document.getElementById("a-back").classList.add("missing");
+    svg.querySelectorAll(".arrow").forEach(e=>e.setAttribute("marker-end",e.classList.contains("missing")?"url(#m-miss)":e.classList.contains("on")?"url(#m-on)":"url(#m)"));
+    mode.textContent=`${p.n}：高亮的是这篇用到的部件和连线，虚线框和虚线是没用到的，橙色粗框是它允许改的部件，橙色虚线是它缺的环节`;
+  } else if(filterK){
+    const g=svg.querySelector(`[data-k="${CSS.escape(filterK)}"]`); if(g) g.classList.add("on");
+    mode.textContent=`筛选：${kname(filterK)}（右侧列表）`;
+  } else mode.textContent="全景：数字是用到该部件的论文篇数（评估信号可多选）";
+}
+
+svg.addEventListener("click",e=>{const g=e.target.closest(".hit"); if(!g) return; sel=null; filterK=(filterK===g.dataset.k)?null:g.dataset.k; render();});
+svg.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ") return; const g=e.target.closest(".hit"); if(!g) return; e.preventDefault(); sel=null; filterK=(filterK===g.dataset.k)?null:g.dataset.k; render();});
+panel.addEventListener("click",e=>{
+  const b=e.target.closest("[data-id]"); if(b){sel=P.find(p=>p.id===b.dataset.id); render(); if(window.innerWidth<=980) document.querySelector(".stage").scrollIntoView({behavior:"smooth"}); return;}
+  if(e.target.closest('[data-act="clear"]')){filterK=null; render();}
+});
+reset.addEventListener("click",()=>{sel=null;filterK=null;query="";render();});
+render();
+</script>
