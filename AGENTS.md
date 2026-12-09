@@ -26,6 +26,7 @@ This is a list of papers that apply RSI (recursive self-improvement). The data i
 - `scripts/intake.py`: turns the annotation carried in an issue body into the annotation file; run by the `paper-intake` workflow, which then creates the branch and the pull request.
 - `tools/annotate-page/`: source of the annotation page (a claude.ai artifact) that drafts an annotation from a PDF and produces such an issue; `build.py` embeds the current rules and data.
 - `tools/paper-browser/`: a self-contained page for browsing the papers already in the list (taxonomy tree, timeline by domain, searchable table); `python3 tools/paper-browser/build.py > papers.html` embeds the current data. The `pages` workflow rebuilds it and publishes it to GitHub Pages whenever the data on `main` changes.
+- `tools/loop-map/`: the RSI loop map, a self-contained page (in Chinese) that draws the self-improvement loop as one schematic and shows which papers use each part; `python3 tools/loop-map/build.py > loop-map.html` embeds the current data. Short names for papers whose title has no `Name:` prefix are in `short_names.tsv`. The `pages` workflow publishes it at `/loop-map/`.
 - `scripts/render_review.py`: renders an annotation file as the review shown on the issue page.
 - `scripts/confirm.py`: records a confirmation; run only by the `/confirm` workflow.
 - `scripts/paperlib.py`: columns, allowed values and validation rules.

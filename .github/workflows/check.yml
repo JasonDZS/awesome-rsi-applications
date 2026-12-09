@@ -28,3 +28,7 @@ jobs:
         run: |
           python3 scripts/build_readme.py
           git diff --exit-code README.md
+      - name: Site pages build
+        run: |
+          python3 tools/paper-browser/build.py > "$RUNNER_TEMP/index.html"
+          python3 tools/loop-map/build.py > "$RUNNER_TEMP/loop-map.html"
