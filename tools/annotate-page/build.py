@@ -21,7 +21,9 @@ cfg = {
     "repo": "JasonDZS/awesome-rsi-applications",
     "built": datetime.date.today().isoformat(),
     "labels": pl.LABELS, "domains": pl.DOMAINS, "subfields": pl.SUBFIELDS, "levels": pl.LEVELS,
-    "feedback": pl.FEEDBACK, "criteria": pl.CRITERIA, "human_roles": pl.HUMAN_ROLES, "enums": pl.ENUMS, "claims": pl.CLAIMS,
+    "feedback": pl.FEEDBACK, "criteria": pl.CRITERIA, "human_roles": pl.HUMAN_ROLES,
+    "baselines": pl.BASELINES, "evaluators": pl.EVALUATORS, "alone": {k: list(v) for k, v in pl.ALONE.items()},
+    "enums": pl.ENUMS, "claims": pl.CLAIMS,
     "reading": pl.READING_NEW,
     "papers": [{k: r[k] for k in ("id", "title", "url", "tags", "primary", "subclass", "R", "feedback", "evidence",
                                   "claim")}
