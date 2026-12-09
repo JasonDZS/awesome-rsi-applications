@@ -51,9 +51,24 @@ HELP = {
                   + " / ".join(pl.ENUMS["reset_mode"]) + "; cite the section in notes",
     "human_role": "Human role in the loop: what people do while the loop runs (not one-time setup, not the authors' "
                   "evaluation), joined by '; ': " + " / ".join(pl.HUMAN_ROLES) + "; cite the section in notes",
+    "eval_tasks": "Loop evaluator, tasks: where the tasks that decide whether a change is kept come from during the run? "
+                  + " / ".join(pl.ENUMS["eval_tasks"]) + "; quote the paper in notes under 'Loop evaluator:'",
+    "eval_judge": "Loop evaluator, judge: who scores those tasks, and does it change during the run? "
+                  + " / ".join(pl.ENUMS["eval_judge"]) + "; quote the paper in notes under 'Loop evaluator:'",
     "claim": "Authors' claim, from the title and abstract: " + " / ".join(pl.CLAIMS)
              + "; add an explicit disclaimer in parentheses, e.g. self-improvement (states it is not recursive)",
     "evidence": "Evidence strength: " + " / ".join(pl.ENUMS["evidence"][:-1]),
+    "eval_split": "Final evaluation set, for the result below: how its tasks relate to those that drove selection? "
+                  + " / ".join(pl.ENUMS["eval_split"]) + "; cite the sections in notes under 'Evaluation design:'",
+    "baselines": "Baselines the result is compared with, joined by '; ': " + " / ".join(pl.BASELINES)
+                 + " (ablations of the loop go under ablation)",
+    "repeats": "Independent runs of the loop behind the result: " + " / ".join(pl.ENUMS["repeats"])
+               + "; give the number in notes",
+    "ablation": "Does the paper remove or replace a component of the improvement loop and report the effect? "
+                + " / ".join(pl.ENUMS["ablation"]),
+    "improver_test": "Does the paper compare the improver before and after it was improved, on the same improvement "
+                     "task? " + " / ".join(pl.ENUMS["improver_test"]),
+    "evaluator": "Who scores the result, joined by '; ': " + " / ".join(pl.EVALUATORS),
     "result": "Main result: one sentence with numbers",
     "limits": "Failures and limitations: as reported in the paper",
     "reading": "Reading depth: " + " / ".join(pl.READING_NEW) + " (abstract-only annotations cannot be confirmed)",
