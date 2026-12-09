@@ -191,6 +191,8 @@ Borderline cases:
 - **Each round's model always replaces the previous one** (iterated self-training with no comparison of checkpoints), while the training data inside the round is filtered → record the filter (`pass a threshold` or `keep the better`). The data filter is what decides which candidates the loop keeps.
 - **Memory, skills or experience written after every episode without a check** → `keep all`; written only after a success, or only after a verifier or judge accepts them → `pass a threshold`; merged, pruned or replaced by a score comparison → add `keep the better`.
 - **A learned judge or the model itself decides acceptance** → by the form of its decision: an accept or reject verdict is `pass a threshold`, a choice of the better of two is `keep the better`. Whether the judge is independent is recorded under `gate_heldout` and `eval_judge`.
+- **Samples kept because they agree with the majority-vote answer**, with no reference answer → `keep the better`: each sample is kept by comparison with the others, not by an absolute check.
+- **A candidate promoted if it is at least at parity with the deployed version** → `keep the better`: the check compares it with the incumbent.
 - **A person approves** → `human approval`, together with any automatic rule that also has to be passed.
 - **Several steps** (a candidate must pass tests and then beat the incumbent) → list each rule, in the order above.
 
