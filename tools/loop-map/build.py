@@ -68,7 +68,7 @@ def short_name(row, overrides):
 
 def split_level(value):
     """'R4 (limited to the prompt level)' -> ('R4', 'limited to the prompt level');
-    'R0 or R1 (unclear)' -> ('R0?', 'or R1 (unclear')."""
+    'R0 or R1 (unclear)' -> ('R0?', '')."""
     value = value.strip()
     level, note = value[:2], value[2:].strip()
     if note.startswith("("):
@@ -76,7 +76,8 @@ def split_level(value):
     if note.endswith(")"):
         note = note[:-1]
     if note.startswith("or "):
-        level += "?"
+        # "R0 or R1 (unclear)": the page already reads "R0 或 R1" for this level, so no note
+        return level + "?", ""
     return level, note
 
 
