@@ -10,7 +10,8 @@ single tag gets that tag. A paper with several tags and no 0 needs a decision, g
 --set ID=DOMAIN; without one its primary stays empty and is listed. Values already in a primary
 column are kept. Every other column is copied unchanged; the design-pattern columns and the reset and
 human-role columns are added empty if the file has none (fill them in with scripts/migrate_patterns.py
-and scripts/migrate_reset_role.py), and so are the evaluation-design columns (see scripts/migrate_eval_design.py).
+and scripts/migrate_reset_role.py), and so are the evaluation-design columns (see scripts/migrate_eval_design.py)
+and the acceptance-rule column (see scripts/migrate_gate_rule.py).
 """
 import argparse
 import sys
@@ -33,12 +34,14 @@ def main():
     patterns = ("reversible_failure", "gate_heldout")   # added later; see migrate_patterns.py
     roles = ("reset_mode", "human_role")                # added later; see migrate_reset_role.py
     evals = tuple(pl.EVAL_DESIGN)                       # added later; see migrate_eval_design.py
-    accepted = [[c for c in pl.COLUMNS if c not in drop + extra + ev]
-                for drop in ((), ("primary",)) for extra in ((), roles, patterns + roles) for ev in ((), evals)]
+    rule = ("gate_rule",)                               # added last; see migrate_gate_rule.py
+    accepted = [[c for c in pl.COLUMNS if c not in drop + extra + ev + g]
+                for drop in ((), ("primary",)) for extra in ((), roles, patterns + roles) for ev in ((), evals)
+                for g in ((), rule)]
     if cols not in accepted:
         sys.exit(f"{a.file}: the header does not match the columns in scripts/paperlib.py, with or without "
-                 "primary, the design-pattern columns, the reset and human-role columns and the evaluation-design "
-                 "columns")
+                 "primary, the design-pattern columns, the reset and human-role columns, the evaluation-design "
+                 "columns and gate_rule")
     chosen = {}
     for item in a.set:
         pid, _, domain = item.partition("=")

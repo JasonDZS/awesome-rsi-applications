@@ -47,6 +47,8 @@ HELP = {
     "gate_heldout": "Held-out acceptance gate: is a change accepted only after a check the proposer cannot tune against "
                     "(a held-out score it never sees, an independent verifier or reviewer)? "
                     + " / ".join(pl.ENUMS["gate_heldout"]) + "; cite the section in notes",
+    "gate_rule": "Acceptance rule: what decides whether a candidate change is kept, joined by '; ' in this order: "
+                 + " / ".join(pl.GATE_RULES) + "; quote the paper in notes under 'Gate rule:'",
     "reset_mode": "Reset after a failure: how the loop gets back to a state where it can try again? "
                   + " / ".join(pl.ENUMS["reset_mode"]) + "; cite the section in notes",
     "human_role": "Human role in the loop: what people do while the loop runs (not one-time setup, not the authors' "

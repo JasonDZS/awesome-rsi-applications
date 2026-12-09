@@ -33,6 +33,7 @@ This is a list of papers that apply RSI (recursive self-improvement). The data i
 - `scripts/migrate_patterns.py`: adds the two design-pattern columns (`reversible_failure`, `gate_heldout`) to a data file written before they existed, and can fill them in from a table of values and evidence.
 - `scripts/migrate_reset_role.py`: adds the reset and human-role columns (`reset_mode`, `human_role`) to a data file written before they existed, and can fill them in from a table of values and evidence.
 - `scripts/migrate_eval_design.py`: adds the eight evaluation-design columns (`eval_tasks`, `eval_judge`, `eval_split`, `baselines`, `repeats`, `ablation`, `improver_test`, `evaluator`) empty to a data file written before they existed.
+- `scripts/migrate_gate_rule.py`: adds the acceptance-rule column (`gate_rule`) to a data file written before it existed, and can fill it in from a table of values and evidence.
 - `scripts/migrate_primary.py`: adds the primary-domain column to a data file written before it existed (such as a local draft file).
 - `figure/build_figures.py`: generates LaTeX tables and figures for the survey into `figure/generated/` (not committed); see `figure/README.md`.
 - `.github/confirmers.txt`: the confirmer list.

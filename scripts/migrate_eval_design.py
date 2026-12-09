@@ -13,7 +13,8 @@ eval_evidence (one row per paper). The values are written to the eight columns, 
 appended to notes as "Loop evaluator: ..." and "Evaluation design: ...". A row already holding a
 value in any of the eight columns is left as it is. A file that also lacks the
 design-pattern or the reset and human-role columns gets those added empty; fill them in with
-scripts/migrate_patterns.py and scripts/migrate_reset_role.py.
+scripts/migrate_patterns.py and scripts/migrate_reset_role.py. The acceptance-rule column is added
+empty if the file has none; see scripts/migrate_gate_rule.py.
 """
 import argparse
 import csv
@@ -46,7 +47,8 @@ def main():
 
     cols, rows = pl.load_tsv(a.file)
     drops = [(), tuple(pl.EVAL_DESIGN), (*OLDER[1], *pl.EVAL_DESIGN), (*OLDER[0], *OLDER[1], *pl.EVAL_DESIGN)]
-    if cols not in [[c for c in pl.COLUMNS if c not in drop] for drop in drops]:
+    rule = ("gate_rule",)   # added after these; see migrate_gate_rule.py
+    if cols not in [[c for c in pl.COLUMNS if c not in drop + g] for drop in drops for g in ((), rule)]:
         sys.exit(f"{a.file}: the header does not match the columns in scripts/paperlib.py, with or without "
                  "the evaluation-design columns")
     values = read_values(a.values) if a.values else {}

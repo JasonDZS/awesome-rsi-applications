@@ -12,8 +12,8 @@ the sections and quotations that support both values, is appended to notes as
 "Reset and human role: ...". A row already holding a value in either column is left as it is.
 A file that also lacks the design-pattern columns gets those added empty; fill them in with
 scripts/migrate_patterns.py.
-The evaluation-design columns are added empty if the file has none; see
-scripts/migrate_eval_design.py.
+The evaluation-design columns and the acceptance-rule column are added empty if the file has none; see
+scripts/migrate_eval_design.py and scripts/migrate_gate_rule.py.
 """
 import argparse
 import csv
@@ -45,8 +45,9 @@ def main():
 
     cols, rows = pl.load_tsv(a.file)
     evals = tuple(pl.EVAL_DESIGN)   # added after these; see migrate_eval_design.py
-    accepted = [[c for c in pl.COLUMNS if c not in drop + ev]
-                for drop in ((), tuple(NEW), (*PATTERNS, *NEW)) for ev in ((), evals)]
+    rule = ("gate_rule",)           # added last; see migrate_gate_rule.py
+    accepted = [[c for c in pl.COLUMNS if c not in drop + ev + g]
+                for drop in ((), tuple(NEW), (*PATTERNS, *NEW)) for ev in ((), evals) for g in ((), rule)]
     if cols not in accepted:
         sys.exit(f"{a.file}: the header does not match the columns in scripts/paperlib.py, with or without "
                  + " and ".join(NEW))

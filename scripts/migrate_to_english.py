@@ -12,7 +12,8 @@ A .tsv written before the primary-domain column existed comes out with that colu
 in with scripts/migrate_primary.py. The design-pattern columns (reversible_failure, gate_heldout) of
 such a file also come out empty; scripts/migrate_patterns.py can fill them in. So do the reset and
 human-role columns (reset_mode, human_role); scripts/migrate_reset_role.py can fill them in. The
-evaluation-design columns (see scripts/migrate_eval_design.py) come out empty as well.
+evaluation-design columns (see scripts/migrate_eval_design.py) and the acceptance-rule column (see
+scripts/migrate_gate_rule.py) come out empty as well.
 """
 import argparse
 import re
