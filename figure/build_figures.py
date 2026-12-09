@@ -112,7 +112,8 @@ def load(path, status):
     added = [(("primary",), "no primary column", "migrate_primary.py"),
              (("reversible_failure", "gate_heldout"), "no design-pattern columns", "migrate_patterns.py"),
              (("reset_mode", "human_role"), "no reset and human-role columns", "migrate_reset_role.py"),
-             (tuple(pl.EVAL_DESIGN), "no evaluation-design columns", "migrate_eval_design.py")]
+             (tuple(pl.EVAL_DESIGN), "no evaluation-design columns", "migrate_eval_design.py"),
+             (("gate_rule",), "no acceptance-rule column", "migrate_gate_rule.py")]
     missing = [c for c in pl.COLUMNS if c not in cols]
     if missing and cols == [c for c in pl.COLUMNS if c not in missing]:
         for group, what, script in added:

@@ -169,6 +169,33 @@ Not `yes`:
 
 If you cannot tell whether a check is hidden from the proposer, or whether it decides acceptance or only reporting, write `unclear` and put the question in the points to check.
 
+## Acceptance rule (gate_rule)
+
+Inside the improvement loop, what rule decides whether a candidate change (or a candidate artifact, skill, memory entry, program or checkpoint) is kept? This is about the rule only: who or what runs the loop is recorded under `loop`, and whether the check is hidden from the proposer under `gate_heldout`. Answer for the step that decides what the loop keeps for later rounds, not for the final evaluation, and from what the paper says it did, never from what such systems usually do. Give the section, or the algorithm and line, and a quotation in `notes`, under "Gate rule:", e.g. `Gate rule: keep the better (Algorithm 1, line 9: "if s' > s then accept the edit").`
+
+One or more values, joined by `; ` in the order below when the paper combines them:
+
+- **keep all**: every candidate that is produced and runs is kept; none is rejected on its score. Scores may still be stored and used later (to choose parents, to rank, to report), but they do not remove anything. Example: ADAS (P002), Appendix H, Algorithm 1, line 12: "Add the refined agent and its evaluation metrics to the archive"; nothing is removed.
+- **keep the better**: a candidate is kept only if it beats the current version or ranks among the best candidates: best-so-far replacement, hill climbing, top-k or elite selection, tournament or Elo survival, a population trimmed to its highest scorers, keeping only the highest-scoring samples (rejection sampling of correct or top trajectories for training, best-of-n preference pairs).
+- **pass a threshold**: a candidate is kept if it passes an absolute check that does not depend on the other candidates: tests pass, a verifier or proof checker accepts, the answer matches the reference, a score clears a fixed cutoff, a safety or validity check passes.
+- **human approval**: a person decides whether the candidate is kept.
+- **unclear**: the paper does not say how kept items are chosen. It stands alone.
+
+Borderline cases:
+
+- **An archive that keeps every candidate but picks parents by score** (open-ended or quality-diversity search) → `keep all`. Parent selection is not acceptance: a low-scoring candidate stays in the archive and may still be chosen.
+- **An archive that keeps only candidates that pass a validity check** (the code compiles, the agent can still edit its own code, the program runs) → `pass a threshold`, not `keep all`. Do not add `keep all` beside it.
+- **A MAP-Elites grid, where a candidate replaces the occupant of its cell only if it scores higher** → `keep the better`.
+- **Training data filtered to correct answers** (reward 1 against a reference, unit tests pass) → `pass a threshold`; filtered to the best of several samples or the top fraction → `keep the better`. A filter that first keeps correct samples and then the best of them is both.
+- **RL that updates the weights on every sampled trajectory, weighted by reward or advantage,** with no sample discarded → `keep all` for the samples; the new checkpoint replaces the old one unconditionally. If checkpoints are kept only when a validation score improves, that is `keep the better`.
+- **Each round's model always replaces the previous one** (iterated self-training with no comparison of checkpoints), while the training data inside the round is filtered → record the filter (`pass a threshold` or `keep the better`). The data filter is what decides which candidates the loop keeps.
+- **Memory, skills or experience written after every episode without a check** → `keep all`; written only after a success, or only after a verifier or judge accepts them → `pass a threshold`; merged, pruned or replaced by a score comparison → add `keep the better`.
+- **A learned judge or the model itself decides acceptance** → by the form of its decision: an accept or reject verdict is `pass a threshold`, a choice of the better of two is `keep the better`. Whether the judge is independent is recorded under `gate_heldout` and `eval_judge`.
+- **A person approves** → `human approval`, together with any automatic rule that also has to be passed.
+- **Several steps** (a candidate must pass tests and then beat the incumbent) → list each rule, in the order above.
+
+If the paper describes how candidates are produced and scored but never says which are kept, write `unclear` rather than inferring the usual practice, and put the question in the points to check.
+
 ## Reset and people in the loop (reset_mode, human_role)
 
 Two fields record what it takes to run the loop again after a failure, and what people do while it runs. They let a reader check whether people are in a loop because resetting it is costly, or because the method uses people as a learning signal. Answer from what the paper says about the loop it ran, never from what such systems usually do. Give the section and a quotation for both in `notes`, under "Reset and human role:".

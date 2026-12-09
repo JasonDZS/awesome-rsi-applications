@@ -10,8 +10,8 @@ PENDING_RE = re.compile(r"^data/pending/issue-(\d+)\.yml$")
 
 COLUMNS = ["id", "title", "url", "date", "venue", "tags", "primary", "subclass", "task", "criteria",
            "object", "R", "r_evidence", "feedback", "loop", "accumulation", "rounds", "cost", "reversibility",
-           "reversible_failure", "gate_heldout", "reset_mode", "human_role", "eval_tasks", "eval_judge", "claim",
-           "evidence", "eval_split", "baselines", "repeats", "ablation", "improver_test", "evaluator", "result",
+           "reversible_failure", "gate_heldout", "gate_rule", "reset_mode", "human_role", "eval_tasks", "eval_judge",
+           "claim", "evidence", "eval_split", "baselines", "repeats", "ablation", "improver_test", "evaluator", "result",
            "limits", "reading", "confidence", "notes",
            "status", "confirmed_by", "confirmed_at"]
 CONFIRM_COLS = ["status", "confirmed_by", "confirmed_at"]
@@ -27,6 +27,7 @@ LABELS = {
     "feedback": "Feedback source", "loop": "Loop automation", "accumulation": "Accumulation",
     "rounds": "Improvement rounds", "cost": "Verification cost", "reversibility": "Failure reversibility",
     "reversible_failure": "Failure made reversible", "gate_heldout": "Held-out acceptance gate",
+    "gate_rule": "Acceptance rule",
     "reset_mode": "Reset after a failure", "human_role": "Human role in the loop",
     "eval_tasks": "Loop evaluator: tasks", "eval_judge": "Loop evaluator: judge",
     "eval_split": "Final evaluation set", "baselines": "Baselines", "repeats": "Repeats",
@@ -62,7 +63,10 @@ HUMAN_ROLES_ALONE = ("none", UNCLEAR)
 BASELINES = ["none", "initial system", "external methods", "equal-budget baseline", UNCLEAR]
 EVALUATORS = ["automated metric", "real-world measurement", "human", "learned judge", "self or same-family model",
               UNCLEAR]
-ALONE = {"human_role": HUMAN_ROLES_ALONE, "baselines": ("none", UNCLEAR), "evaluator": (UNCLEAR,)}
+# the rule that decides whether a candidate is kept (multi-valued, written in this order; "unclear" stands alone)
+GATE_RULES = ["keep all", "keep the better", "pass a threshold", "human approval", UNCLEAR]
+ALONE = {"human_role": HUMAN_ROLES_ALONE, "baselines": ("none", UNCLEAR), "evaluator": (UNCLEAR,),
+         "gate_rule": (UNCLEAR,)}
 # columns added together; a data file written before them gets them with scripts/migrate_eval_design.py
 EVAL_DESIGN = ["eval_tasks", "eval_judge", "eval_split", "baselines", "repeats", "ablation", "improver_test",
                "evaluator"]
@@ -98,7 +102,7 @@ READ_IN_FULL = {"full text", "partial text"}
 NOT_HUMAN = re.compile(r"(\[bot\]$|^claude$|^copilot$|^codex$|^github-actions$|bot$)", re.I)
 # separators accepted in multi-valued fields; "; " is canonical
 SPLIT = re.compile(r"\s*[;；、]\s*")
-MULTI = ("subclass", "criteria", "feedback", "human_role", "baselines", "evaluator")
+MULTI = ("subclass", "criteria", "feedback", "human_role", "baselines", "evaluator", "gate_rule")
 
 
 def load_tsv(path=DATA):
@@ -205,6 +209,9 @@ def normalise(row):
     for key in MULTI:
         if r.get(key):
             r[key] = "; ".join(split_multi(r[key]))
+    if r.get("gate_rule"):
+        order = {v: i for i, v in enumerate(GATE_RULES)}
+        r["gate_rule"] = "; ".join(sorted(split_multi(r["gate_rule"]), key=lambda x: order.get(x, len(order))))
     return r
 
 
@@ -233,7 +240,7 @@ def validate(r, where, legacy_ok=False):
     if r.get("R") and not re.match(rf"(R[0-4]|{UNCLEAR})", r["R"]):
         e.append(f"{where}: R must start with R0-R4, or be '{UNCLEAR}'")
     for key, allowed in (("feedback", FEEDBACK), ("criteria", CRITERIA), ("human_role", HUMAN_ROLES),
-                         ("baselines", BASELINES), ("evaluator", EVALUATORS)):
+                         ("baselines", BASELINES), ("evaluator", EVALUATORS), ("gate_rule", GATE_RULES)):
         for item in split_multi(r.get(key, "")):
             if item not in allowed:
                 e.append(f"{where}: unknown {LABELS[key].lower()} '{item}'; allowed: {', '.join(allowed)}")
@@ -242,6 +249,9 @@ def validate(r, where, legacy_ok=False):
         for item in alone:
             if item in items and len(items) > 1:
                 e.append(f"{where}: {key} '{item}' cannot be combined with other values")
+    rules = [x for x in split_multi(r.get("gate_rule", "")) if x in GATE_RULES]
+    if rules != sorted(rules, key=GATE_RULES.index) or len(set(rules)) < len(rules):
+        e.append(f"{where}: gate_rule values must appear once each, in the order {'; '.join(GATE_RULES[:-1])}")
     e.extend(validate_reset_role(r, where))
     for key, allowed in ENUMS.items():
         if r.get(key) and r[key] not in allowed:
@@ -313,9 +323,9 @@ def render_review(r, errors=(), source=""):
               f"| First released / publication status | {v('date')} / {v('venue')} |",
               f"| Domain tags | {tags} |", f"| Primary domain | {primary} |"]
     for key in ["subclass", "task", "criteria", "object", "R", "r_evidence", "feedback", "loop",
-                "accumulation", "rounds", "cost", "reversibility", "reversible_failure", "gate_heldout", "reset_mode",
-                "human_role", "eval_tasks", "eval_judge", "claim", "evidence", "eval_split", "baselines", "repeats",
-                "ablation", "improver_test", "evaluator", "result", "limits", "reading", "confidence", "notes"]:
+                "accumulation", "rounds", "cost", "reversibility", "reversible_failure", "gate_heldout", "gate_rule",
+                "reset_mode", "human_role", "eval_tasks", "eval_judge", "claim", "evidence", "eval_split", "baselines",
+                "repeats", "ablation", "improver_test", "evaluator", "result", "limits", "reading", "confidence", "notes"]:
         lines.append(f"| {LABELS[key]} | {v(key)} |")
     lines += ["", "#### Points for you to check", "",
               r.get("review_points") or "The annotator listed no points to check."]
