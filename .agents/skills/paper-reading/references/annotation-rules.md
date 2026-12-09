@@ -335,6 +335,7 @@ Not `yes`:
 - **Task performance rising over rounds.** That is the improved object getting better, not the improver.
 - **Per-round gains that grow over the run,** unless the paper holds everything else fixed and attributes them to the changed improver.
 - **An ablation that freezes the meta-level part** (record `ablation` `yes`). It counts as `yes` here only when the frozen and evolved improvers are each run on the same improvement task and the improvement they produce is compared.
+- **An agent with accumulated experience or memory compared with a cold start** (the same agent with and without its experience bank, inherited state or skill library, on the same or a new task). That measures how much stronger the agent has become, like a comparison with the initial system; record it under `baselines`. It counts as `yes` only when the improver's own code, prompts, weights or improvement process were changed and the improver before and after that change are compared on the same improvement task.
 
 For an R4 paper, `improver_test` `no` is worth pointing out in the points to check: the improver changed, but the paper does not show that it got better at improving.
 
