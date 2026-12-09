@@ -12,6 +12,8 @@ the sections and quotations that support both values, is appended to notes as
 "Reset and human role: ...". A row already holding a value in either column is left as it is.
 A file that also lacks the design-pattern columns gets those added empty; fill them in with
 scripts/migrate_patterns.py.
+The evaluation-design columns are added empty if the file has none; see
+scripts/migrate_eval_design.py.
 """
 import argparse
 import csv
@@ -42,7 +44,9 @@ def main():
     a = ap.parse_args()
 
     cols, rows = pl.load_tsv(a.file)
-    accepted = [[c for c in pl.COLUMNS if c not in drop] for drop in ((), NEW, (*PATTERNS, *NEW))]
+    evals = tuple(pl.EVAL_DESIGN)   # added after these; see migrate_eval_design.py
+    accepted = [[c for c in pl.COLUMNS if c not in drop + ev]
+                for drop in ((), tuple(NEW), (*PATTERNS, *NEW)) for ev in ((), evals)]
     if cols not in accepted:
         sys.exit(f"{a.file}: the header does not match the columns in scripts/paperlib.py, with or without "
                  + " and ".join(NEW))

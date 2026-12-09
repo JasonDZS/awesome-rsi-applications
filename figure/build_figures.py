@@ -107,16 +107,17 @@ MACROS = r"""% Colours and helpers shared by the generated RSI tables and figure
 
 def load(path, status):
     cols, rows = pl.load_tsv(path)
-    if cols == [c for c in pl.COLUMNS if c != "primary"]:
-        sys.exit(f"{path}: there is no primary column yet; add it with python3 scripts/migrate_primary.py {path}")
-    roles = ("reset_mode", "human_role")
-    if cols in ([c for c in pl.COLUMNS if c not in ("reversible_failure", "gate_heldout") + roles],
-                [c for c in pl.COLUMNS if c not in ("reversible_failure", "gate_heldout")]):
-        sys.exit(f"{path}: there are no design-pattern columns yet; add them with "
-                 f"python3 scripts/migrate_patterns.py {path}")
-    if cols == [c for c in pl.COLUMNS if c not in roles]:
-        sys.exit(f"{path}: there are no reset and human-role columns yet; add them with "
-                 f"python3 scripts/migrate_reset_role.py {path}")
+    # columns added over time, oldest first; a file missing some of them is pointed to the oldest migration,
+    # which adds the later columns empty as well
+    added = [(("primary",), "no primary column", "migrate_primary.py"),
+             (("reversible_failure", "gate_heldout"), "no design-pattern columns", "migrate_patterns.py"),
+             (("reset_mode", "human_role"), "no reset and human-role columns", "migrate_reset_role.py"),
+             (tuple(pl.EVAL_DESIGN), "no evaluation-design columns", "migrate_eval_design.py")]
+    missing = [c for c in pl.COLUMNS if c not in cols]
+    if missing and cols == [c for c in pl.COLUMNS if c not in missing]:
+        for group, what, script in added:
+            if set(group) <= set(missing):
+                sys.exit(f"{path}: there are {what} yet; add them with python3 scripts/{script} {path}")
     if cols != pl.COLUMNS:
         sys.exit(f"{path}: the header does not match the columns in scripts/paperlib.py")
     out = []

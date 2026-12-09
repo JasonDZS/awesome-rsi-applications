@@ -12,6 +12,8 @@ evidence, which cites the sections and quotations that support both values, is a
 as "Design patterns: ...". A row already holding a value in either column is left as it is.
 A file that also lacks the reset and human-role columns gets those added empty; fill them in with
 scripts/migrate_reset_role.py.
+The evaluation-design columns are added empty if the file has none; see
+scripts/migrate_eval_design.py.
 """
 import argparse
 import csv
@@ -42,7 +44,9 @@ def main():
 
     cols, rows = pl.load_tsv(a.file)
     later = ["reset_mode", "human_role"]   # added after these; see migrate_reset_role.py
-    if cols not in [[c for c in pl.COLUMNS if c not in drop] for drop in ((), NEW, later, (*NEW, *later))]:
+    evals = tuple(pl.EVAL_DESIGN)          # added after these too; see migrate_eval_design.py
+    if cols not in [[c for c in pl.COLUMNS if c not in drop + extra]
+                    for drop in ((), tuple(NEW), tuple(later), (*NEW, *later)) for extra in ((), evals)]:
         sys.exit(f"{a.file}: the header does not match the columns in scripts/paperlib.py, with or without "
                  + " and ".join(NEW))
     values = read_values(a.values) if a.values else {}
