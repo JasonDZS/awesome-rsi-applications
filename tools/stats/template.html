@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RSI Corpus Statistics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* One column of tables. Every count is a button; clicking it lists the papers it counts below the table.
+   The controls at the top (basis, domain, reading) apply to every table. */
+:root{
+  --bg:#f5f7f8; --panel:#ffffff; --ink:#15212b; --mute:#5d6b77; --line:#c9d2d9; --soft:#e7ecef;
+  --accent:#c2410c; --on:#0d3b5c; --onfill:#e3eef6; --hit:#0f7a5a; --warn:#b8540f;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161b; --panel:#172028; --ink:#e4eaee; --mute:#96a4b0; --line:#34434f; --soft:#1f2a33;
+  --accent:#f08a4b; --on:#9fcdf0; --onfill:#173246; --hit:#4fc49b; --warn:#ee9a58; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161b; --panel:#172028; --ink:#e4eaee; --mute:#96a4b0; --line:#34434f; --soft:#1f2a33;
+  --accent:#f08a4b; --on:#9fcdf0; --onfill:#173246; --hit:#4fc49b; --warn:#ee9a58; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header h1{font-size:26px;margin:0}
+header p{margin:6px 0 0;color:var(--mute);max-width:75ch}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin-top:8px}
+a{color:var(--on)}
+.version{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-top:12px}
+.version b{color:var(--ink);font-family:var(--mono);font-weight:600}
+.version.differs{border-left-color:var(--warn)}
+.version ul{margin:4px 0 0;padding-left:18px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:4px 10px;cursor:pointer;font-size:13px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--on);color:var(--panel)}
+.bar label{display:inline-flex;gap:6px;align-items:center}
+select,button,input{font:inherit;color:inherit}
+select,input[type=search]{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 6px;font-size:13px}
+input[type=checkbox]{accent-color:var(--on);width:15px;height:15px;margin:0}
+.lbl{color:var(--mute)}
+h2{font-size:19px;margin:18px 0 0}
+section.t{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+section.t h3{font-size:16px;margin:0}
+section.t .q{margin:4px 0 10px;color:var(--mute);font-size:13px;max-width:80ch}
+.fields{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--soft);text-align:right;vertical-align:top}
+th{font-weight:600;font-size:12.5px}
+thead th{vertical-align:bottom;border-bottom:1px solid var(--line)}
+th.rh,td.rh{text-align:left;position:sticky;left:0;background:var(--panel);min-width:7.5em}
+th .raw,td .raw{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mute);font-weight:400}
+tr.tot td,tr.tot th{border-top:1px solid var(--line);font-weight:600}
+td.sub{padding-left:22px}
+.c{border:0;background:none;padding:1px 4px;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:13px;white-space:nowrap}
+.c:hover{background:var(--soft)} .c[aria-expanded="true"]{background:var(--onfill);outline:1px solid var(--on)}
+.c .of{color:var(--mute)} .c .pc{color:var(--mute);font-size:11px;margin-left:4px}
+.c.mixed .k{color:var(--accent);font-weight:600}
+.zero{color:var(--line);font-family:var(--mono)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:12.5px}
+.btn:hover{border-color:var(--on)}
+.c:focus-visible,.btn:focus-visible,.seg button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.detail{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:13px}
+.detail[hidden]{display:none}
+.detail .dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.detail h4{margin:0;font-size:13.5px}
+.detail h5{margin:8px 0 2px;font-size:12px;color:var(--mute);font-weight:600}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.plist li{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+.plist .pid{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-width:3.4em}
+.plist .m{font-size:12px;color:var(--mute)}
+.exc{font-size:13px;margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.exc b{font-weight:600}
+.rule td,.rule th{text-align:left}
+.rule td:last-child,.rule th:last-child{text-align:right}
+details.more{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+details.more>summary{cursor:pointer;font-weight:600;font-size:15px}
+details.more>summary .fields{font-weight:400;margin-left:6px}
+details.more[open]>summary{margin-bottom:8px}
+details.more section.t{border:0;padding:0}
+.note{color:var(--mute);font-size:12.5px}
+dl.terms{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:4px 14px;font-size:13px;margin:0}
+dl.terms dt{font-weight:600} dl.terms dd{margin:0}
+@media (max-width:560px){dl.terms{grid-template-columns:minmax(0,1fr)} dl.terms dd{margin-bottom:6px}}
+footer{font-size:12px;color:var(--mute)}
+@media (max-width:560px){thead .nm{display:none} .c .pc{display:none} .bar{position:static} body{font-size:13.5px}}
+#plist td,#plist th{text-align:left;white-space:nowrap}
+#plist td.nm{white-space:normal;min-width:10em}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>RSI corpus statistics</h1>
+  <p>Counts behind the statements in the RSI survey, computed from <code>data/papers.tsv</code>. Click any number to see the papers it counts.</p>
+  <div class="links"><a href="{{ROOT}}">Paper browser</a><a href="{{ROOT}}loop-map/">Loop map</a><a href="https://github.com/JasonDZS/awesome-rsi-applications/blob/main/data/papers.tsv">data/papers.tsv</a><a href="https://github.com/JasonDZS/awesome-rsi-applications/tree/main/tools/stats">How this page is built</a></div>
+  <div class="version" id="version"></div>
+</header>
+
+<div class="bar" role="group" aria-label="Which papers to count">
+  <span class="lbl">Count domains by</span>
+  <span class="seg" id="basis"><button data-v="primary" aria-pressed="true">Primary domain</button><button data-v="tag" aria-pressed="false">Domain tag</button></span>
+  <label><span class="lbl">Domain</span><select id="dom"></select></label>
+  <label><input type="checkbox" id="strict"> Full-text reading only</label>
+  <span class="note" id="scope"></span>
+</div>
+
+<section class="t" id="rule"></section>
+
+<div id="req"></div>
+
+<h2>Further cross-tabulations</h2>
+<div id="imp"></div>
+
+<h2>More</h2>
+<p class="note" style="margin:0">Collapsed: open one to see it. Every table can be downloaded as CSV with the paper ids of each cell.</p>
+<div id="sec" style="display:flex;flex-direction:column;gap:10px"></div>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const P = /*DATA*/;
+const META = /*META*/;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const state = {basis: "primary", dom: "all", strict: false};
+const DOM_SHORT = {"0": "AI R&D", "1": "Engineering", "2": "Natural sciences", "3": "Physical and embodied", "4": "Social sciences"};
+const REG_NAME = {I: "Reversible, exact check", II: "Reversible, inexact signal", III: "Costly retry", IV: "Irreversible"};
+const TIERS = ["formal verification", "automated evaluation", "real-world experiment", "simulation", "human review or learned judge", "self-evaluation"];
+const SUB_DOM = {};
+for (const [d, subs] of Object.entries(META.subfields)) for (const s of subs) SUB_DOM[s] = d;
+const SUB_ORDER = [...Object.values(META.subfields).flat(), "Cross-subfield"];
+const auto = p => p.l === "fully automatic";
+const yn = v => v === "yes";
+
+// ---------- dimensions: how a paper is filed into rows or columns (keys) and how a key is labelled
+function own(p, d) {   // the paper's subfields that belong to domain d; none -> Cross-subfield
+  const s = p.S.filter(x => SUB_DOM[x] === d);
+  return s.length ? s : ["Cross-subfield"];
+}
+const enumDim = (field, f, order, label, raw) => ({field, keys: p => { const v = p[f]; return v == null ? [] : Array.isArray(v) ? v : [v]; }, order, label: label || (k => k), raw: raw === false ? null : (k => k)});
+const DIMS = {
+  regime: {field: "reversibility + feedback", name: "Verification regime", order: ["I", "II", "III", "IV"], keep: true, keys: p => [p.G],
+           label: k => `${k} <span class="nm">${REG_NAME[k]}</span>`, text: k => `${k} ${REG_NAME[k]}`, raw: null},
+  depth: {field: "R", name: "Self-reference depth", order: ["R0", "R1", "R2", "R3", "R4"], keep: true, keys: p => [p.R],
+          label: k => `${k} <span class="nm">${esc(META.levels[k] || "")}</span>`, text: k => `${k} ${META.levels[k] || ""}`, raw: null},
+  domain: {get field() { return state.basis === "primary" ? "primary" : "tags"; }, name: "Domain", order: ["0", "1", "2", "3", "4"],
+           keys: p => state.basis === "primary" ? [p.P] : p.T, label: k => DOM_SHORT[k], raw: k => k},
+  subfield: {field: "subclass", name: "Subfield", order: SUB_ORDER,
+             keys: p => state.basis === "primary" ? own(p, p.P) : state.dom === "all" ? (p.S.length ? p.S : ["Cross-subfield"]) : own(p, state.dom),
+             label: k => k, raw: null},
+  cell: {field: "R × regime", name: "Depth × regime", order: ["R0", "R1", "R2", "R3", "R4"].flatMap(r => ["I", "II", "III", "IV"].map(g => `${r} × ${g}`)),
+         keys: p => [`${p.R} × ${p.G}`], label: k => k, raw: null},
+  loop: {field: "loop", name: "Loop automation", order: ["fully automatic", "semi-automatic", "human-in-the-loop", "unclear"], keep: true, keys: p => [p.l],
+         label: k => ({"fully automatic": "Runs without people", "semi-automatic": "Semi-automatic", "human-in-the-loop": "Human in the loop"})[k] || k, raw: k => k},
+  reset: enumDim("reset_mode", "rm", META.enums.reset_mode),
+  role: enumDim("human_role", "hr", META.enums.human_role),
+  evidence: {field: "evidence", name: "Evidence strength", order: META.enums.evidence, keep: true, keys: p => [p.e],
+             label: k => ({"in-task": "In-task", "cross-task": "Cross-task", "cross-task, independently verified": "Independently verified"})[k] || k, raw: k => k},
+  rev: {field: "reversibility", name: "Failure reversibility", order: META.enums.reversibility, keys: p => [p.v], label: k => k[0].toUpperCase() + k.slice(1), raw: null},
+  weakest: {field: "feedback (weakest source)", name: "Weakest feedback source", order: [0, 1, 2, 3, 4, 5].map(String), keys: p => [String(p.W)],
+            label: k => TIERS[+k][0].toUpperCase() + TIERS[+k].slice(1), raw: null},
+  feedback: enumDim("feedback", "F", META.enums.feedback),
+  realexp: {field: "feedback", name: "Real-world experiment", order: ["yes", "no"], keep: true, keys: p => [p.F.includes("real-world experiment") ? "yes" : "no"],
+            label: k => k === "yes" ? "Feedback includes a real-world experiment" : "No real-world experiment", raw: null},
+  cost: enumDim("cost", "co", META.enums.cost),
+  claim: {field: "claim", name: "Authors' claim", order: META.enums.claim, keys: p => [p.c], label: k => k, raw: null},
+  year: {field: "date", name: "First released", order: null, keys: p => [p.d.slice(0, 4)], label: k => k, raw: null},
+  accumulation: enumDim("accumulation", "a", META.enums.accumulation),
+  eval_tasks: enumDim("eval_tasks", "et", META.enums.eval_tasks),
+  eval_judge: enumDim("eval_judge", "ej", META.enums.eval_judge),
+  eval_split: enumDim("eval_split", "sp", META.enums.eval_split),
+  baselines: enumDim("baselines", "bl", META.enums.baselines),
+  repeats: enumDim("repeats", "rp", META.enums.repeats),
+  ablation: enumDim("ablation", "ab", META.enums.ablation),
+  improver_test: enumDim("improver_test", "it", META.enums.improver_test),
+  evaluator: enumDim("evaluator", "ev", META.enums.evaluator),
+  gate_rule: enumDim("gate_rule", "gr", META.enums.gate_rule),
+  reading: enumDim("reading", "rd", META.enums.reading),
+  confidence: enumDim("confidence", "cf", META.enums.confidence),
+  all: {field: "", name: "All", order: ["all"], keep: true, keys: () => ["all"], label: () => "All papers in scope", raw: null},
+};
+for (const d of Object.values(DIMS)) if (!d.name) d.name = META.labels[d.field] || d.field;
+
+function inScope(p) {
+  if (state.strict && p.rd !== "full text") return false;
+  if (state.dom === "all") return true;
+  return state.basis === "primary" ? p.P === state.dom : p.T.includes(state.dom);
+}
+const scope = () => P.filter(inScope);
+
+function keysOf(dim, ps) {   // the keys to show, in order: the dimension's own order, then any other value seen
+  const seen = new Set(ps.flatMap(dim.keys));
+  const order = dim.order || [...seen].sort();
+  const ks = dim.keep ? order.filter(k => seen.has(k) || !["unclear", "not reported"].includes(k)) : order.filter(k => seen.has(k));
+  for (const k of [...seen].sort()) if (!ks.includes(k)) ks.push(k);
+  return ks;
+}
+const headLabel = (dim, k) => `${dim.label(k)}${dim.raw && dim.raw(k) !== dim.label(k) ? `<span class="raw">${esc(dim.raw(k))}</span>` : ""}`;
+const textLabel = (dim, k) => (dim.text ? dim.text(k) : String(dim.label(k)).replace(/<[^>]+>/g, ""));
+
+// ---------- table specs
+// kind "x": rows × cols, cell = papers in both (optionally "k/n" with a highlighted subset `hit`).
+// kind "m": rows × metrics, cell = the row's papers, "k/n" with k = papers meeting the metric.
+const HIT_AUTO = {pred: auto, yes: "Run without people (loop = fully automatic)", no: "Keep people (loop ≠ fully automatic)"};
+const SPECS = {};
+function spec(id, s) { SPECS[id] = Object.assign({id}, s); return id; }
+
+const REQ = [
+  spec("matrix", {title: "Self-reference depth × verification regime", item: 3,
+    q: "How many loops sit in each cell of the survey's main figure, and which ones. Margins give the depth and regime distributions.",
+    kind: "x", rows: ["depth"], cols: "regime", totalCol: true}),
+  spec("auto", {title: "Runs without people, by regime", item: 4,
+    q: "Of the loops in each regime, how many run without people (loop = fully automatic). The coloured counts are cells with exceptions; the lists below name them.",
+    kind: "x", rows: ["domain", "subfield"], cols: "regime", hit: HIT_AUTO, totalRow: true, exceptions: "auto"}),
+  spec("reset", {title: "Reset after a failure, by regime", item: 7,
+    q: "Who or what brings the loop back to a state where it can try again.", kind: "x", rows: ["reset"], cols: "regime", totalCol: true}),
+  spec("role", {title: "Human role in the loop, by regime", item: 7,
+    q: "What people do while the loop runs. A paper can have several roles, so a column can sum to more than its papers.", kind: "x", rows: ["role"], cols: "regime", totalCol: true}),
+  spec("evidence", {title: "Evidence strength", item: 11,
+    q: "Whether the gain is shown only on the tasks the loop tuned on (in-task), beyond them (cross-task), or beyond them and checked by someone outside the loop (independently verified).",
+    kind: "x", rows: ["domain", "subfield", "regime", "depth", "cell"], cols: "evidence", totalRow: true, totalCol: true, exceptions: "indep"}),
+];
+const IMP = [
+  spec("size", {title: "Papers by domain and subfield, on both bases", item: 2,
+    q: "Primary domain counts each paper once; domain tag counts it in every domain it is tagged with. This table shows both bases side by side, so it ignores the basis switch.", kind: "size"}),
+  spec("realexp", {title: "Real-world experiments × runs without people × depth", item: 5,
+    q: "Loops whose feedback includes a real-world experiment, against the rest: k/n run without people, by depth.",
+    kind: "x", rows: ["realexp"], cols: "depth", hit: HIT_AUTO, totalCol: true, exceptions: "realexp"}),
+  spec("revauto", {title: "Failure reversibility × runs without people", item: 6,
+    q: "k/n run without people, by how costly a failed round is to undo. Row by subfield to find the subfields where every loop is fully reversible and runs without people.",
+    kind: "x", rows: ["all", "domain", "subfield"], cols: "rev", hit: HIT_AUTO, totalRow: true, totalCol: true}),
+  spec("trend", {title: "Change over time", item: 14,
+    q: "Share of loops by first release. Rows are release years or, cumulatively, everything released up to the end of that year.", kind: "trend"}),
+  spec("patterns", {title: "Design patterns", item: 15,
+    q: "How many loops use each pattern for building feedback (k/n of the row).",
+    kind: "m", rows: ["subfield", "domain", "regime"], totalRow: true, metrics: [
+      {label: "Failure made reversible", raw: "reversible_failure = yes", pred: p => yn(p.rf)},
+      {label: "Held-out gate", raw: "gate_heldout = yes", pred: p => yn(p.gh)},
+      {label: "Archive", raw: "accumulation = open-ended population or archive", pred: p => p.a === "open-ended population or archive"},
+      {label: "Single lineage", raw: "accumulation = multi-generation single lineage", pred: p => p.a === "multi-generation single lineage"},
+      {label: "Human governance", raw: "loop ≠ fully automatic", pred: p => !auto(p)},
+    ]}),
+];
+const SEC = [
+  spec("year", {title: "Corpus size by release year", item: 1, q: "First release (the date column, year only).", kind: "x", rows: ["year"], cols: "domain", totalCol: true, totalRow: true}),
+  spec("weakest", {title: "Weakest feedback source × runs without people, cross-task", item: 8,
+    q: "The weakest source a loop relies on (the axis of the regime rule).", kind: "m", rows: ["weakest"], totalRow: true, metrics: [
+      {label: "Run without people", raw: "loop = fully automatic", pred: auto},
+      {label: "Cross-task evidence", raw: "evidence ≠ in-task", pred: p => p.e !== "in-task"}]}),
+  spec("feedback", {title: "Feedback sources by domain", item: 9, q: "Every source a loop uses, not only the weakest; a loop can use several.", kind: "x", rows: ["feedback"], cols: "domain", totalCol: true}),
+  spec("cost", {title: "Verification cost × runs without people, cross-task", item: 10, q: "Time to verify one candidate, as reported.", kind: "m", rows: ["cost"], totalRow: true, metrics: [
+      {label: "Run without people", raw: "loop = fully automatic", pred: auto},
+      {label: "Cross-task evidence", raw: "evidence ≠ in-task", pred: p => p.e !== "in-task"}]}),
+  spec("claim", {title: "Authors' claim × evidence", item: 12, q: "Whether the paper calls itself RSI, self-improvement, or neither (the note in parentheses is dropped).", kind: "x", rows: ["claim"], cols: "evidence", totalCol: true, totalRow: true}),
+  spec("loopdepth", {title: "Depth × loop automation", item: 13, q: "Depth and loop-type distributions.", kind: "x", rows: ["depth"], cols: "loop", totalCol: true, totalRow: true}),
+  spec("evaluator", {title: "Loop evaluator: tasks × judge", item: 16, q: "Whether the tasks and the judge used inside the loop stay fixed or change with it.", kind: "x", rows: ["eval_tasks"], cols: "eval_judge", totalCol: true, totalRow: true}),
+  spec("design", {title: "Final evaluation design, by regime", item: 17, q: "How the headline result is evaluated after the loop. Choose a field.", kind: "x",
+    rows: ["eval_split", "baselines", "repeats", "ablation", "improver_test", "evaluator", "gate_rule"], cols: "regime", totalCol: true}),
+  spec("status", {title: "Annotation status: reading depth × confidence", item: 18, q: "How each annotation was made. Status (confirmed by a person) is in the version line at the top.", kind: "x", rows: ["reading"], cols: "confidence", totalCol: true, totalRow: true}),
+  spec("robust", {title: "Robustness: do the main statements hold on narrower sets?", item: 19, q: "The same shares on all papers, on full-text readings only, and on high- or medium-confidence annotations only. Ignores the controls above.", kind: "robust"}),
+];
+const rowChoice = {};
+
+// ---------- counting and rendering
+let open = null;   // {table, key} of the cell whose papers are listed
+const CELLS = {};  // table id -> key -> {ps, hit, title}
+
+function cellBtn(tid, key, ps, hit, title, showPct) {
+  CELLS[tid][key] = {ps, hit, title};
+  if (!ps.length) return `<span class="zero">0</span>`;
+  const exp = open && open.table === tid && open.key === key;
+  let inner;
+  if (hit) {
+    const k = ps.filter(hit.pred).length;
+    const mixed = hit.flag !== false && k > 0 && k < ps.length;
+    inner = `<span class="k">${k}</span><span class="of">/${ps.length}</span>${showPct ? `<span class="pc">${Math.round(100 * k / ps.length)}%</span>` : ""}`;
+    return `<button class="c${mixed ? " mixed" : ""}" data-t="${tid}" data-k="${esc(key)}" aria-expanded="${exp}">${inner}</button>`;
+  }
+  return `<button class="c" data-t="${tid}" data-k="${esc(key)}" aria-expanded="${exp}">${ps.length}</button>`;
+}
+
+function rowsFor(s) { return DIMS[rowChoice[s.id] || s.rows[0]]; }
+
+function renderX(s, ps) {
+  const rd = rowsFor(s), cd = DIMS[s.cols];
+  const rks = keysOf(rd, ps), cks = keysOf(cd, ps);
+  const by = (d, k) => ps.filter(p => d.keys(p).includes(k));
+  const subRows = rd === DIMS.subfield && state.dom === "all" && state.basis === "tag";
+  let h = `<thead><tr><th class="rh">${esc(rd.name)}<span class="raw">${esc(rd.field)}</span></th>`;
+  h += cks.map(k => `<th>${headLabel(cd, k)}</th>`).join("");
+  if (s.totalCol !== false && (s.totalCol || s.hit)) h += `<th>All</th>`;
+  h += `</tr></thead><tbody>`;
+  const csv = [];
+  for (const rk of rks) {
+    const rps = by(rd, rk);
+    h += `<tr><th class="rh">${headLabel(rd, rk)}</th>`;
+    for (const ck of cks) {
+      const cps = rps.filter(p => cd.keys(p).includes(ck));
+      h += `<td>${cellBtn(s.id, rk + "\u0001" + ck, cps, s.hit, `${textLabel(rd, rk)} × ${textLabel(cd, ck)}`)}</td>`;
+      csv.push([textLabel(rd, rk), textLabel(cd, ck), cps]);
+    }
+    if (s.totalCol !== false && (s.totalCol || s.hit)) h += `<td>${cellBtn(s.id, rk + "\u0001*", rps, s.hit, `${textLabel(rd, rk)}, all`)}</td>`;
+    h += `</tr>`;
+  }
+  if (s.totalRow !== false && rd !== DIMS.all) {
+    h += `<tr class="tot"><th class="rh">All papers in scope</th>`;
+    for (const ck of cks) {
+      const cps = by(cd, ck);
+      h += `<td>${cellBtn(s.id, "*\u0001" + ck, cps, s.hit, `All × ${textLabel(cd, ck)}`)}</td>`;
+      csv.push(["All", textLabel(cd, ck), cps]);
+    }
+    if (s.totalCol !== false && (s.totalCol || s.hit)) h += `<td>${cellBtn(s.id, "*\u0001*", ps, s.hit, "All papers in scope")}</td>`;
+    h += `</tr>`;
+  }
+  return {html: `<table>${h}</tbody></table>`, csv, rowName: rd.name, colName: cd.name};
+}
+
+function renderM(s, ps) {
+  const rd = rowsFor(s), rks = keysOf(rd, ps);
+  let h = `<thead><tr><th class="rh">${esc(rd.name)}<span class="raw">${esc(rd.field)}</span></th>`;
+  h += s.metrics.map(m => `<th>${esc(m.label)}<span class="raw">${esc(m.raw)}</span></th>`).join("") + `</tr></thead><tbody>`;
+  const csv = [];
+  const line = (lab, rk, rps, cls) => {
+    let r = `<tr${cls ? ` class="${cls}"` : ""}><th class="rh">${lab}</th>`;
+    s.metrics.forEach((m, i) => {
+      const hit = {pred: m.pred, yes: m.label + ` (${m.raw})`, no: "Not " + m.label.toLowerCase(), flag: false};
+      r += `<td>${cellBtn(s.id, rk + "\u0001" + i, rps, hit, `${rk === "*" ? "All" : textLabel(rd, rk)}: ${m.label}`, true)}</td>`;
+      csv.push([rk === "*" ? "All" : textLabel(rd, rk), m.label, rps.filter(m.pred), rps.length]);
+    });
+    return r + `</tr>`;
+  };
+  for (const rk of rks) h += line(headLabel(rd, rk), rk, ps.filter(p => rd.keys(p).includes(rk)));
+  if (s.totalRow) h += line("All papers in scope", "*", ps, "tot");
+  return {html: `<table>${h}</tbody></table>`, csv, rowName: rd.name, colName: "Metric", metric: true};
+}
+
+function renderSize(s) {
+  const ps = P.filter(p => !state.strict || p.rd === "full text");
+  let h = `<thead><tr><th class="rh">Domain / subfield</th><th>Primary domain<span class="raw">primary</span></th><th>Domain tag<span class="raw">tags</span></th></tr></thead><tbody>`;
+  const csv = [];
+  for (const d of ["0", "1", "2", "3", "4"]) {
+    const prim = ps.filter(p => p.P === d), tag = ps.filter(p => p.T.includes(d));
+    h += `<tr class="tot"><th class="rh">${DOM_SHORT[d]}<span class="raw">${d}</span></th><td>${cellBtn(s.id, d + "\u0001p", prim, null, `${DOM_SHORT[d]}, by primary domain`)}</td><td>${cellBtn(s.id, d + "\u0001t", tag, null, `${DOM_SHORT[d]}, by tag`)}</td></tr>`;
+    csv.push([DOM_SHORT[d], "primary", prim], [DOM_SHORT[d], "tag", tag]);
+    const subs = [...META.subfields[d], "Cross-subfield"];
+    for (const sf of subs) {
+      const sp = prim.filter(p => own(p, d).includes(sf)), st = tag.filter(p => own(p, d).includes(sf));
+      if (!sp.length && !st.length) continue;
+      h += `<tr><td class="rh sub">${esc(sf)}</td><td>${cellBtn(s.id, d + sf + "\u0001p", sp, null, `${sf}, by primary domain`)}</td><td>${cellBtn(s.id, d + sf + "\u0001t", st, null, `${sf} (${DOM_SHORT[d]}), by tag`)}</td></tr>`;
+      csv.push([`${DOM_SHORT[d]} / ${sf}`, "primary", sp], [`${DOM_SHORT[d]} / ${sf}`, "tag", st]);
+    }
+  }
+  h += `<tr class="tot"><th class="rh">All papers</th><td>${cellBtn(s.id, "*", ps, null, "All papers")}</td><td></td></tr>`;
+  return {html: `<table>${h}</tbody></table>`, csv, rowName: "Domain / subfield", colName: "Basis",
+          after: `<p class="note">A subfield row counts the papers of that domain that list the subfield; papers of the domain that list none of its subfields are under Cross-subfield. On the tag basis a paper is counted in each domain it is tagged with.</p>`};
+}
+
+let cumulative = false;
+function renderTrend(s, ps) {
+  const years = [...new Set(ps.map(p => p.d.slice(0, 4)))].sort();
+  // rows: up to 2024 together (few papers), then each later year
+  const groups = [];
+  const first = years.filter(y => y <= "2024"), later = years.filter(y => y > "2024");
+  if (first.length) groups.push({label: cumulative ? "Up to 2024" : (first.length > 1 ? `${first[0]}–2024` : first[0]), test: y => y <= "2024"});
+  for (const y of later) groups.push({label: cumulative ? `Up to ${y}` : y, test: cumulative ? (z => z <= y) : (z => z === y)});
+  const metrics = [
+    {label: "R3", raw: "R = R3", pred: p => p.R === "R3"},
+    {label: "R1–R2", raw: "R ∈ {R1, R2}", pred: p => p.R === "R1" || p.R === "R2"},
+    {label: "Regime III or IV", raw: "regime ∈ {III, IV}", pred: p => p.G === "III" || p.G === "IV"},
+    {label: "Archive", raw: "accumulation = open-ended population or archive", pred: p => p.a === "open-ended population or archive"},
+    {label: "Run without people", raw: "loop = fully automatic", pred: auto},
+  ];
+  let h = `<thead><tr><th class="rh">First released<span class="raw">date</span></th><th>Papers</th>${metrics.map(m => `<th>${m.label}<span class="raw">${esc(m.raw)}</span></th>`).join("")}</tr></thead><tbody>`;
+  const csv = [];
+  for (const g of groups) {
+    const rps = ps.filter(p => g.test(p.d.slice(0, 4)));
+    h += `<tr><th class="rh">${g.label}</th><td>${cellBtn(s.id, g.label, rps, null, g.label)}</td>`;
+    metrics.forEach((m, i) => {
+      h += `<td>${cellBtn(s.id, g.label + "\u0001" + i, rps, {pred: m.pred, yes: m.label + ` (${m.raw})`, no: "Others", flag: false}, `${g.label}: ${m.label}`, true)}</td>`;
+      csv.push([g.label, m.label, rps.filter(m.pred), rps.length]);
+    });
+    h += `</tr>`;
+  }
+  return {html: `<table>${h}</tbody></table>`, csv, rowName: "First released", colName: "Metric", metric: true,
+          tools: `<span class="seg" data-trend><button data-v="0" aria-pressed="${!cumulative}">Per period</button><button data-v="1" aria-pressed="${cumulative}">Cumulative</button></span>`};
+}
+
+function renderRobust(s) {
+  const sets = [
+    ["All papers", P],
+    ["Full-text reading only", P.filter(p => p.rd === "full text")],
+    ["Confidence high or medium", P.filter(p => p.cf !== "low")],
+  ];
+  const rows = [
+    ...["I", "II", "III", "IV"].map(g => ({label: `Regime ${g}: run without people`, base: p => p.G === g, pred: auto})),
+    {label: "Fully reversible: run without people", base: p => p.v === "fully reversible", pred: auto},
+    {label: "Retryable at a cost or irreversible: run without people", base: p => p.v !== "fully reversible", pred: auto},
+    {label: "Cross-task evidence (incl. independently verified)", base: () => true, pred: p => p.e !== "in-task"},
+    {label: "Independently verified", base: () => true, pred: p => p.e === "cross-task, independently verified"},
+    {label: "R2 or R4 in regime I", base: p => p.R === "R2" || p.R === "R4", pred: p => p.G === "I"},
+  ];
+  let h = `<thead><tr><th class="rh">Share</th>${sets.map(x => `<th>${x[0]}</th>`).join("")}</tr></thead><tbody>`;
+  const csv = [];
+  rows.forEach((r, i) => {
+    h += `<tr><th class="rh">${r.label}</th>`;
+    sets.forEach(([nm, ps], j) => {
+      const b = ps.filter(r.base);
+      h += `<td>${cellBtn(s.id, i + "\u0001" + j, b, {pred: r.pred, yes: "Counted", no: "Not counted", flag: false}, `${r.label} — ${nm}`, true)}</td>`;
+      csv.push([r.label, nm, b.filter(r.pred), b.length]);
+    });
+    h += `</tr>`;
+  });
+  return {html: `<table>${h}</tbody></table>`, csv, rowName: "Share", colName: "Set", metric: true,
+          after: `<p class="note">For the primary-domain versus tag check, use the basis switch at the top: it applies to every other table.</p>`};
+}
+
+const linkP = p => `<li><span class="pid">${esc(p.id)}</span><a href="${esc(p.u)}" target="_blank" rel="noopener" title="${esc(p.t)}">${esc(p.n)}</a><span class="m">${esc(p.R)} · ${esc(p.G)} · ${esc(p.l)} · ${esc(DOM_SHORT[p.P])}</span></li>`;
+const plist = ps => `<ul class="plist">${ps.map(linkP).join("")}</ul>`;
+const names = ps => ps.map(p => `<a href="${esc(p.u)}" target="_blank" rel="noopener" title="${esc(p.id + " " + p.t)}">${esc(p.n)}</a>`).join(", ") || "none";
+
+function exceptions(kind, ps) {
+  if (kind === "auto") {
+    const g = r => ps.filter(p => p.G === r);
+    const ex = [
+      ["Regime I loops that keep people", g("I").filter(p => !auto(p))],
+      ["Regime II loops that keep people", g("II").filter(p => !auto(p))],
+      ["Regime III loops that run without people", g("III").filter(auto)],
+      ["Regime IV loops that run without people", g("IV").filter(auto)],
+    ];
+    return `<ul class="exc">${ex.map(([l, x]) => `<li><b>${l} (${x.length}):</b> ${names(x)}</li>`).join("")}</ul>`;
+  }
+  if (kind === "indep") {
+    const x = ps.filter(p => p.e === "cross-task, independently verified");
+    return `<ul class="exc"><li><b>Independently verified (${x.length}):</b> ${names(x)}</li></ul>`;
+  }
+  if (kind === "realexp") {
+    const x = ps.filter(p => p.F.includes("real-world experiment") && auto(p));
+    return `<ul class="exc"><li><b>Loops with a real-world experiment that run without people (${x.length}):</b> ${names(x)}</li></ul>`;
+  }
+  return "";
+}
+
+const LAST = {};
+function renderTable(s) {
+  CELLS[s.id] = {};
+  const ps = scope();
+  const r = s.kind === "x" ? renderX(s, ps) : s.kind === "m" ? renderM(s, ps) : s.kind === "size" ? renderSize(s)
+          : s.kind === "trend" ? renderTrend(s, ps) : renderRobust(s);
+  LAST[s.id] = r;
+  const el = document.getElementById("t-" + s.id);
+  const choose = s.rows && s.rows.length > 1
+    ? `<label><span class="lbl">Rows</span> <select data-rows="${s.id}">${s.rows.map(k => `<option value="${k}"${(rowChoice[s.id] || s.rows[0]) === k ? " selected" : ""}>${esc(DIMS[k].name)}</option>`).join("")}</select></label>` : "<span></span>";
+  const fields = s.kind === "x" ? `${rowsFor(s).field} × ${DIMS[s.cols].field}` : s.kind === "m" ? rowsFor(s).field : "";
+  el.innerHTML = `<h3>${esc(s.title)}</h3><p class="q">${esc(s.q)}${fields ? ` <span class="fields">Fields: ${esc(fields)}</span>` : ""}</p>
+    <div class="tools">${choose}${r.tools || ""}<button class="btn" data-csv="${s.id}">CSV</button></div>
+    <div class="scroll">${r.html}</div>${r.after || ""}${s.exceptions ? exceptions(s.exceptions, ps) : ""}
+    <div class="detail" id="d-${s.id}" hidden></div>`;
+  if (open && open.table === s.id) showDetail(s.id, open.key);
+}
+
+function showDetail(tid, key) {
+  const el = document.getElementById("d-" + tid), c = CELLS[tid][key];
+  if (!c) { el.hidden = true; open = null; return; }
+  let body;
+  if (c.hit) {
+    const yes = c.ps.filter(c.hit.pred), no = c.ps.filter(p => !c.hit.pred(p));
+    const parts = [[c.hit.yes, yes], [c.hit.no, no]].filter(x => x[1].length).sort((a, b) => a[1].length - b[1].length);
+    body = parts.map(([l, x]) => `<h5>${esc(l)} (${x.length})</h5>${plist(x)}`).join("");
+  } else body = plist(c.ps);
+  el.innerHTML = `<div class="dh"><h4>${esc(c.title)} — ${c.ps.length} paper${c.ps.length === 1 ? "" : "s"}</h4><button class="btn" data-close="${tid}">Close</button></div>${body}`;
+  el.hidden = false;
+}
+
+function toCSV(tid) {
+  const r = LAST[tid], s = SPECS[tid];
+  const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  const head = r.metric ? [r.rowName, r.colName, "count", "of", "ids"] : [r.rowName, r.colName, "count", "ids"];
+  const lines = [head.map(q).join(",")];
+  for (const row of r.csv) {
+    const [a, b, ps, n] = row;
+    lines.push((r.metric ? [a, b, ps.length, n, ps.map(p => p.id).join(" ")] : [a, b, ps.length, ps.map(p => p.id).join(" ")]).map(q).join(","));
+  }
+  const tag = `${META.commit}-${state.basis}-${state.dom}${state.strict ? "-fulltext" : ""}`;
+  const blob = new Blob([lines.join("\n") + "\n"], {type: "text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `rsi-stats-${tid}-${tag}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- page skeleton
+function mount(list, host, collapsed) {
+  for (const id of list) {
+    const s = SPECS[id];
+    if (collapsed) {
+      host.insertAdjacentHTML("beforeend", `<details class="more"><summary>${esc(s.title)}<span class="fields">item ${s.item}</span></summary><section class="t" id="t-${id}"></section></details>`);
+    } else host.insertAdjacentHTML("beforeend", `<section class="t" id="t-${id}" style="margin-top:12px"></section>`);
+  }
+}
+mount(REQ, $("#req")); mount(IMP, $("#imp")); mount(SEC, $("#sec"), true);
+$("#sec").insertAdjacentHTML("beforeend", `<details class="more"><summary>Every paper and its regime<span class="fields">${P.length} rows</span></summary><section class="t" id="t-plist"></section></details>
+<details class="more"><summary>Terms and raw fields</summary><section class="t" id="terms"></section></details>`);
+
+function renderRule() {
+  const ps = scope(), n = g => ps.filter(p => p.G === g);
+  CELLS.rule = {};
+  const rows = [
+    ["I", "Reversible, exact check", "reversibility = fully reversible, and the weakest feedback source is formal verification or automated evaluation"],
+    ["II", "Reversible, inexact signal", "reversibility = fully reversible, and the weakest source is anything else (real-world experiment, simulation, human review, learned judge, self-evaluation)"],
+    ["III", "Costly retry", "reversibility = retryable at a cost"],
+    ["IV", "Irreversible", "reversibility = irreversible"],
+  ];
+  $("#rule").innerHTML = `<h3>How the verification regime is assigned</h3>
+    <p class="q">As in the survey: failure reversibility, then the weakest feedback source the loop relies on. Sources from strongest to weakest: formal verification, automated evaluation, real-world experiment, simulation, human review or learned judge, self-evaluation. Each paper's regime is listed under “Every paper and its regime” below.</p>
+    <div class="scroll"><table class="rule"><thead><tr><th>Regime</th><th>Rule <span class="raw">fields: reversibility, feedback</span></th><th>Papers</th></tr></thead><tbody>
+    ${rows.map(([g, nm, rule]) => `<tr><td><b>${g}</b> ${nm}</td><td>${esc(rule)}</td><td>${cellBtn("rule", g, n(g), null, `Regime ${g} ${nm}`)}</td></tr>`).join("")}
+    </tbody></table></div><div class="detail" id="d-rule" hidden></div>`;
+  if (open && open.table === "rule") showDetail("rule", open.key);
+}
+
+let q = "";
+function renderPlist() {
+  const el = $("#t-plist"), ps = scope().filter(p => !q || (p.id + " " + p.n + " " + p.t).toLowerCase().includes(q));
+  const cols = [["id", "ID"], ["n", "Name"], ["P", "primary"], ["T", "tags"], ["R", "R"], ["v", "reversibility"], ["W", "weakest source"], ["G", "Regime"], ["l", "loop"], ["rm", "reset_mode"], ["hr", "human_role"], ["e", "evidence"]];
+  const val = (p, k) => k === "W" ? TIERS[p.W] : k === "P" ? DOM_SHORT[p.P] : k === "T" ? p.T.map(d => DOM_SHORT[d]).join("; ") : Array.isArray(p[k]) ? p[k].join("; ") : p[k];
+  const has = $("#pq") !== null;
+  if (!has) el.innerHTML = `<div class="tools"><input type="search" id="pq" placeholder="Search id, name or title" aria-label="Search papers"><button class="btn" data-csv="plist">CSV</button></div><div class="scroll" id="pwrap"></div>`;
+  $("#pwrap").innerHTML = `<table id="plist"><thead><tr>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>${ps.map(p =>
+    `<tr>${cols.map(([k]) => k === "n" ? `<td class="nm"><a href="${esc(p.u)}" target="_blank" rel="noopener" title="${esc(p.t)}">${esc(p.n)}</a></td>` : `<td>${esc(val(p, k))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  LAST.plist = {plain: true, cols, ps, val};
+  if (!has) $("#pq").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); renderPlist(); });
+}
+function plistCSV() {
+  const r = LAST.plist, qq = v => /[",\n]/.test(v ?? "") ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+  const lines = [r.cols.map(c => qq(c[1])).join(","), ...r.ps.map(p => r.cols.map(([k]) => qq(val2(r, p, k))).join(","))];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
+  a.download = `rsi-papers-regimes-${META.commit}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+const val2 = (r, p, k) => k === "n" ? p.n : r.val(p, k);
+
+$("#terms").innerHTML = `<p class="q">Page terms follow the survey's vocabulary; the raw field and value in <code>data/papers.tsv</code> are on the right.</p>
+<dl class="terms">
+<dt>Verification regime I–IV</dt><dd>Derived, not stored: from <code>reversibility</code> and the weakest value in <code>feedback</code> (rule at the top of the page).</dd>
+<dt>Self-reference depth R0–R4</dt><dd><code>R</code>, first two characters (“R0 or R1 (unclear)” is read as R0, as in the survey). ${Object.entries(META.levels).map(([k, v]) => `${k}: ${esc(v)}`).join("; ")}.</dd>
+<dt>Runs without people</dt><dd><code>loop = fully automatic</code>. “Keep people” is <code>semi-automatic</code> or <code>human-in-the-loop</code>.</dd>
+<dt>In-task / cross-task / independently verified</dt><dd><code>evidence = in-task</code> / <code>cross-task</code> / <code>cross-task, independently verified</code>.</dd>
+<dt>Primary domain / domain tag</dt><dd><code>primary</code> (one per paper) / <code>tags</code> (one or more). ${Object.entries(META.domains).map(([k, v]) => `${k}: ${esc(v)}`).join("; ")}.</dd>
+<dt>Subfield</dt><dd><code>subclass</code>; on the primary basis only the subfields of the paper's primary domain count, otherwise it is under Cross-subfield.</dd>
+<dt>Archive / single lineage</dt><dd><code>accumulation = open-ended population or archive</code> / <code>multi-generation single lineage</code>.</dd>
+<dt>Failure made reversible, held-out gate</dt><dd><code>reversible_failure = yes</code>, <code>gate_heldout = yes</code>.</dd>
+<dt>Human governance</dt><dd>Here: <code>loop ≠ fully automatic</code>; what people do is in <code>human_role</code>.</dd>
+<dt>Full-text reading only</dt><dd><code>reading = full text</code> (drops <code>partial text</code>).</dd>
+</dl>`;
+
+// ---------- version line
+(function () {
+  const v = $("#version"), m = META;
+  let h = `Built from commit <b>${esc(m.commit)}</b> on ${esc(m.built)}: <b>${m.n}</b> papers (${m.confirmed} confirmed by a person), released up to ${esc(m.latest)}.`;
+  if (m.isPaper) h += ` This is the version the survey reports on (data to ${esc(m.paperCutoff)}). <a href="{{ROOT}}stats/">Statistics for the current data</a>.`;
+  else {
+    h += ` The survey reports on commit <b>${esc(m.paperRef)}</b> (data to ${esc(m.paperCutoff)}): <a href="${esc(m.paperRef)}/">statistics for that version</a>.`;
+    if (m.diff === null) h += ` Could not compare the two versions.`;
+    else if (!m.diff.length) h += ` The counted fields are the same in both.`;
+    else { v.classList.add("differs"); h += `<details><summary>The current data differs from it</summary><ul>${m.diff.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`; }
+  }
+  v.innerHTML = h;
+  $("#foot").innerHTML = `Generated by tools/stats/build.py from data/papers.tsv at ${esc(m.commit)}. To rebuild for another commit: <code>git show &lt;commit&gt;:data/papers.tsv &gt; /tmp/p.tsv &amp;&amp; python3 tools/stats/build.py --data /tmp/p.tsv --commit &lt;commit&gt; &gt; stats.html</code>`;
+})();
+
+// ---------- controls
+$("#dom").innerHTML = `<option value="all">All domains</option>` + Object.entries(META.domains).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+function renderAll() {
+  const ps = scope();
+  $("#scope").textContent = `${ps.length} papers in scope`;
+  renderRule();
+  for (const id of Object.keys(SPECS)) renderTable(SPECS[id]);
+  renderPlist();
+}
+$("#basis").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.basis = b.dataset.v; open = null;
+  for (const x of $("#basis").children) x.setAttribute("aria-pressed", x === b);
+  renderAll();
+});
+$("#dom").addEventListener("change", e => { state.dom = e.target.value; open = null; renderAll(); });
+$("#strict").addEventListener("change", e => { state.strict = e.target.checked; open = null; renderAll(); });
+document.addEventListener("click", e => {
+  const c = e.target.closest(".c");
+  if (c) {
+    const t = c.dataset.t, k = c.dataset.k;
+    const was = open && open.table === t && open.key === k;
+    const prev = open && open.table;
+    open = was ? null : {table: t, key: k};
+    if (prev && prev !== t) { const d = document.getElementById("d-" + prev); if (d) d.hidden = true; }
+    document.querySelectorAll(".c[aria-expanded=true]").forEach(x => x.setAttribute("aria-expanded", "false"));
+    if (open) { c.setAttribute("aria-expanded", "true"); showDetail(t, k); } else document.getElementById("d-" + t).hidden = true;
+    return;
+  }
+  const cl = e.target.closest("[data-close]");
+  if (cl) { document.getElementById("d-" + cl.dataset.close).hidden = true; open = null; document.querySelectorAll(".c[aria-expanded=true]").forEach(x => x.setAttribute("aria-expanded", "false")); return; }
+  const csv = e.target.closest("[data-csv]");
+  if (csv) { csv.dataset.csv === "plist" ? plistCSV() : toCSV(csv.dataset.csv); return; }
+  const tr = e.target.closest("[data-trend] button");
+  if (tr) { cumulative = tr.dataset.v === "1"; if (open && open.table === "trend") open = null; renderTable(SPECS.trend); }
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest("[data-rows]");
+  if (s) { rowChoice[s.dataset.rows] = s.value; if (open && open.table === s.dataset.rows) open = null; renderTable(SPECS[s.dataset.rows]); }
+});
+renderAll();
+</script>
+</html>

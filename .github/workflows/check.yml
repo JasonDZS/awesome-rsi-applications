@@ -32,3 +32,4 @@ jobs:
         run: |
           python3 tools/paper-browser/build.py > "$RUNNER_TEMP/index.html"
           python3 tools/loop-map/build.py > "$RUNNER_TEMP/loop-map.html"
+          python3 tools/stats/build.py > "$RUNNER_TEMP/stats.html"
