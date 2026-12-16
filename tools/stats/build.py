@@ -11,12 +11,13 @@ evidence strength and design patterns, each count expandable to the papers it co
 (primary domain or domain tag). All counting happens in the page from the embedded paper array; this
 script only projects the TSV, derives each paper's regime, and records which data version was used.
 
-Statistics for an older data version (the survey uses commit b9bf191):
+Statistics for an older data version (the survey uses commit 2bc7a22):
 
-  git show b9bf191:data/papers.tsv > /tmp/papers-b9bf191.tsv
-  python3 tools/stats/build.py --data /tmp/papers-b9bf191.tsv --commit b9bf191 --root ../../ > stats-b9bf191.html
+  git show 2bc7a22:data/papers.tsv > /tmp/papers-2bc7a22.tsv
+  python3 tools/stats/build.py --data /tmp/papers-2bc7a22.tsv --commit 2bc7a22 --root ../../ > stats-2bc7a22.html
 
-The `pages` workflow publishes the current data at /stats/ and that snapshot at /stats/b9bf191/.
+The `pages` workflow publishes the current data at /stats/ and that snapshot at /stats/2bc7a22/. It also keeps
+/stats/b9bf191/, the version an earlier draft of the survey used, so that old links still work.
 """
 import argparse
 import csv
@@ -35,7 +36,7 @@ import paperlib as pl  # noqa: E402
 HERE = Path(__file__).parent
 SHORT_NAMES = ROOT / "tools" / "loop-map" / "short_names.tsv"   # shared with the loop map
 
-PAPER_REF = "b9bf191"          # the corpus version the survey reports on
+PAPER_REF = "2bc7a22"          # the corpus version the survey reports on
 PAPER_CUTOFF = "2026-11-30"    # its data cut-off, as the survey states it
 
 # The survey's verification regime (figures/scripts/build_regimes.py in the survey, reimplemented here):

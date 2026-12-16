@@ -1,6 +1,7 @@
 # Builds the paper browser (tools/paper-browser/, at the site root), the RSI loop map (tools/loop-map/, at
 # /loop-map/) and the corpus statistics (tools/stats/, at /stats/, plus a snapshot of the data version the
-# survey reports on at /stats/b9bf191/) from data/papers.tsv and publishes them to GitHub Pages.
+# survey reports on at /stats/2bc7a22/,
+# and the one an earlier draft used at /stats/b9bf191/) from data/papers.tsv and publishes them to GitHub Pages.
 # The /confirm workflow pushes with GITHUB_TOKEN, which does not trigger `push` events, so this also
 # runs after every paper-confirm run.
 name: pages
@@ -40,12 +41,17 @@ jobs:
       - name: Build the page
         run: |
           python3 scripts/check_data.py
-          mkdir -p _site/loop-map _site/stats/b9bf191
+          mkdir -p _site/loop-map
           python3 tools/paper-browser/build.py > _site/index.html
           python3 tools/loop-map/build.py > _site/loop-map/index.html
           python3 tools/stats/build.py > _site/stats/index.html
-          git show b9bf191:data/papers.tsv > "$RUNNER_TEMP/papers-b9bf191.tsv"
-          python3 tools/stats/build.py --data "$RUNNER_TEMP/papers-b9bf191.tsv" --commit b9bf191 --root ../../ > _site/stats/b9bf191/index.html
+          # 2bc7a22: the version the survey reports on (PAPER_REF in tools/stats/build.py);
+          # b9bf191: the version an earlier draft used, kept so that old links still work
+          for ref in 2bc7a22 b9bf191; do
+            mkdir -p "_site/stats/$ref"
+            git show "$ref:data/papers.tsv" > "$RUNNER_TEMP/papers-$ref.tsv"
+            python3 tools/stats/build.py --data "$RUNNER_TEMP/papers-$ref.tsv" --commit "$ref" --root ../../ > "_site/stats/$ref/index.html"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

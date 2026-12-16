@@ -564,7 +564,7 @@ $("#terms").innerHTML = `<p class="q">Page terms follow the survey's vocabulary;
   let h = `Built from commit <b>${esc(m.commit)}</b> on ${esc(m.built)}: <b>${m.n}</b> papers (${m.confirmed} confirmed by a person), released up to ${esc(m.latest)}.`;
   if (m.isPaper) h += ` This is the version the survey reports on (data to ${esc(m.paperCutoff)}). <a href="{{ROOT}}stats/">Statistics for the current data</a>.`;
   else {
-    h += ` The survey reports on commit <b>${esc(m.paperRef)}</b> (data to ${esc(m.paperCutoff)}): <a href="${esc(m.paperRef)}/">statistics for that version</a>.`;
+    h += ` The survey reports on commit <b>${esc(m.paperRef)}</b> (data to ${esc(m.paperCutoff)}): <a href="{{ROOT}}stats/${esc(m.paperRef)}/">statistics for that version</a>.`;
     if (m.diff === null) h += ` Could not compare the two versions.`;
     else if (!m.diff.length) h += ` The counted fields are the same in both.`;
     else { v.classList.add("differs"); h += `<details><summary>The current data differs from it</summary><ul>${m.diff.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`; }
