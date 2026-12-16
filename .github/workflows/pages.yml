@@ -41,7 +41,7 @@ jobs:
       - name: Build the page
         run: |
           python3 scripts/check_data.py
-          mkdir -p _site/loop-map
+          mkdir -p _site/loop-map _site/stats
           python3 tools/paper-browser/build.py > _site/index.html
           python3 tools/loop-map/build.py > _site/loop-map/index.html
           python3 tools/stats/build.py > _site/stats/index.html
